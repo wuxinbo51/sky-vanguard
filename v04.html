@@ -67,13 +67,75 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;position:fix
 #s21traceExport{background:#eab34e;border-color:#ffdb8b;color:#32230f;font-weight:900}
 #s21traceClose{background:#25475f}
 @media(max-height:280px){#s21report{padding:4px 9px;margin-top:4px}}
-</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height">飞越</button><button class="action repair" id="s21repair">修复 · 4</button><button class="action turret" id="s21turret">炮塔 · 6</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / V0.4.0</small><h2 id="s21title">基地保卫战</h2><p id="s21desc">左侧拖动 · 右手按住开火<br>三波智能敌机 · 红线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>4能量回血/修复 · 6能量部署炮塔</p><button class="gold" id="s21start">开始战斗</button> <button id="s21rank">返回正式版</button> <button id="s21report">查看试玩记录 / 回放</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21traceEvent">仅保存在本机；导出后可发送给制作人分析。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
+</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height">飞越</button><button class="action repair" id="s21repair">修复 · 4</button><button class="action turret" id="s21turret">炮塔 · 6</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / V0.4.1</small><h2 id="s21title">基地保卫战</h2><p id="s21desc">左侧拖动 · 右手按住开火<br>三波智能敌机 · 红线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>4能量回血/修复 · 6能量部署炮塔</p><button class="gold" id="s21start">开始战斗</button> <button id="s21rank">返回正式版</button> <button id="s21report">查看试玩记录 / 回放</button><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">试玩记录仅保存在本机</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；私人试玩链接可开启云同步。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
 (()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36,N=15;let p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0;const FLIGHT_TIME=1.3,FLIGHT_COOLDOWN=4;let navCache=null;const REPAIR_RADIUS=110,REPAIR_COST=4;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function beep(f=400,dur=.08,v=.035,end=f){if(!sound)return;try{if(!ac)return;let o=ac.createOscillator(),a=ac.createGain();o.type='triangle';o.frequency.setValueAtTime(f,ac.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(30,end),ac.currentTime+dur);a.gain.setValueAtTime(v,ac.currentTime);a.gain.exponentialRampToValueAtTime(.001,ac.currentTime+dur);o.connect(a);a.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch{}}function audio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch{}}function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.4.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.4.1';
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,3)}catch{}
 const q=v=>Math.round(v*10)/10, coord=o=>[q(o.x),q(o.y)];
+// Private opt-in diagnostic uploads. No public access to the records.
+const CLOUD_ENDPOINT='https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-playtest-sync';
+const CLOUD_KEY='sky-vanguard.private-sync.v1',CLOUD_ACK='sky-vanguard.private-sync.ack.v1';
+let cloudToken='',cloudAcks={},cloudPending=new Map(),cloudRunning=false,cloudRetry=null,cloudMessage='试玩记录仅保存在本机';
+function cloudStatus(msg){
+ cloudMessage=msg;$('cloudStatus').textContent=msg;$('cloudTrace').textContent=msg;$('cloudOff').hidden=!cloudToken
+}
+function cloudSnapshot(r){
+ let a={...r,frames:r.frames.slice(),events:r.events.slice()};let body=JSON.stringify(a);
+ while(new TextEncoder().encode(body).length>2100000&&a.frames.length>2){a.frames=a.frames.filter((_,i)=>i%2===0||i===a.frames.length-1);a.storageReduced=true;body=JSON.stringify(a)}
+ while(new TextEncoder().encode(body).length>2100000&&a.events.length>2){const n=Math.ceil(a.events.length/4);a.events=a.events.slice(n);a.eventsDropped=(a.eventsDropped||0)+n;a.storageReduced=true;body=JSON.stringify(a)}
+ return body
+}
+function cloudQueue(r){
+ if(!cloudToken||!r?.id||!r.summary||!r.frames?.length)return;
+ const signature=r.result+':'+r.summary.seconds,ack=cloudAcks[r.id];
+ if(ack===signature||(ack&&ack.split(':')[0]!=='playing'))return;
+ const old=cloudPending.get(r.id);if(old?.signature===signature)return;
+ if(old&&old.result!=='playing')return;
+ cloudPending.set(r.id,{id:r.id,signature,result:r.result,body:cloudSnapshot(r)});
+ cloudStatus('云同步已开启 · 正在同步试玩记录');void cloudFlush()
+}
+async function cloudFlush(){
+ if(cloudRunning||!cloudToken||!cloudPending.size)return;
+ cloudRunning=true;let failed=false;
+ try{
+  while(cloudToken&&cloudPending.size){
+   const token=cloudToken,job=cloudPending.values().next().value;
+   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
+   try{
+    const res=await fetch(CLOUD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-playtest-token':token},body:job.body,signal:ctrl.signal});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    if(token!==cloudToken)break;
+    cloudAcks[job.id]=job.signature;
+    const entries=Object.entries(cloudAcks);if(entries.length>30)cloudAcks=Object.fromEntries(entries.slice(-30));
+    try{localStorage.setItem(CLOUD_ACK,JSON.stringify(cloudAcks))}catch{}
+    if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);
+    cloudStatus('云同步成功 · 制作人可读取记录');
+   }catch(e){failed=true;cloudStatus('云同步暂未成功 · 记录已保留，联网后重试');break}
+   finally{clearTimeout(timer)}
+  }
+ }finally{
+  cloudRunning=false;
+  if(cloudToken&&cloudPending.size){clearTimeout(cloudRetry);cloudRetry=setTimeout(cloudFlush,failed?15000:0)}
+ }
+}
+function cloudInit(){
+ try{cloudToken=localStorage.getItem(CLOUD_KEY)||'';cloudAcks=JSON.parse(localStorage.getItem(CLOUD_ACK)||'{}')||{}}catch{}
+ const incoming=new URLSearchParams(location.hash.slice(1)).get('sync');
+ if(incoming&&/^[a-f0-9]{64}$/.test(incoming)){
+  cloudToken=incoming;try{localStorage.setItem(CLOUD_KEY,cloudToken)}catch{}
+  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
+ }
+ if(!/^[a-f0-9]{64}$/.test(cloudToken)){cloudToken='';cloudStatus('试玩记录仅保存在本机');return}
+ cloudStatus('云同步已开启 · 自动补传本机记录');
+ for(const r of traceHistory.slice().reverse())cloudQueue(r)
+}
+$('cloudOff').onclick=()=>{
+ if(!confirm('关闭后，新的试玩记录仅保存在本机。已上传的记录不会自动删除。确定关闭？'))return;
+ cloudToken='';cloudPending.clear();clearTimeout(cloudRetry);try{localStorage.removeItem(CLOUD_KEY)}catch{}cloudStatus('云同步已关闭 · 本机保存')
+};
+window.addEventListener('online',()=>{if(cloudToken){for(const r of traceHistory)cloudQueue(r);void cloudFlush()}});
 function traceEvent(type,data={}){
  if(!recording||recording.result!=='playing')return;
  const m=recording.metrics;m.counts[type]=(m.counts[type]||0)+1;if(type==='hit'&&data.team==='player')m.playerHits=(m.playerHits||0)+1;
@@ -102,6 +164,7 @@ function traceStore(){
   if(packed.length>1800000){let r={...recording,frames:recording.frames.slice(),events:recording.events.slice(),storageReduced:true};while(packed.length>1800000&&r.frames.length>2){r.frames=r.frames.filter((_,i)=>i%2===0||i===r.frames.length-1);packed=JSON.stringify([r])}while(packed.length>1800000&&r.events.length>0){const cut=Math.ceil(r.events.length/3);r.eventsDropped+=cut;r.events=r.events.slice(cut);packed=JSON.stringify([r])}if(packed.length>1800000)return}
   localStorage.setItem(TRACE_KEY,packed);traceHistory=all;
  }catch{}
+ if(cloudToken)cloudQueue(recording);
 }
 function traceFinish(result,reason){
  if(!recording||recording.result!=='playing')return;
@@ -130,7 +193,7 @@ function traceDraw(){
  const [x,y,a,hp,alt,en]=f.p;if(hp>0){aircraft(x,y,a,alt?'#b5f2ff':'#51c9ff');ctx.fillStyle=hp===1?'#ff907b':'#c9f5ff';ctx.font='bold 15px system-ui';ctx.fillText(hp+'/4',x,Math.max(16,y-23))}
  ctx.fillStyle='#d7f2ff';ctx.font='bold 16px system-ui';ctx.textAlign='left';ctx.fillText('装甲 '+hp+'/4  ·  能量 '+en+'  ·  击落 '+f.k+'/15  ·  '+f.s+'分',12,20);
  $('traceSeek').value=String(traceIndex);$('traceTime').textContent=f.t.toFixed(1)+'s';
- const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像） · 本机记录'+(r.storageReduced?' · 已压缩':'');
+ const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像）'+(r.storageReduced?' · 已压缩':'');
 }
 const TRACE_NAMES={route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
 function traceSelect(id){
@@ -345,7 +408,7 @@ $('traceFile').onchange=async()=>{
  finally{$('traceFile').value=''}
 };
 window.addEventListener('pagehide',()=>{if(recording?.result==='playing'){traceCapture(true);traceStore()}});
-reset();requestAnimationFrame(loop)})();</script>
+reset();cloudInit();requestAnimationFrame(loop)})();</script>
 <script>
 (function(){
   const shell=document.getElementById('visibleViewport'),game=document.getElementById('sky21'),v=window.visualViewport;
