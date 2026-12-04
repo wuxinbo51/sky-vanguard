@@ -67,7 +67,7 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;position:fix
 #s21traceExport{background:#eab34e;border-color:#ffdb8b;color:#32230f;font-weight:900}
 #s21traceClose{background:#25475f}
 @media(max-height:280px){#s21report{padding:4px 9px;margin-top:4px}}
-</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height">飞越</button><button class="action repair" id="s21repair">修复 · 3</button><button class="action turret" id="s21turret">炮塔 · 4</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / V0.4.4</small><h2 id="s21title">基地保卫战</h2><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p><button class="gold" id="s21start">开始战斗</button> <button id="s21rank">返回正式版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">试玩记录仅保存在本机</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；私人试玩链接可开启云同步。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
+</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height">飞越</button><button class="action repair" id="s21repair">修复 · 3</button><button class="action turret" id="s21turret">炮塔 · 4</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / V0.4.5</small><h2 id="s21title">基地保卫战</h2><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p><button class="gold" id="s21start">开始战斗</button> <button id="s21rank">返回正式版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">试玩记录仅保存在本机</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；私人试玩链接可开启云同步。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
 (()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36,N=15;let p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0;const FLIGHT_TIME=1.3,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicBuffer=null,musicSource=null,musicOffset=0,musicStarted=0,musicOn=true,musicFailed=false;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
  $('sound').textContent=!sound?'音效：关':ac?.state==='running'?'音效：开':'音效：待开启';
 }
@@ -171,7 +171,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.4.4';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.4.5';
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,3)}catch{}
 const q=v=>Math.round(v*10)/10, coord=o=>[q(o.x),q(o.y)];
@@ -296,7 +296,7 @@ function traceDraw(){
  $('traceSeek').value=String(traceIndex);$('traceTime').textContent=f.t.toFixed(1)+'s';
  const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像）'+(r.storageReduced?' · 已压缩':'');
 }
-const TRACE_NAMES={aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
+const TRACE_NAMES={aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
 function traceSelect(id){
  const all=[...(recording?[recording]:[]),...traceHistory.filter(r=>r.id!==recording?.id)];traceView=all.find(r=>r.id===id)||all[0]||null;tracePlaying=false;$('tracePlay').textContent='播放';traceIndex=0;$('traceSeek').max=String(Math.max(0,(traceView?.frames.length||1)-1));$('traceSeek').disabled=!traceView;$('traceExport').disabled=!traceView;$('tracePlay').disabled=!traceView;
  const r=traceView,c=r?.metrics.counts||{};$('traceStats').textContent=r?'时长 '+r.summary.seconds+'s · 击落 '+r.summary.kills+'/15 · 受伤 '+(c.damage||0)+' · 命中 '+(r.metrics.playerHits??r.events.filter(e=>e.type==='hit'&&e.team==='player').length)+'/'+(c.shot||0)+' · 拦截 '+(c.intercept||0)+' · 回血 '+(c.heal||0)+' · 飞越 '+(c.flyover||0)+' · 护盾抵挡 '+(c.base_shield||0)+' · 能量消耗 '+(r.metrics.energySpent||0)+' · V'+r.version:'尚无试玩记录';
@@ -472,32 +472,34 @@ function steerEnemy(e,a,speed,dt){
 function updateEnemy(e,dt){
  const dist=d(e,p),close=!p.alt&&dist<e.r+p.r+20;
  e.cd-=dt;e.think-=dt;
- if(close){
-  if(e.aim>0){traceEvent('aim_cancel',{p:coord(e),reason:'close'});e.aim=0;e.cd=Math.max(e.cd,.55)}
-  steerEnemy(e,dist>.01?angle(p,e):p.dir+Math.PI/2,118,dt);e.think=0;return
- }
+ // Once a clear firing lane is locked, commit to that direction.
+ // A player may dodge or fly over the bullet, but cannot cancel it by moving closer.
  if(e.aim>0){
   e.aim-=dt;
   if(e.aim<=0){
-   e.aim=0;
-   const ray={x:e.x+Math.cos(e.aimDir)*e.aimRange,y:e.y+Math.sin(e.aimDir)*e.aimRange};
-   if(e.aimPlayer?(p.alt===0&&clearShot(e,ray)):clearShot(e,base)){
-    e.dir=e.aimDir;shoot(e,'enemy',0);e.cd=e.aimPlayer?rand(1.8,2.9):kills<5?rand(3.5,4.7):kills<10?rand(3.2,4.3):rand(2.8,3.9)
-   }else{traceEvent('aim_cancel',{p:coord(e),reason:'obstructed'});e.cd=.45}
+   e.aim=0;e.dir=e.aimDir;shoot(e,'enemy',0);
+   e.cd=e.aimPlayer?rand(1.8,2.9):kills<5?rand(3.5,4.7):kills<10?rand(3.2,4.3):rand(2.8,3.9);
+   traceEvent('aim_release',{p:coord(e),target:e.aimPlayer?'player':'base',duration:q(e.aimDuration)});
    e.think=0
   }return
  }
  const canPlayer=!p.alt&&dist<195&&clearShot(e,p);
  const target=canPlayer&&(e.kind===1||dist<120)?p:base;
  const name=target===p?'player':'base',range=d(e,target),los=clearShot(e,target),max=target===base?300:180;
- if(los&&range<=max&&range>e.r+target.r+12&&e.cd<=0){
-  e.aimDir=angle(e,target);e.dir=e.aimDir;e.aimAlt=0;e.aimPlayer=target===p;e.aimRange=range;e.aim=target===base?(e.kind===2?1.2:1.0):(e.kind===2?.85:.58);
+ // Keep a short safety gap for initiating a new shot; a committed shot is never canceled.
+ if(los&&range<=max&&range>e.r+target.r+8&&e.cd<=0&&(!close||target===p)){
+  e.aimDir=angle(e,target);e.dir=e.aimDir;e.aimAlt=0;e.aimPlayer=target===p;e.aimRange=range;
+  e.aimDuration=target===base?(e.kind===2?.70:.55):(e.kind===2?.40:e.kind===1?.22:.28);
+  e.aim=e.aimDuration;
   if(target===base){traceEvent('base_alert',{p:coord(e),distance:q(range)});if(time-base.alertAt>2){base.alertAt=time;beep(560,.12,.045,360);say('基地被锁定！拦截橙色敌机')}}
-  traceEvent('aim',{p:coord(e),dir:q(e.aimDir),target:name,alt:0});return
+  traceEvent('aim',{p:coord(e),dir:q(e.aimDir),target:name,alt:0,duration:e.aimDuration});return
+ }
+ if(close){
+  steerEnemy(e,dist>.01?angle(p,e):p.dir+Math.PI/2,118,dt);e.think=0;return
  }
  const speed=e.kind===1?94:e.kind===2?50:68;
  if(los&&range<=max){
-  if(target===base&&range<=e.r+target.r+12)steerEnemy(e,angle(base,e),speed*.6,dt);
+  if(target===base&&range<=e.r+target.r+8)steerEnemy(e,angle(base,e),speed*.6,dt);
   else if(target===p)steerEnemy(e,angle(e,p)+(e.side||1)*Math.PI/2,speed*.48,dt);
   return
  }
