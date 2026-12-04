@@ -383,7 +383,7 @@ $('height').classList.toggle('ready',state==='play'&&!p.alt&&p.flightCD<=0);
 $('height').style.opacity=!p.alt&&p.flightCD>0?'.62':'1';
 $('wave').textContent=waveWait>0?'整备 '+Math.ceil(waveWait)+'s':'波次 '+Math.min(waveCount(),Math.floor(kills/5)+1)+'/'+waveCount();$('repair').disabled=state!=='play';let ready=state==='play'&&base.hp<5&&p.energy>=REPAIR_COST&&d(p,base)<=REPAIR_RADIUS;$('repair').classList.toggle('ready',ready);$('repair').textContent=ready?'修复 +1':'修复 · '+REPAIR_COST;$('base').classList.toggle('healed',repairPulse>0);let info=$('repairInfo');let status=base.hp>=5?'基地正常 · '+(p.energy>=TURRET_COST?'可部署防空炮塔':'收集能量，准备防守'):p.energy<REPAIR_COST?'基地 '+base.hp+'/5 · 修复还差 '+(REPAIR_COST-p.energy)+' 能量':d(p,base)>REPAIR_RADIUS?'能量足够！飞回绿色修复圈':'可修复 · 消耗'+REPAIR_COST+'能量，恢复1耐久';let msg=repairMsgT>0?repairMsg:waveWait>0?'整备 '+Math.ceil(waveWait)+'秒 · 下一波：'+WAVE_LABELS[Math.min(2,Math.floor(kills/5))]+' · 可回血/修复':status;let mode=repairMsgT>0?repairMode:ready?'ready':'';if(info.textContent!==msg)info.textContent=msg;info.dataset.mode=mode;$('turret').disabled=state!=='play';$('heal').disabled=state!=='play';$('heal').classList.toggle('ready',state==='play'&&p.hp<4&&p.energy>=4);$('heal').textContent=state==='play'&&p.hp<4&&p.energy>=4?'回血 +2':'回血 · 4';$('hp').classList.toggle('critical',p.hp===1);
 $('base').classList.toggle('critical',base.hp<=2&&base.hp>0);
-const danger=dangerStatus(p.hp,p.energy,base.hp,d(p,base)<=REPAIR_RADIUS,state==='play');
+const danger=dangerStatus(p.hp,p.energy,baseMin(),d(p,targets().reduce((a,b)=>a.hp<=b.hp?a:b))<=REPAIR_RADIUS,state==='play');
 document.getElementById('battleStage').dataset.danger=state==='play'&&p.hp===1?'1':'0';
 $('heal').classList.toggle('urgent',state==='play'&&p.hp===1&&p.energy>=4);
 if(danger){info.textContent=danger.text;info.dataset.mode=danger.mode}
@@ -569,7 +569,7 @@ function updateEnemy(e,dt){
  else steerEnemy(e,angle(e,target),speed*.6,dt)
 }
 function turretIntercept(t){
- let best=null,bestTime=Infinity;
+ const base=nearBase(t);let best=null,bestTime=Infinity;
  for(const b of shots){
   if(b.team!=='enemy'||b.alt||b.life<=0||d(b,base)>220)continue;
   const bv=b.vx*b.vx+b.vy*b.vy,bt=((base.x-b.x)*b.vx+(base.y-b.y)*b.vy)/bv;
@@ -589,7 +589,7 @@ function updateTurret(t,dt){
   const point=turretIntercept(t);
   if(point){t.dir=angle(t,point);shoot(t,'turret',0);t.cd=.42;traceEvent('turret_defense',{p:coord(t),target:coord(point)});return}
  }
- const e=foes.slice().sort((a,b)=>d(a,base)-d(b,base)).find(e=>d(e,t)<320&&clearShot(t,e));
+ const e=foes.slice().sort((a,b)=>d(a,nearBase(t))-d(b,nearBase(t))).find(e=>d(e,t)<320&&clearShot(t,e));
  if(e){t.dir=angle(t,e);if(t.cd<=0){shoot(t,'turret',0);t.cd=.42}}
 }
 function step(dt){time+=dt;if(level===3&&!escortArrived){if(d(p,base)<=130){base.x=Math.min(852,base.x+32*dt);escortProgress=(base.x-84)/768;if(base.x>=852){escortArrived=true;traceEvent('escort_arrived',{p:coord(base)});say('核心抵达终点！');checkWin();if(state!=='play')return}}}if(secondary)secondary.shield=Math.max(0,secondary.shield-dt);shotFlash=Math.max(0,shotFlash-dt);hitFlash=Math.max(0,hitFlash-dt);base.shield=Math.max(0,base.shield-dt);for(const f of floaters)f.life-=dt;floaters=floaters.filter(f=>f.life>0);if((p.hp===1||baseMin()<=2)&&time>=alarmAt){battleAlarm();alarmAt=time+4;}noteT-=dt;repairPulse=Math.max(0,repairPulse-dt);repairMsgT=Math.max(0,repairMsgT-dt);shake=Math.max(0,shake-22*dt);for(let k of ['cd','boost','dash','inv','flightCD'])p[k]=Math.max(0,p[k]-dt);const oldWait=waveWait;waveWait=Math.max(0,waveWait-dt);if(oldWait>0&&waveWait===0){const w=Math.min(2,Math.floor(kills/5));say('第'+(w+1)+'波 · '+WAVE_TIPS[w]);traceEvent('wave_start',{wave:w+1,pattern:attackPlan[w]})}const input=pilotInput(),m=input.m,oldX=p.x,oldY=p.y;if(input.throttle)p.dir=Math.atan2(input.y,input.x);if(input.throttle||p.boost>0){const speed=p.boost>0?480:(p.alt?194:170)*input.throttle;move(p,Math.cos(p.dir)*speed*dt,Math.sin(p.dir)*speed*dt)}traceMotion(dt,m,oldX,oldY);if(p.alt){if(groundSafe(p.x,p.y)){p.groundX=p.x;p.groundY=p.y}p.flight-=dt;if(p.flight<=0)land()}
