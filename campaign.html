@@ -80,7 +80,7 @@ html,body{width:100%;height:100%;margin:0;padding:0;overflow:hidden;position:fix
 @container (max-width:699px){.hud[data-boss-layout="1"]{grid-template-columns:1fr 1.2fr 1.2fr 1fr 1.1fr .65fr 1.2fr 1.8fr 1.15fr;grid-template-rows:23px 23px 23px;font-size:clamp(8px,1.6cqw,11px)}.hud[data-boss-layout="1"]>#s21bossPanel{grid-row:3}.hud[data-boss-layout="1"]>#s21sound{grid-column:1/3}.hud[data-boss-layout="1"]>#s21full{grid-column:3/5}.hud[data-boss-layout="1"]>#s21pause{grid-column:5/7}.hud[data-boss-layout="1"]>#s21reportHud{grid-column:7/9}.hud[data-boss-layout="1"]>#s21exit{grid-column:9}}
 #s21uploadLatest,#s21traceUpload{background:#266c57;border-color:#9df3bd;color:#effff5;font-weight:800}#s21uploadLatest[hidden]{display:none}#s21traceUpload:disabled{opacity:.55}#s21uploadLatest[data-upload="error"],#s21traceUpload[data-upload="error"]{border-color:#ffb36f;background:#63452f}
 @media(max-width:650px){.traceBottom{gap:3px}.traceBottom button{padding:3px 4px;font-size:10px}}
-</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span id="s21levelHud">01</span><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair" id="s21repair">修复 · 3</button><button class="action turret" id="s21turret">炮塔 · 4</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役 V0.6.0</small><h2 id="s21title">基地保卫战</h2><div id="campaignSelect"></div><div id="s21modeSelect"><button id="s21soloMode" type="button">单人挑战</button><button id="s21allyMode" type="button">双机协作 · AI</button><small>AI僚机分线防守 · 紧急补位</small></div><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p><button class="gold" id="s21start">开始战斗</button> <button id="s21campaignMenu">关卡选择</button> <button id="s21rank">原版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21uploadLatest" type="button" hidden>上传本局到云端</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">试玩记录仅保存在本机</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceUpload" type="button">上传到云端</button><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；私人试玩链接可开启云同步。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
+</style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span id="s21levelHud">01</span><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair" id="s21repair">修复 · 3</button><button class="action turret" id="s21turret">炮塔 · 4</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><small style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役 V0.6.1</small><h2 id="s21title">基地保卫战</h2><div id="campaignSelect"></div><div id="s21modeSelect"><button id="s21soloMode" type="button">单人挑战</button><button id="s21allyMode" type="button">双机协作 · AI</button><small>AI僚机分线防守 · 紧急补位</small></div><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p><button class="gold" id="s21start">开始战斗</button> <button id="s21campaignMenu">关卡选择</button> <button id="s21rank">原版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21uploadLatest" type="button" hidden>上传本局到云端</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">匿名战斗记录默认云同步，可关闭</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceUpload" type="button">上传到云端</button><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；匿名战斗记录默认云同步，可关闭。</div></section></main></div><div class="portrait"><div><b>请横屏握持手机</b><p>关闭系统竖屏锁定后旋转设备</p></div></div><script>
 (()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36;let N=15,p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0,attackPlan=[],streak=0,lastKillAt=-100,bestStreak=0,streakBonus=0;const FLIGHT_TIME=1.1,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicBuffer=null,musicSource=null,musicOffset=0,musicStarted=0,musicOn=true,musicFailed=false;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
  $('sound').textContent=!sound?'音效：关':ac?.state==='running'?'音效：开':'音效：待开启';
 }
@@ -184,83 +184,72 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.6.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.6.1';
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
 const q=v=>Math.round(v*10)/10, coord=o=>[q(o.x),q(o.y)];
 // Private opt-in diagnostic uploads. No public access to the records.
-const CLOUD_ENDPOINT='https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-playtest-sync';
-const CLOUD_KEY='sky-vanguard.private-sync.v1',CLOUD_ACK='sky-vanguard.private-sync.ack.v1';
-let cloudToken='',cloudAcks={},cloudPending=new Map(),cloudRunning=false,cloudRetry=null,cloudMessage='试玩记录仅保存在本机';
-function cloudStatus(msg){
- cloudMessage=msg;$('cloudStatus').textContent=msg;$('cloudTrace').textContent=msg;$('cloudOff').hidden=!cloudToken
-}
+const CLOUD_ENDPOINT='https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-public-playtest';
+const CLOUD_KEY='sky-vanguard.public-client.v1',CLOUD_ACK='sky-vanguard.public-ack.v1',CLOUD_PREF='sky-vanguard.public-optout.v1';
+let cloudClient='',cloudEnabled=true,cloudAcks={},cloudPending=new Map(),cloudRunning=false,cloudRetry=null,cloudMessage='试玩战斗记录默认匿名上传，可关闭',manualUpload=null;
+function cloudStatus(msg){cloudMessage=msg;$('cloudStatus').textContent=msg;$('cloudTrace').textContent=msg;$('cloudOff').hidden=false;$('cloudOff').textContent=cloudEnabled?'关闭云同步':'开启云同步'}
 function cloudSnapshot(r){
- let a={...r,frames:r.frames.slice(),events:r.events.slice()};let body=JSON.stringify(a);
- while(new TextEncoder().encode(body).length>2100000&&a.frames.length>2){a.frames=a.frames.filter((_,i)=>i%2===0||i===a.frames.length-1);a.storageReduced=true;body=JSON.stringify(a)}
- while(new TextEncoder().encode(body).length>2100000&&a.events.length>2){const n=Math.ceil(a.events.length/4);a.events=a.events.slice(n);a.eventsDropped=(a.eventsDropped||0)+n;a.storageReduced=true;body=JSON.stringify(a)}
+ let a={...r,frames:r.frames.slice(),events:r.events.slice()};let body=JSON.stringify({client:cloudClient,record:a});
+ const length=s=>typeof TextEncoder==='function'?new TextEncoder().encode(s).length:s.length*3;
+ while(length(body)>550000&&a.frames.length>2){a.frames=a.frames.filter((_,i)=>i%2===0||i===a.frames.length-1);a.storageReduced=true;body=JSON.stringify({client:cloudClient,record:a})}
+ while(length(body)>550000&&a.events.length>2){const n=Math.ceil(a.events.length/4);a.events=a.events.slice(n);a.eventsDropped=(a.eventsDropped||0)+n;a.storageReduced=true;body=JSON.stringify({client:cloudClient,record:a})}
  return body
 }
 function cloudQueue(r,force=false){
- if(!cloudToken||!r?.id||!r.summary||!r.frames?.length)return;
- const signature=r.result+':'+r.summary.seconds,ack=cloudAcks[r.id];
- if(!force&&(ack===signature||(ack&&ack.split(':')[0]!=='playing')))return;
- if(force&&r.result==='playing'&&ack&&ack.split(':')[0]!=='playing')return;
- const old=cloudPending.get(r.id);if(old?.signature===signature){if(force)void cloudFlush();return}
- if(old&&old.result!=='playing'&&!force)return;
- if(old&&old.result!=='playing'&&r.result==='playing')return;
- const job={id:r.id,signature,result:r.result,body:cloudSnapshot(r)};
+ if(!cloudEnabled||!cloudClient||!r?.id||!r.summary||!r.frames?.length||!['win','lost','abandoned'].includes(r.result))return;
+ const signature=r.result+':'+r.summary.seconds,ack=cloudAcks[r.id];if(!force&&ack===signature)return;
+ const old=cloudPending.get(r.id);if(old?.signature===signature){if(force){clearTimeout(cloudRetry);void cloudFlush()}return}
+ const job={id:r.id,signature,body:cloudSnapshot(r)};
  if(force){cloudPending.delete(r.id);cloudPending=new Map([[r.id,job],...cloudPending]);clearTimeout(cloudRetry)}else cloudPending.set(r.id,job);
- cloudStatus('云同步已开启 · 正在同步试玩记录');void cloudFlush()
+ cloudStatus('匿名云同步已开启 · 正在上传战斗记录');void cloudFlush()
 }
 async function cloudFlush(){
- if(cloudRunning||!cloudToken||!cloudPending.size)return;
- cloudRunning=true;let failed=false;
+ if(cloudRunning||!cloudEnabled||!cloudPending.size)return;
+ cloudRunning=true;let delay=0;
  try{
-  while(cloudToken&&cloudPending.size){
-   const token=cloudToken,job=cloudPending.values().next().value;
-   const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),20000);
-   try{
-    const res=await fetch(CLOUD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','x-playtest-token':token},body:job.body,signal:ctrl.signal});
-    if(!res.ok)throw Error('HTTP '+res.status);
-    if(token!==cloudToken)break;
-    cloudAcks[job.id]=job.signature;
-    const entries=Object.entries(cloudAcks);if(entries.length>30)cloudAcks=Object.fromEntries(entries.slice(-30));
-    try{localStorage.setItem(CLOUD_ACK,JSON.stringify(cloudAcks))}catch{}
-    if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);
-    if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='success';updateUploadUI();cloudStatus('本局上传成功 · 制作人可读取记录')}else cloudStatus('云同步成功 · 制作人可读取记录');
-   }catch(e){failed=true;if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='error';updateUploadUI()}cloudStatus('云同步暂未成功 · '+(e?.message||'网络错误')+' · 自动重试');break}
-   finally{clearTimeout(timer)}
-  }
- }finally{
-  cloudRunning=false;
-  if(cloudToken&&cloudPending.size){clearTimeout(cloudRetry);cloudRetry=setTimeout(cloudFlush,failed?15000:0)}
+ while(cloudEnabled&&cloudPending.size){
+ const job=cloudPending.values().next().value;
+ const ctrl=typeof AbortController==='function'?new AbortController():null,timer=setTimeout(()=>ctrl?.abort(),20000);
+ try{
+ const res=await fetch(CLOUD_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:job.body,...(ctrl?{signal:ctrl.signal}:{})});
+ if(!res.ok){if(res.status===429)delay=3600000;else if(res.status===400||res.status===413)delay=-1;throw Error('HTTP '+res.status)}
+ const data=await res.json();if(data?.ok!==true||data.id!=='pub-'+cloudClient+'-'+job.id)throw Error('未收到服务器确认');
+ if(!cloudEnabled)break;
+ cloudAcks[job.id]=job.signature;
+ const entries=Object.entries(cloudAcks);if(entries.length>100)cloudAcks=Object.fromEntries(entries.slice(-100));
+ try{localStorage.setItem(CLOUD_ACK,JSON.stringify(cloudAcks))}catch{}
+ if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);
+ if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='success';updateUploadUI()}
+ cloudStatus('本局上传成功 · 制作人可读取记录');
+ }catch(e){if(!cloudEnabled)break;if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='error';updateUploadUI()}
+ if(delay===-1){if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);cloudStatus('本局记录未通过校验 · 已保存在本机，可导出');delay=0;continue}
+ if(!delay)delay=30000;cloudStatus(delay===3600000?'今日上传额度已满 · 本机已保存':'上传未成功 · '+(e?.message||'网络错误')+' · 可手动重试');break}
+ finally{clearTimeout(timer)}
  }
+ }finally{cloudRunning=false;if(cloudEnabled&&cloudPending.size){clearTimeout(cloudRetry);cloudRetry=setTimeout(cloudFlush,delay||0)}}
 }
-let manualUpload=null;
-function uploadLabel(button,r){if(!button)return;button.disabled=!r;const matching=manualUpload&&r?.id===manualUpload.id&&r.result+':'+r.summary.seconds===manualUpload.signature;button.dataset.upload=matching?manualUpload.status:'';button.textContent=matching?(manualUpload.status==='pending'?'正在上传…':manualUpload.status==='success'?'上传成功 · 可重传':'重试云上传'):(button.id==='s21uploadLatest'?'上传本局到云端':'上传到云端')}
+function uploadLabel(button,r){if(!button)return;const valid=!!r&&r.result!=='playing';button.disabled=!valid;const matching=manualUpload&&r?.id===manualUpload.id&&r.result+':'+r.summary.seconds===manualUpload.signature;button.dataset.upload=matching?manualUpload.status:'';button.textContent=matching?(manualUpload.status==='pending'?'正在上传…':manualUpload.status==='success'?'上传成功 · 可重传':'重试云上传'):(button.id==='s21uploadLatest'?'上传本局到云端':'上传到云端')}
 function updateUploadUI(){const latest=recording||traceHistory[0];$('uploadLatest').hidden=!latest||state==='play';uploadLabel($('uploadLatest'),latest);uploadLabel($('traceUpload'),traceView)}
-function manualSend(r){if(!r?.frames?.length){cloudStatus('没有可上传的试玩记录');return}if(!cloudToken){cloudStatus('当前浏览器未激活私人云同步 · 请用原私人试玩链接激活后重试');return}
- if(r===recording&&r.result==='playing')traceCapture(true);
- const signature=r.result+':'+r.summary.seconds;if(r.result==='playing'&&cloudAcks[r.id]&&cloudAcks[r.id].split(':')[0]!=='playing'){cloudStatus('云端已有该局结算记录，无需上传进行中快照');return}
- manualUpload={id:r.id,signature,status:'pending'};updateUploadUI();cloudStatus('正在手动上传本局…');cloudQueue(r,true)}
+function manualSend(r){if(!r?.frames?.length||r.result==='playing'){cloudStatus('请在战斗结束后上传本局');return}
+ if(!cloudEnabled){cloudStatus('云同步已关闭 · 请点击开启云同步后上传');return}
+ const signature=r.result+':'+r.summary.seconds;manualUpload={id:r.id,signature,status:'pending'};updateUploadUI();cloudStatus('正在手动上传本局…');cloudQueue(r,true)}
 $('uploadLatest').onclick=()=>manualSend(recording||traceHistory[0]);$('traceUpload').onclick=()=>manualSend(traceView);
 function cloudInit(){
- try{cloudToken=localStorage.getItem(CLOUD_KEY)||'';cloudAcks=JSON.parse(localStorage.getItem(CLOUD_ACK)||'{}')||{}}catch{}
- const incoming=new URLSearchParams(location.hash.slice(1)).get('sync');
- if(incoming&&/^[a-f0-9]{64}$/.test(incoming)){
-  cloudToken=incoming;try{localStorage.setItem(CLOUD_KEY,cloudToken)}catch{}
-  try{history.replaceState(null,'',location.pathname+location.search)}catch{}
- }
- if(!/^[a-f0-9]{64}$/.test(cloudToken)){cloudToken='';cloudStatus('试玩记录仅保存在本机');return}
- cloudStatus('云同步已开启 · 自动补传本机记录');
- for(const r of traceHistory.slice().reverse())cloudQueue(r)
+ try{cloudEnabled=localStorage.getItem(CLOUD_PREF)!=='1';cloudClient=localStorage.getItem(CLOUD_KEY)||'';cloudAcks=JSON.parse(localStorage.getItem(CLOUD_ACK)||'{}')||{}}catch{}
+ if(!/^[a-f0-9]{32}$/.test(cloudClient)){try{const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);cloudClient=Array.from(bytes,x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem(CLOUD_KEY,cloudClient)}catch{}}catch{cloudEnabled=false;cloudStatus('浏览器无法生成匿名测试编号 · 本机记录可导出');return}}
+ cloudStatus(cloudEnabled?'匿名云同步默认开启 · 仅上传游戏内战斗记录，可关闭':'云同步已关闭 · 本机保存');
+ if(cloudEnabled)for(const r of traceHistory.slice().reverse())cloudQueue(r)
 }
 $('cloudOff').onclick=()=>{
- if(!confirm('关闭后，新的试玩记录仅保存在本机。已上传的记录不会自动删除。确定关闭？'))return;
- cloudToken='';cloudPending.clear();clearTimeout(cloudRetry);try{localStorage.removeItem(CLOUD_KEY)}catch{}cloudStatus('云同步已关闭 · 本机保存')
+ if(cloudEnabled){cloudEnabled=false;cloudPending.clear();clearTimeout(cloudRetry);try{localStorage.setItem(CLOUD_PREF,'1')}catch{}cloudStatus('云同步已关闭 · 本机保存')}
+ else{cloudEnabled=true;try{localStorage.removeItem(CLOUD_PREF)}catch{}cloudStatus('匿名云同步已开启 · 仅上传游戏内战斗记录');for(const r of traceHistory.slice().reverse())cloudQueue(r)}
 };
-window.addEventListener('online',()=>{if(cloudToken){for(const r of traceHistory)cloudQueue(r);void cloudFlush()}});
+window.addEventListener('online',()=>{if(cloudEnabled){for(const r of traceHistory)cloudQueue(r);clearTimeout(cloudRetry);void cloudFlush()}});
 function traceEvent(type,data={}){
  if(!recording||recording.result!=='playing')return;
  const m=recording.metrics;m.counts[type]=(m.counts[type]||0)+1;if(type==='hit'&&data.team==='player')m.playerHits=(m.playerHits||0)+1;
@@ -304,7 +293,7 @@ function traceStore(){
   const {all,packed}=packHistory([recording,...traceHistory.filter(r=>r.id!==recording.id)]);
   if(packed.length<=1800000){localStorage.setItem(TRACE_KEY,packed);traceHistory=all}
  }catch{}
- if(cloudToken)cloudQueue(recording);
+ if(cloudEnabled)cloudQueue(recording);
 }
 function traceFinish(result,reason){
  if(!recording||recording.result!=='playing')return;
