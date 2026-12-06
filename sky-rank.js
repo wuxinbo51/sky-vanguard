@@ -59,7 +59,7 @@ function makeDialog(){
 function summary(){
  if(!dialog?.open)return;
  const x=settlement;q("summary").hidden=!x;q("continue").hidden=!x;q("title").textContent=x?"战役总通关结算":"全服排行榜";
- if(x){q("mission").textContent=x.mission+" · "+label(x.mode);q("grade").textContent=x.grade;q("score").textContent=String(x.score);q("rank").textContent=x.rank==null?"—":"第 "+x.rank+" 名";q("upload").textContent=x.status==="saved"?(x.rank==null?"成绩已上传 · 正在确认排名":"成绩已上传 · 当前个人最高分排名"):x.status==="failed"?"成绩尚未确认 · 请重试上传":"正在提交全服成绩…"}
+ if(x){q("mission").textContent=x.mission+" · "+label(x.mode);q("grade").textContent=x.grade;q("score").textContent=String(x.score);q("rank").textContent=x.rank==null?"—":"第 "+x.rank+" 名";q("upload").textContent=x.status==="saved"?(x.rank==null?"已提交本次有效成绩 · 正在确认排名":"全服名次按云端已确认总进度计算"):x.status==="failed"?"成绩尚未确认 · 请重试上传":"正在提交全服成绩…"}
  q("retry").hidden=!Object.keys(queue).length;q("retry").disabled=posting;
 }
 function row(r,progress){
@@ -112,5 +112,5 @@ function finishCampaign(info){
 }
 function init(options){cfg=options;updateName();el("skyRankName").onclick=()=>editName(!name);el("skyRankOpen").onclick=()=>open();if(!name)editName(true);else{void syncName().catch(()=>{});void flush()}}
 window.addEventListener("online",()=>{void syncName().catch(()=>{});void flush()});
-window.SkyRank={init,recordWin,finishCampaign,open,editName,ready:()=>!!name,isBusy:()=>!!(posting||identity?.open||dialog?.open),grade};
+window.SkyRank={init,recordWin,finishCampaign,settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(posting||identity?.open||dialog?.open),grade};
 })();
