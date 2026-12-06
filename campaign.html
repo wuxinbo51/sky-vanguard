@@ -185,7 +185,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.7.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.7.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -316,6 +316,7 @@ function traceDraw(){
  ctx.strokeStyle='#b2d7ed18';for(let x=0;x<W;x+=T){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=T){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  for(const [x,y,k,hp] of f.m){ctx.fillStyle=k==='m'?'#56c6d8':k==='s'?'#738b9d':hp===1?'#8b6e56':'#be9775';ctx.fillRect(x*T+2,y*T+2,T-4,T-4)}
  dot(f.b[0],f.b[1],23,'#68d6d9');ctx.fillStyle='#eaffff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('基地 '+f.b[2]+'/5',f.b[0],f.b[1]-30);
+ if(r.summary.level>=6){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy'].includes(e.type));for(const [x,y] of MISSION_POINTS[lv]||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
  for(const [x,y,v] of f.l)dot(x,y,7+v,'#9effb3');
  for(const [x,y] of f.u)dot(x,y,11,'#a4e9ff');
  const aircraft=(x,y,a,col)=>{ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-13,-14);ctx.lineTo(-7,0);ctx.lineTo(-13,14);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()};
@@ -327,7 +328,7 @@ function traceDraw(){
  $('traceSeek').value=String(traceIndex);$('traceTime').textContent=f.t.toFixed(1)+'s';
  const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像）'+(r.storageReduced?' · 已压缩':'');
 }
-const TRACE_NAMES={ally_defense:'僚机护卫拦截',ally_shot:'僚机开火',ally_kill:'僚机击落',ally_damage:'僚机受伤',ally_down:'僚机撤离',ally_respawn:'僚机返场',ace_guard_block:'王牌装甲抵挡',ace_phase:'王牌阶段',ace_open:'反击窗口',blockade_cross:'飞越封锁',mission_start:'关卡开始',escort_arrived:'运输核心抵达',shield_break:'护盾击破',ace_burst:'王牌扇形攻击',ace_down:'王牌击落',enemy_spawn:'敌机入场',wave_start:'波次开始',kill_streak:'连续击落奖励',flight_input:'飞越按钮触发',flight_denied:'飞越冷却中',aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
+const TRACE_NAMES={beacon_capture:'控制信标',cargo_pickup:'取得补给',cargo_deliver:'补给送达',generator_destroy:'设施摧毁',escort_arrive:'护航抵达',ally_defense:'僚机护卫拦截',ally_shot:'僚机开火',ally_kill:'僚机击落',ally_damage:'僚机受伤',ally_down:'僚机撤离',ally_respawn:'僚机返场',ace_guard_block:'王牌装甲抵挡',ace_phase:'王牌阶段',ace_open:'反击窗口',blockade_cross:'飞越封锁',mission_start:'关卡开始',escort_arrived:'运输核心抵达',shield_break:'护盾击破',ace_burst:'王牌扇形攻击',ace_down:'王牌击落',enemy_spawn:'敌机入场',wave_start:'波次开始',kill_streak:'连续击落奖励',flight_input:'飞越按钮触发',flight_denied:'飞越冷却中',aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
 function traceSelect(id){
  const all=[...(recording?[recording]:[]),...traceHistory.filter(r=>r.id!==recording?.id)];traceView=all.find(r=>r.id===id)||all[0]||null;tracePlaying=false;$('tracePlay').textContent='播放';traceIndex=0;$('traceSeek').max=String(Math.max(0,(traceView?.frames.length||1)-1));$('traceSeek').disabled=!traceView;$('traceExport').disabled=!traceView;$('tracePlay').disabled=!traceView;
  const r=traceView,c=r?.metrics.counts||{};$('traceStats').textContent=r?'时长 '+r.summary.seconds+'s · 击落 '+r.summary.kills+'/'+(r.summary.enemyTotal??(r.summary.level===1?15:10))+' · '+(r.summary.mode==='ai_duo'?'AI协作 · ':'')+'受伤 '+(c.damage||0)+' · 命中 '+(r.metrics.playerHits??r.events.filter(e=>e.type==='hit'&&e.team==='player').length)+'/'+(c.shot||0)+' · 拦截 '+(c.intercept||0)+' · 回血 '+(c.heal||0)+' · 飞越 '+(c.flyover||0)+' · 护盾抵挡 '+(c.base_shield||0)+' · 能量消耗 '+(r.metrics.energySpent||0)+' · V'+r.version:'尚无试玩记录';
@@ -395,9 +396,10 @@ function layoutRows(){
  };
  const g=Array.from({length:12},()=>Array(26).fill('.'));for(const [x,y,k,n] of maps[level])for(let i=0;i<n;i++)g[y][x+i]=k;return g.map(r=>r.join(''))
 }
+const MISSION_POINTS={"6":[[270,198],[666,198]],"7":[[270,126],[468,54],[666,126]],"9":[[252,126],[468,198],[684,126]],"10":[[270,198],[666,198]]};
 function setupObjectives(){
  missionObjects=[];cargo=null;
- const positions={"6":[[270,198],[666,198]],"7":[[270,126],[468,54],[666,126]],"9":[[252,126],[468,198],[684,126]],"10":[[270,198],[666,198]]}[level]||[];
+ const positions=MISSION_POINTS[level]||[];
  missionObjects=positions.map(([x,y],i)=>({x,y,i,hp:level===9?3:1,progress:0,done:false}));
  if(level===8){base.x=468;base.y=394;p.x=p.groundX=323;}
  if(level>=6)p.energy=2;
@@ -458,7 +460,7 @@ function campaignMenu(){
  $('title').textContent=String(level).padStart(2,'0')+' · '+mission().name;
  $('desc').textContent=mission().tip+(level===1?' 左手移动，右手按住开火，飞越免费。':'');
  $('start').textContent='开始第'+level+'关';$('overlay').style.display='grid';$('pause').textContent='暂停';$('campaignMenu').hidden=true;
- renderLevels();modeUI();updateUploadUI()
+ renderLevels();modeUI();updateUploadUI();setTimeout(checkBuild,1000)
 }
 function modeUI(){$('modeSelect').hidden=state!=='ready';$('soloMode').classList.toggle('current',!coopMode);$('allyMode').classList.toggle('current',coopMode);$('soloMode').setAttribute('aria-pressed',String(!coopMode));$('allyMode').setAttribute('aria-pressed',String(coopMode));}
 function setCoop(v){if(state!=='ready')return;coopMode=v;reset();modeUI()}
@@ -752,7 +754,18 @@ $('traceFile').onchange=async()=>{
  finally{$('traceFile').value=''}
 };
 window.addEventListener('pagehide',()=>{if(recording?.result==='playing'){traceCapture(true);traceStore()}});
-reset();cloudInit();audioLabel();musicLabel();campaignMenu();requestAnimationFrame(loop)})();</script>
+// Check the fixed entry point when idle or returning to the app. Never interrupt a run.
+let updateCheckAt=0,updateChecking=false;
+function isNewerBuild(a,b){const aa=a.split('.').map(Number),bb=b.split('.').map(Number);for(let i=0;i<3;i++){if(aa[i]!==bb[i])return aa[i]>bb[i]}return false}
+async function checkBuild(){
+ if(updateChecking||document.hidden||state!=='ready'||!$('tracePanel').hidden||cloudRunning||cloudPending.size||Date.now()-updateCheckAt<30000)return;
+ updateChecking=true;updateCheckAt=Date.now();
+ try{const url=new URL(location.pathname,location.origin);url.searchParams.set('_build_check',String(Date.now()));const res=await fetch(url,{cache:'no-store',credentials:'same-origin'});if(!res.ok)return;const html=await res.text();const found=html.match(/TRACE_VERSION='(\d+\.\d+\.\d+)'/);if(!found||!isNewerBuild(found[1],TRACE_VERSION)||state!=='ready'||document.hidden||!$('tracePanel').hidden||cloudRunning||cloudPending.size)return;
+ const next=new URL(location.pathname,location.origin);next.searchParams.set('build',found[1]);location.replace(next.href);
+ }catch{}finally{updateChecking=false}
+}
+window.addEventListener('pageshow',()=>void checkBuild());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkBuild()});
+reset();cloudInit();audioLabel();musicLabel();campaignMenu();requestAnimationFrame(loop);setTimeout(checkBuild,1500);setInterval(checkBuild,120000)})();</script>
 <script>
 (function(){
   const shell=document.getElementById('visibleViewport'),game=document.getElementById('sky21'),v=window.visualViewport;
