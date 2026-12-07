@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "苍穹行动 · 手机离线版",
+  "short_name": "苍穹行动",
+  "lang": "zh-CN",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0b1825",
+  "theme_color": "#101e2d",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
