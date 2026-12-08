@@ -260,7 +260,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.8';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.9';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -277,7 +277,7 @@ function cloudSample(list,max){
  if(max===1)return list.slice(-1);
  return Array.from({length:max},(_,i)=>list[Math.round(i*(list.length-1)/(max-1))])
 }
-const CLOUD_KEY_EVENTS=new Set(['start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_error','heal_prompt','flank_warning','ally_down','ally_respawn','turret']);
+const CLOUD_KEY_EVENTS=new Set(['start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','freeze_release','freeze_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_error','heal_prompt','flank_warning','ally_down','ally_respawn','turret']);
 function cloudEvents(list,max){
  const mandatory=list.filter(e=>['start','mission_start','finish'].includes(e.type));
  const rest=list.filter(e=>!['start','mission_start','finish'].includes(e.type));
@@ -423,7 +423,7 @@ function traceDraw(){
  $('traceSeek').value=String(traceIndex);$('traceTime').textContent=f.t.toFixed(1)+'s';
  const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像）'+(r.storageReduced?' · 已压缩':'');
 }
-const TRACE_NAMES={upgrade_offer:'波间强化选项',upgrade_pick:'选择强化',chain_blast:'能量砖连锁',elite_arrive:'补给机出现',elite_down:'补给机击落',elite_escape:'补给机离场',storm_phase:'电磁风暴',duo_resonance:'双机共振',medals:'战斗勋章',power_drop:'战术道具出现',power_pickup:'争夺道具',power_expire:'战术道具消失',heavy_intercept:'重炮弹削甲',beacon_capture:'控制信标',cargo_pickup:'取得补给',cargo_deliver:'补给送达',generator_destroy:'设施摧毁',escort_arrive:'护航抵达',ally_defense:'僚机护卫拦截',ally_shot:'僚机开火',ally_kill:'僚机击落',ally_damage:'僚机受伤',ally_down:'僚机撤离',ally_respawn:'僚机返场',ace_guard_block:'王牌装甲抵挡',ace_phase:'王牌阶段',ace_open:'反击窗口',blockade_cross:'飞越封锁',mission_start:'关卡开始',escort_arrived:'运输核心抵达',shield_break:'护盾击破',ace_burst:'王牌扇形攻击',ace_down:'王牌击落',enemy_spawn:'敌机入场',wave_start:'波次开始',kill_streak:'连续击落奖励',flight_input:'飞越按钮触发',flight_denied:'飞越冷却中',aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
+const TRACE_NAMES={freeze_release:'冷冻脉冲释放',freeze_expire:'冷冻储能消散',upgrade_offer:'波间强化选项',upgrade_pick:'选择强化',chain_blast:'能量砖连锁',elite_arrive:'补给机出现',elite_down:'补给机击落',elite_escape:'补给机离场',storm_phase:'电磁风暴',duo_resonance:'双机共振',medals:'战斗勋章',power_drop:'战术道具出现',power_pickup:'争夺道具',power_expire:'战术道具消失',heavy_intercept:'重炮弹削甲',beacon_capture:'控制信标',cargo_pickup:'取得补给',cargo_deliver:'补给送达',generator_destroy:'设施摧毁',escort_arrive:'护航抵达',ally_defense:'僚机护卫拦截',ally_shot:'僚机开火',ally_kill:'僚机击落',ally_damage:'僚机受伤',ally_down:'僚机撤离',ally_respawn:'僚机返场',ace_guard_block:'王牌装甲抵挡',ace_phase:'王牌阶段',ace_open:'反击窗口',blockade_cross:'飞越封锁',mission_start:'关卡开始',escort_arrived:'运输核心抵达',shield_break:'护盾击破',ace_burst:'王牌扇形攻击',ace_down:'王牌击落',enemy_spawn:'敌机入场',wave_start:'波次开始',kill_streak:'连续击落奖励',flight_input:'飞越按钮触发',flight_denied:'飞越冷却中',aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
 function traceSelect(id){
  const all=[...(recording?[recording]:[]),...traceHistory.filter(r=>r.id!==recording?.id)];traceView=all.find(r=>r.id===id)||all[0]||null;tracePlaying=false;$('tracePlay').textContent='播放';traceIndex=0;$('traceSeek').max=String(Math.max(0,(traceView?.frames.length||1)-1));$('traceSeek').disabled=!traceView;$('traceExport').disabled=!traceView;$('tracePlay').disabled=!traceView;
  const r=traceView,c=r?.metrics.counts||{};$('traceStats').textContent=r?'时长 '+r.summary.seconds+'s · 击落 '+r.summary.kills+'/'+(r.summary.enemyTotal??(r.summary.level===1?15:10))+' · '+(r.summary.mode==='ai_duo'?'AI协作 · ':'')+'受伤 '+(c.damage||0)+' · 命中 '+(r.metrics.playerHits??r.events.filter(e=>e.type==='hit'&&e.team==='player').length)+'/'+(c.shot||0)+' · 拦截 '+(c.intercept||0)+' · 回血 '+(c.heal||0)+' · 飞越 '+(c.flyover||0)+' · 护盾抵挡 '+(c.base_shield||0)+' · 能量消耗 '+(r.metrics.energySpent||0)+' · V'+r.version:'尚无试玩记录';
@@ -613,7 +613,7 @@ $('dash').classList.toggle('contextual',dashHint);$('turret').classList.toggle('
 if(dashHint&&!flightHint&&!danger&&!threat&&repairMsgT<=0){info.textContent='敌机正在瞄准 · 冲刺脱离射线';info.dataset.mode='ready'}
 else if(turretHint&&!danger&&!threat&&repairMsgT<=0&&!flightHint){info.textContent='整备机会 · 部署防空炮塔，守住基地';info.dataset.mode='ready'}
 const bossState=updateBossHud();if(bossState&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent=bossState.tip;info.dataset.mode=bossState.status==='open'?'ready':bossState.status==='aim'?'danger':'';}
-if(state==='play'&&p.frozen>0&&!urgentHeal){info.textContent='冷冻脉冲 · '+p.frozen.toFixed(1)+'秒后恢复行动';info.dataset.mode='danger'}else if(state==='play'&&p.rapid>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='速射强化 · '+p.rapid.toFixed(1)+'秒';info.dataset.mode='ready'}
+if(state==='play'&&p.frozen>0&&!urgentHeal){info.textContent='冷冻脉冲 · '+p.frozen.toFixed(1)+'秒后恢复行动';info.dataset.mode='danger'}else if(state==='play'&&p.freezeCharge>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='冷冻储能 · '+p.freezeCharge.toFixed(1)+'秒 · 靠近敌机自动释放';info.dataset.mode='ready'}else if(state==='play'&&p.rapid>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='速射强化 · '+p.rapid.toFixed(1)+'秒';info.dataset.mode='ready'}
 if(urgentHeal){const warning=baseMin()<=2?' · 基地告急':'';info.textContent=(p.hp===1?'装甲告急！':'装甲受损 · ')+'点击此处回血 +2 · 消耗4能量'+warning;info.dataset.mode='heal'}
 $('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
@@ -778,25 +778,34 @@ function dropPower(w){
 function armorMax(o){return o===p?4:o===ally?3:o.ace?12:o.kind===2?3:1}
 function powerCandidates(){return [p,ally,...foes].filter(o=>o&&o.hp>0&&!o.alt)}
 function powerTeam(o){return o===p?'player':o===ally?'ally':'enemy'}
-function powerUsable(o,item){return o&&o.hp>0&&!o.alt&&!(o.frozen>0)&&(item.type!=='heal'||o.hp<armorMax(o))}
+function powerUsable(o,item){return o&&o.hp>0&&!o.alt&&!(o.frozen>0)&&(item.type!=='heal'||o.hp<armorMax(o))&&(item.type!=='freeze'||!(o.freezeCharge>0))}
+function freezeTargets(o,at=o){
+ const friendly=powerTeam(o)!=='enemy';
+ return powerCandidates().filter(t=>(powerTeam(t)!=='enemy')!==friendly&&!(t.freezeImmune>0)&&d(at,t)<=190)
+}
+function releaseFreeze(o,source){
+ if(!o||o.hp<=0||o.alt||o.frozen>0)return 0;
+ const targets=freezeTargets(o);if(!targets.length)return 0;
+ o.freezeCharge=0;
+ for(const target of targets){target.frozen=1;target.freezeImmune=3;target.aim=0;if(target===p)target.boost=0;floatText(target,'冻结 1秒','#a8ecff')}
+ burst(o.x,o.y,'#a1eaff',24);const team=powerTeam(o);
+ traceEvent('freeze_release',{p:coord(o),team,affected:targets.length,source});
+ if(source==='charged'){floatText(o,'冷冻释放 ×'+targets.length,'#a8ecff');say((team==='player'?'你':team==='ally'?'AI僚机':'敌机')+'释放冷冻脉冲 · '+targets.length+' 架');beep(680,.13,.045,1040)}
+ return targets.length
+}
 function powerRate(o){return (o.rapid>0?1.55:1)*upgradeRate(o)*stormFactor(o)}
-function powerTick(o,dt){o.frozen=Math.max(0,(o.frozen||0)-dt);o.rapid=Math.max(0,(o.rapid||0)-dt);o.freezeImmune=Math.max(0,(o.freezeImmune||0)-dt)}
+function powerTick(o,dt){
+ o.frozen=Math.max(0,(o.frozen||0)-dt);o.rapid=Math.max(0,(o.rapid||0)-dt);o.freezeImmune=Math.max(0,(o.freezeImmune||0)-dt);
+ if(o.freezeCharge>0){if(o.hp<=0){o.freezeCharge=0;return}if(releaseFreeze(o,'charged'))return;o.freezeCharge=Math.max(0,o.freezeCharge-dt);if(o.freezeCharge===0){traceEvent('freeze_expire',{team:powerTeam(o),p:coord(o)});floatText(o,'冷冻储能消散','#b4cddd')}}
+}
 function applyPower(o,item){
  const team=powerTeam(o),friendly=team!=='enemy',kind=item.type;let affected=0;
  if(kind==='heal'){o.hp=Math.min(armorMax(o),o.hp+1);affected=1}
  else if(kind==='rapid'){o.rapid=5;affected=1}
- else if(kind==='freeze'){
-  for(const target of powerCandidates()){
-   if((powerTeam(target)!=='enemy')===friendly||target.freezeImmune>0||d(o,target)>190)continue;
-   target.frozen=1;target.freezeImmune=3;target.aim=0;
-   if(target===p)target.boost=0;
-   floatText(target,'冻结 1秒','#a8ecff');affected++
-  }
-  burst(o.x,o.y,'#a1eaff',24)
- }
+ else if(kind==='freeze'){affected=releaseFreeze(o,'pickup');if(!affected)o.freezeCharge=5}
  const name=POWER_TYPES.find(v=>v.id===kind).name,who=team==='player'?'你':team==='ally'?'AI僚机':'敌机';
- floatText(o,name+(kind==='rapid'?' 5秒':kind==='heal'?' +1':''),POWER_TYPES.find(v=>v.id===kind).color);
- say(who+'获得'+name+(kind==='freeze'?' · 冻结 '+affected+' 架对方战机':''));beep(friendly?920:330,.14,.055,friendly?1400:210);
+ floatText(o,name+(kind==='rapid'?' 5秒':kind==='heal'?' +1':o.freezeCharge>0?' 待发 5秒':''),POWER_TYPES.find(v=>v.id===kind).color);
+ say(who+'获得'+name+(kind==='freeze'?(affected?' · 冻结 '+affected+' 架对方战机':' · 5秒内靠近对手自动释放'):''));beep(friendly?920:330,.14,.055,friendly?1400:210);
  traceEvent('power_pickup',{p:coord(o),team,kind,affected});
 }
 function updatePowerItems(dt){
@@ -807,7 +816,7 @@ function updatePowerItems(dt){
  }
 }
 function pursuePower(o,dt){
- const item=powerItems.filter(v=>powerUsable(o,v)&&d(o,v)<125&&clearShot(o,v)).sort((x,y)=>d(o,x)-d(o,y))[0];
+ const item=powerItems.filter(v=>powerUsable(o,v)&&d(o,v)<125&&clearShot(o,v)&&(v.type!=='freeze'||freezeTargets(o,v).length>0)).sort((x,y)=>d(o,x)-d(o,y))[0];
  if(!item||o.aim>0||o.frozen>0)return false;
  if(d(o,item)<=o.r+13)return true;
  return steerEnemy(o,angle(o,item),o===ally?100:o.kind===1?94:o.kind===2?50:68,dt)
@@ -816,8 +825,8 @@ function drawPowerItems(){
  for(const item of powerItems){const t=POWER_TYPES.find(v=>v.id===item.type);if(!t)continue;g.save();g.globalAlpha=item.life<2&&Math.floor(time*6)%2?.45:1;g.shadowBlur=10;g.shadowColor=t.color;circ(item.x,item.y,15,'#152d40',t.color);g.shadowBlur=0;g.font='bold 21px system-ui';g.textAlign='center';g.textBaseline='middle';g.fillStyle=t.color;g.fillText(t.symbol,item.x,item.y);g.font='bold 10px system-ui';g.fillText(t.name,item.x,item.y+23);g.restore()}
 }
 function drawPowerState(o){
- if(!o||o.hp<=0)return;const frozen=o.frozen>0,rapid=o.rapid>0;if(!frozen&&!rapid)return;
- g.save();const color=frozen?'#a5eaff':'#ffcb78';circ(o.x,o.y,o.r+8,null,color);g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle=color;g.fillText(frozen?'冻结 '+o.frozen.toFixed(1):'速射 '+o.rapid.toFixed(1),o.x,clamp(o.y+40,12,H-8));g.restore()
+ if(!o||o.hp<=0)return;const frozen=o.frozen>0,rapid=o.rapid>0,charged=o.freezeCharge>0;if(!frozen&&!rapid&&!charged)return;
+ g.save();const color=frozen||charged?'#a5eaff':'#ffcb78';circ(o.x,o.y,o.r+8,null,color);g.font='bold 10px system-ui';g.textAlign='center';g.fillStyle=color;g.fillText(frozen?'冻结 '+o.frozen.toFixed(1):charged?'冷冻待发 '+o.freezeCharge.toFixed(1):'速射 '+o.rapid.toFixed(1),o.x,clamp(o.y+40,12,H-8));g.restore()
 }
 // A modest second-wave escalation, without changing damage, hit points or enemy totals.
 // Escort already exposes the moving base; preserve its previous pressure profile.
