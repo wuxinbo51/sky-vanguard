@@ -260,7 +260,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.6';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.7';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -270,18 +270,38 @@ const CLOUD_ENDPOINT='https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-
 const CLOUD_KEY='sky-vanguard.public-client.v1',CLOUD_ACK='sky-vanguard.public-ack.v1',CLOUD_PREF='sky-vanguard.public-optout.v1';
 let cloudClient='',cloudEnabled=true,cloudAcks={},cloudPending=new Map(),cloudRunning=false,cloudRetry=null,cloudMessage='匿名游戏记录默认同步至共享服务器，可关闭',manualUpload=null;
 function cloudStatus(msg,jobId=null){cloudMessage=msg;const latest=recording||traceHistory[0];const acked=latest&&cloudAcks[latest.id]===latest.result+':'+latest.summary?.seconds;const current=!jobId||jobId===latest?.id;$('cloudStatus').textContent=cloudEnabled&&acked&&(!current||!jobId)?'本局上传成功 · 制作人可读取记录':current?msg:'历史记录同步 · '+msg.replace('本局','该局');$('cloudTrace').textContent=msg;$('cloudOff').hidden=false;$('cloudOff').textContent=cloudEnabled?'关闭云同步':'开启云同步';}
-function cloudSnapshot(r){
- let a={...r,frames:r.frames.slice(),events:r.events.slice()};let body=JSON.stringify({client:cloudClient,record:a});
+// Keep local history unchanged; compact only the outgoing copy.
+function cloudSample(list,max){
+ if(max<=0)return [];
+ if(list.length<=max)return list.slice();
+ if(max===1)return list.slice(-1);
+ return Array.from({length:max},(_,i)=>list[Math.round(i*(list.length-1)/(max-1))])
+}
+const CLOUD_KEY_EVENTS=new Set(['start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_error','heal_prompt','flank_warning','ally_down','ally_respawn','turret']);
+function cloudEvents(list,max){
+ const mandatory=list.filter(e=>['start','mission_start','finish'].includes(e.type));
+ const rest=list.filter(e=>!['start','mission_start','finish'].includes(e.type));
+ const kept=new Set([...mandatory,...cloudSample(rest,Math.max(0,max-mandatory.length))]);
+ return list.filter(e=>kept.has(e))
+}
+function cloudSnapshot(r,force=false){
+ const important=force||r.result==='lost'||r.summary.level===5||r.summary.level===10||!!(r.metrics?.counts?.music_error);
+ const a={...r,frames:r.frames.slice(),events:r.events.slice()};
  const length=s=>typeof TextEncoder==='function'?new TextEncoder().encode(s).length:s.length*3;
- while(length(body)>550000&&a.frames.length>2){a.frames=a.frames.filter((_,i)=>i%2===0||i===a.frames.length-1);a.storageReduced=true;body=JSON.stringify({client:cloudClient,record:a})}
- while(length(body)>550000&&a.events.length>2){const n=Math.ceil(a.events.length/4);a.events=a.events.slice(n);a.eventsDropped=(a.eventsDropped||0)+n;a.storageReduced=true;body=JSON.stringify({client:cloudClient,record:a})}
+ const target=important?550000:38000;
+ if(!important){a.frames=cloudSample(a.frames,24);a.events=cloudEvents(a.events.filter(e=>CLOUD_KEY_EVENTS.has(e.type)),100)}
+ const encode=()=>JSON.stringify({client:cloudClient,record:{...a,storageReduced:!!r.storageReduced||a.frames.length<r.frames.length||a.events.length<r.events.length,eventsDropped:(r.eventsDropped||0)+r.events.length-a.events.length,cloudResolution:important?'detailed':'light'}});
+ let body=encode();
+ while(length(body)>target&&a.frames.length>2){a.frames=cloudSample(a.frames,Math.max(2,Math.ceil(a.frames.length/2)));body=encode()}
+ if(length(body)>target){a.events=a.events.filter(e=>CLOUD_KEY_EVENTS.has(e.type));body=encode()}
+ while(length(body)>target&&a.events.length>3){const next=cloudEvents(a.events,Math.max(3,Math.floor(a.events.length/2)));if(next.length>=a.events.length)break;a.events=next;body=encode()}
  return body
 }
 function cloudQueue(r,force=false){
  if(!cloudEnabled||!cloudClient||!r?.id||!r.summary||!r.frames?.length||!['win','lost','abandoned'].includes(r.result))return;
  const signature=r.result+':'+r.summary.seconds,ack=cloudAcks[r.id];if(!force&&ack===signature)return;
  const old=cloudPending.get(r.id);if(old?.signature===signature){if(force){clearTimeout(cloudRetry);void cloudFlush()}return}
- const job={id:r.id,signature,body:cloudSnapshot(r)};
+ const job={id:r.id,signature,body:cloudSnapshot(r,force)};
  if(force){cloudPending.delete(r.id);cloudPending=new Map([[r.id,job],...cloudPending]);clearTimeout(cloudRetry)}else cloudPending.set(r.id,job);
  cloudStatus('匿名云同步已开启 · 正在上传战斗记录');void cloudFlush()
 }
@@ -298,14 +318,14 @@ async function cloudFlush(){
  const data=await res.json();if(data?.ok!==true||data.id!=='pub-'+cloudClient+'-'+job.id)throw Error('未收到服务器确认');
  if(!cloudEnabled)break;
  cloudAcks[job.id]=job.signature;
- const entries=Object.entries(cloudAcks);if(entries.length>100)cloudAcks=Object.fromEntries(entries.slice(-100));
+ const entries=Object.entries(cloudAcks);if(entries.length>500)cloudAcks=Object.fromEntries(entries.slice(-500));
  try{localStorage.setItem(CLOUD_ACK,JSON.stringify(cloudAcks))}catch{}
  if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);
  if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='success';updateUploadUI()}
  cloudStatus('本局上传成功 · 制作人可读取记录',job.id);updateUploadUI();
  }catch(e){if(!cloudEnabled)break;if(manualUpload?.id===job.id&&manualUpload.signature===job.signature){manualUpload.status='error';updateUploadUI()}
  if(delay===-1){if(cloudPending.get(job.id)===job)cloudPending.delete(job.id);cloudStatus('本局记录未通过校验 · '+(e?.message||'未知原因')+' · 本机已保存，可导出',job.id);delay=0;continue}
- if(!delay)delay=30000;cloudStatus(delay===3600000?'今日上传额度已满 · 本机已保存':'上传未成功 · '+(e?.message||'网络错误')+' · 可手动重试',job.id);break}
+ if(!delay)delay=30000;cloudStatus(delay===3600000?'24小时上传额度或共享容量已满 · 本机已保存，稍后自动重试':'上传未成功 · '+(e?.message||'网络错误')+' · 可手动重试',job.id);break}
  finally{clearTimeout(timer)}
  }
  }finally{cloudRunning=false;if(cloudEnabled&&cloudPending.size){clearTimeout(cloudRetry);cloudRetry=setTimeout(cloudFlush,delay||0)}}
