@@ -259,7 +259,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.3';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.9.4';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -445,8 +445,8 @@ const LEVELS=[
  {name:'雷霆破阵',tip:'摧毁三个橙色敌方发生器并击落全部敌机。每个发生器需要3次命中；利用掩体找射击角度，反弹炮弹伤害更高。',n:10,theme:['#535d76','#30374f'],kind:'demolition'},
  {name:'苍穹决战',tip:'占领两个金色控制信标，解除王牌能量护盾；击落三波敌机与最终王牌。注意双重弹幕，利用反击窗口。',n:15,theme:['#665672','#382d48'],kind:'finale'}
 ];
-let coopMode=false,ally=null,missionObjects=[],cargo=null;let progress={unlocked:1,cleared:{},coopCleared:{},selected:1},level=1,secondary=null,escortProgress=0,escortArrived=false,shieldBreaks=0,aceDown=false;
-try{const x=JSON.parse(localStorage.getItem(CAMPAIGN_KEY)||localStorage.getItem('sky-vanguard.offline.campaign.v1')||'null');if(x&&Number.isInteger(x.unlocked)&&x.unlocked>=1&&x.unlocked<=LEVELS.length){progress={unlocked:x.unlocked,cleared:x.cleared||{},coopCleared:x.coopCleared||{},selected:Math.min(x.unlocked,Math.max(1,Number(x.selected)||1))};if(progress.cleared[5]||progress.coopCleared[5])progress.unlocked=Math.max(6,progress.unlocked);level=progress.selected;saveProgress()}}catch{}
+let coopMode=false,ally=null,missionObjects=[],cargo=null;let progress={unlocked:1,cleared:{},coopCleared:{},failed:{},selected:1},level=1,secondary=null,escortProgress=0,escortArrived=false,shieldBreaks=0,aceDown=false;
+try{const x=JSON.parse(localStorage.getItem(CAMPAIGN_KEY)||localStorage.getItem('sky-vanguard.offline.campaign.v1')||'null');if(x&&Number.isInteger(x.unlocked)&&x.unlocked>=1&&x.unlocked<=LEVELS.length){progress={unlocked:x.unlocked,cleared:x.cleared||{},coopCleared:x.coopCleared||{},failed:x.failed||{},selected:Math.min(x.unlocked,Math.max(1,Number(x.selected)||1))};if(progress.cleared[5]||progress.coopCleared[5])progress.unlocked=Math.max(6,progress.unlocked);level=progress.selected;saveProgress()}}catch{}
 const mission=()=>LEVELS[level-1];
 function saveProgress(){try{localStorage.setItem(CAMPAIGN_KEY,JSON.stringify(progress))}catch{}}
 function waveCount(){return Math.ceil(N/5)}
@@ -594,18 +594,20 @@ else if(turretHint&&!danger&&!threat&&repairMsgT<=0&&!flightHint){info.textConte
 const bossState=updateBossHud();if(bossState&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent=bossState.tip;info.dataset.mode=bossState.status==='open'?'ready':bossState.status==='aim'?'danger':'';}
 if(urgentHeal){const warning=baseMin()<=2?' · 基地告急':'';info.textContent=(p.hp===1?'装甲告急！':'装甲受损 · ')+'点击此处回血 +2 · 消耗4能量'+warning;info.dataset.mode='heal'}
 $('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+ if(state!=='play')return;
  traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true);keys={};joy=[0,0];fire=false;
- if(win){const results=coopMode?progress.coopCleared:progress.cleared;const old=results[level];results[level]={score:Math.max(score,old?.score||0),bestTime:Math.min(time,old?.bestTime||Infinity)};progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,level+1));progress.selected=Math.min(LEVELS.length,level+1);saveProgress()}
+ if(win){const results=coopMode?progress.coopCleared:progress.cleared;const old=results[level];results[level]={score:Math.max(score,old?.score||0),bestTime:Math.min(time,old?.bestTime||Infinity)};progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,level+1));progress.selected=Math.min(LEVELS.length,level+1);saveProgress()}else{progress.failed=progress.failed||{};progress.failed[level]=Math.max(Number(progress.failed[level])||0,Math.round(score));progress.selected=level;saveProgress()}
  $('title').textContent=win?(level===LEVELS.length?'第二章试玩完成！':'第'+level+'关 · 通关！'):'第'+level+'关 · 任务失败';
  $('desc').textContent=(win?mission().name+'成功':reason)+' · 击落 '+kills+'/'+N+' · 得分 '+score+' · 最高连击 '+bestStreak+(win&&level<LEVELS.length?' · 下一关：'+LEVELS[level].name:'');
  $('start').textContent=win?(level<LEVELS.length?'进入第'+(level+1)+'关':'返回关卡选择'):'重试本关';
  $('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('campaignProgress').textContent=win?'进度已保存 · '+new Set([...Object.keys(progress.cleared),...Object.keys(progress.coopCleared)]).size+'/'+LEVELS.length+' 关完成':'进度保留 · 只重试当前关';
- $('overlay').style.display='grid';updateUploadUI();hud();beep(win?784:100,.3,.08,win?1047:40);if(win&&window.SkyRank){
-  window.SkyRank.recordWin({level,mode:coopMode?'duo':'solo',score});
-  const completed=LEVELS.map((_,i)=>Math.max(progress.cleared[i+1]?.score||0,progress.coopCleared[i+1]?.score||0));
-  if(completed.every(v=>v>0)) {
-   if(level===LEVELS.length)window.SkyRank.finishCampaign({cleared:completed.length,total:completed.reduce((a,b)=>a+b,0),hp:p.hp,base:baseMin()});
-  }
+ $('overlay').style.display='grid';updateUploadUI();hud();beep(win?784:100,.3,.08,win?1047:40);if(window.SkyRank){
+  const completed=LEVELS.map((_,i)=>!!(progress.cleared[i+1]||progress.coopCleared[i+1]));
+  const best=LEVELS.map((_,i)=>Math.max(progress.cleared[i+1]?.score||0,progress.coopCleared[i+1]?.score||0,Number(progress.failed?.[i+1])||0));
+  const info={level,mode:coopMode?'duo':'solo',score,won:win,cleared:completed.filter(Boolean).length,total:best.reduce((a,b)=>a+b,0),hp:p.hp,base:baseMin()};
+  window.SkyRank.recordResult(info);
+  if(!win)window.SkyRank.finishStage(info);
+  else if(level===LEVELS.length&&completed.every(Boolean))window.SkyRank.finishCampaign(info);
  }
 }
 function checkWin(){if(state!=='play'||kills<N||!objectiveDone())return;score+=targets().reduce((v,b)=>v+b.hp*100,0)+p.hp*100;finish(true)}
@@ -977,7 +979,7 @@ async function checkBuild(manual=false){
 }
 $('refreshBuild').onclick=()=>void checkBuild(true);
 window.addEventListener('pageshow',()=>void checkBuild());document.addEventListener('visibilitychange',()=>{if(!document.hidden)void checkBuild()});
-reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){window.SkyRank.init({levels:LEVELS.map(m=>m.name),getMode:()=>coopMode?'duo':'solo',getLevel:()=>level})}else{$('overlay').querySelector('#skyRankName').textContent='排行榜暂不可用';$('overlay').querySelector('#skyRankOpen').disabled=true}requestAnimationFrame(loop);setTimeout(checkBuild,1500);setInterval(checkBuild,30000)})();</script>
+reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){window.SkyRank.init({levels:LEVELS.map(m=>m.name),getMode:()=>coopMode?'duo':'solo',getLevel:()=>level,retry:()=>{if(state==='lost')start()}})}else{$('overlay').querySelector('#skyRankName').textContent='排行榜暂不可用';$('overlay').querySelector('#skyRankOpen').disabled=true}requestAnimationFrame(loop);setTimeout(checkBuild,1500);setInterval(checkBuild,30000)})();</script>
 <script>
 (function(){
   const shell=document.getElementById('visibleViewport'),game=document.getElementById('sky21'),v=window.visualViewport,doc=document.documentElement;
