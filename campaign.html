@@ -199,6 +199,7 @@ html[data-compact-landscape="1"] #s21linkPanel .link-team{padding:3px 5px;gap:2p
 html[data-compact-landscape="1"] #s21linkPanel #s21teamHint{display:none}
 html[data-compact-landscape="1"] #s21linkPanel .link-team{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
 html[data-compact-landscape="1"] #s21linkPanel #s21linkStart{min-height:37px;font-size:16px}
+#s21linkPanel #s21linkStart[data-action="unready"]{background:#324b5c;color:#dbeaf3;border-color:#87aabc;box-shadow:none;font-size:clamp(14px,2.1cqw,20px)}
 </style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud"><span id="s21levelHud">01</span><span>装甲 <b id="s21hp">4/4</b></span><span>基地 <b id="s21base">5/5</b></span><span>敌机 <b id="s21left">15</b></span><span>能量 <b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span>分数 <b id="s21score">0</b></span><button id="s21sound">音效：开</button><button id="s21full">全屏</button><button id="s21pause">暂停</button><button id="s21reportHud" title="打开试玩记录">记录</button><button id="s21exit" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间强化 · 任选一项</b><div id="s21upgradeChoices"></div><small>整备结束自动选择第一项 · 仅本关有效</small></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire" id="s21fire">开火</button><button class="action dash" id="s21dash">冲刺</button><button class="action height" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair" id="s21repair">修复 · 3</button><button class="action turret" id="s21turret">炮塔 · 4</button><button class="action healPlane" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><div class="lobby-scroll"><small id="s21version" style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役</small><h2 id="s21title">基地保卫战</h2><div id="skyRankLobby"><button type="button" id="skyRankName">设置昵称</button><button type="button" id="skyRankOpen">全服排行榜</button></div><div id="campaignSelect"></div><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p></div><div id="s21modeSelect" role="group" aria-label="选择模式并开始战斗"><div class="mode-heading">选择模式 · 点击开始游戏</div><button id="s21soloMode" type="button" class="mode-card solo"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 2 20 12 30 22 27 27 20 23 19 28 13 28 12 23 5 27 2 22 12 12Z" fill="currentColor"/><path d="M16 7 13.5 17H18.5Z" fill="#10283a"/></svg><span><strong>单人挑战</strong><small>独自驾驶 · 独立防守</small></span><span class="mode-go">开始游戏 ›</span></button><button id="s21allyMode" type="button" class="mode-card duo"><svg viewBox="0 0 54 32" width="45" height="27" aria-hidden="true"><path d="M15 2 19 12 28 22 25 27 19 23 18 28 12 28 11 23 5 27 2 22 11 12Z" fill="#def8ff"/><path d="M39 2 43 12 52 22 49 27 43 23 42 28 36 28 35 23 29 27 26 22 35 12Z" fill="#a7ffcd"/></svg><span><strong>双机协作</strong><small>你 + AI 僚机 · 并肩作战</small></span><span class="mode-go">开始游戏 ›</span><span class="mode-recommend">推荐新手</span></button><button id="s21linkMode" type="button" class="mode-card duo"><span><strong>真人联机 · 组队大厅</strong><small>在线玩家 · 邀请组队 · 共同守卫基地</small></span><span class="mode-go">联机 ›</span></button></div><div class="lobby-actions"><button class="gold" id="s21start">开始战斗</button> <button id="s21campaignMenu" type="button">返回关卡大厅</button> <button id="s21refreshBuild" type="button">↻ 刷新版本</button> <button id="s21rank">原版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21uploadLatest" type="button" hidden>上传本局到云端</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button></div><p id="s21buildStatus" role="status" hidden style="font-size:11px;margin:0;color:#ffdc92"></p><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">匿名战斗记录默认云同步，可关闭</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21linkPanel" hidden aria-label="真人联机组队大厅">
 <header class="link-header"><div><small>SKY VANGUARD · ONLINE</small><h2>真人组队大厅</h2></div><span id="s21linkPing" hidden>检测网络…</span><span id="s21onlineCount" role="status">连接中…</span><button id="s21linkCancel" type="button">返回大厅</button></header>
 <div id="s21linkStatus" role="status">邀请好友，一起守卫基地</div>
@@ -328,7 +329,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.10.4';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.10.5';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -685,7 +686,7 @@ else if(turretHint&&!danger&&!threat&&repairMsgT<=0&&!flightHint){info.textConte
 const bossState=updateBossHud();if(bossState&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent=bossState.tip;info.dataset.mode=bossState.status==='open'?'ready':bossState.status==='aim'?'danger':'';}
 if(state==='play'&&p.frozen>0&&!urgentHeal){info.textContent='冷冻脉冲 · '+p.frozen.toFixed(1)+'秒后恢复行动';info.dataset.mode='danger'}else if(state==='play'&&p.freezeCharge>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='冷冻储能 · '+p.freezeCharge.toFixed(1)+'秒 · 靠近敌机自动释放';info.dataset.mode='ready'}else if(state==='play'&&p.rapid>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='速射强化 · '+p.rapid.toFixed(1)+'秒';info.dataset.mode='ready'}
 if(urgentHeal){const warning=baseMin()<=2?' · 基地告急':'';info.textContent=(p.hp===1?'装甲告急！':'装甲受损 · ')+'点击此处回血 +2 · 消耗4能量'+warning;info.dataset.mode='heal'}
-$('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible)return;leaveOnlineLobby();link.started=true;level=1;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+$('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();link.started=true;level=1;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
  if(link?.role==='host'){traceFinish(win?'win':'lost',reason||'真人协作通关');showLinkResult(win?'win':'lost',reason);return}
  const medalNote=awardMedals(win);$('upgrade').hidden=true;traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true);keys={};joy=[0,0];fire=false;
@@ -1237,16 +1238,16 @@ function linkPrimaryModel(session){
  if(!session)return {text:'创建房间',hint:'邀请好友 · 双人第一关',disabled:false,action:'create'};
  if(!session.connected)return session.created&&session.role==='host'?{text:'邀请好友',hint:'等待队友加入 · 点击分享链接',disabled:false,action:'share'}:{text:session.role==='host'?'正在创建房间…':'正在连接房主…',hint:'连接成功后自动显示小队',disabled:true};
  if(!session.compatible)return {text:'正在确认版本…',hint:'双方需要使用相同版本',disabled:true};
- if(session.role==='guest')return {text:'已就绪 · 等待房主',hint:'无需额外准备，房主点击即可开战',disabled:true};
- return {text:'开始游戏 ▶',hint:'好友已连接 · 点击立即开战',disabled:false,action:'start'};
+ if(session.role==='guest')return session.ready?{text:'取消准备',hint:'默认已准备 · 房主可立即开始',disabled:false,action:'unready'}:{text:'准备游戏',hint:'暂未准备 · 房主正在等待你',disabled:false,action:'ready'};
+ return session.peerReady?{text:'开始游戏 ▶',hint:'好友已准备 · 点击立即开战',disabled:false,action:'start'}:{text:'等待队友准备',hint:'好友已取消准备 · 等待重新准备',disabled:true};
 }
 function renderTeamSlots(){
  const guest=link?.role==='guest',connected=!!link?.connected,me=lobbyName(),peer=link?.peerName||'队友';
  const slot=(id,name,role,status,ready)=>{const el=$(id);el.replaceChildren();const avatar=document.createElement('span');avatar.className='team-avatar';avatar.textContent=role==='房主'?'1P':'2P';const content=document.createElement('div'),title=document.createElement('b'),label=document.createElement('small');title.textContent=name;label.textContent=role+' · '+status;content.append(title,label);el.append(avatar,content);el.dataset.ready=ready?'1':'0'};
  slot('teamHost',guest?peer:me,'房主',guest&&!connected?'连接中':'已就位',!guest||connected);
- slot('teamGuest',guest?me:connected?peer:'等待好友加入','队员',connected?link.compatible?'已就绪':'确认连接中':guest?'连接中':'空位',connected&&link.compatible);
+ slot('teamGuest',guest?me:connected?peer:'等待好友加入','队员',connected?link.compatible?(guest?link.ready:link.peerReady)?'已准备':'未准备':'确认连接中':guest?'连接中':'空位',connected&&link.compatible&&(guest?link.ready:link.peerReady));
  $('teamCount').textContent=connected?'2/2':'1/2';
- $('teamHint').textContent=!link?'选择在线玩家，或创建房间分享链接':!connected?'好友点击链接即可加入':!link.compatible?'核对双方版本':guest?'已自动就绪，等待房主开始':'好友已就绪，点击开始游戏';
+ $('teamHint').textContent=!link?'选择在线玩家，或创建房间分享链接':!connected?'好友点击链接即可加入':!link.compatible?'核对双方版本':guest?link.ready?'默认已准备，等待房主开始':'已取消准备，准备后即可开战':link.peerReady?'全员就绪，点击开始游戏':'队友暂未准备';
 }
 function linkUI(){
  const active=!!link,model=linkPrimaryModel(link);
@@ -1285,7 +1286,7 @@ async function gatherIce(pc){
 function attachLinkChannel(session,channel){
  if(link!==session){channel.close();return}
  session.channel=channel;
- channel.onopen=()=>{if(link!==session)return;session.connected=true;session.lastInput=session.lastSnapshot=session.peerSeen=performance.now();linkStatus('队友已连接 · 正在确认版本');sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName()});void refreshOnlineLobby();linkUI()};
+ channel.onopen=()=>{if(link!==session)return;session.connected=true;session.lastInput=session.lastSnapshot=session.peerSeen=performance.now();linkStatus('队友已连接 · 正在确认版本');sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName(),ready:session.ready});void refreshOnlineLobby();linkUI()};
  channel.onmessage=event=>{if(link!==session||typeof event.data!=='string'||event.data.length>220000)return;try{const m=JSON.parse(event.data);if(handleLinkControl(session,m))return;if(session.role==='host')receiveLinkInput(session,m);else if(m.type==='snapshot'&&session.compatible)applyLinkSnapshot(session,m)}catch(e){console.warn('Link message ignored',e)}};
  channel.onclose=()=>{if(link===session)failLink(session,'连接已断开')};
  channel.onerror=()=>{if(link===session)failLink(session,'数据通道异常')};
@@ -1301,7 +1302,7 @@ async function openLink(role,inviteTarget=null){
  const code=role==='host'?randomRoom():$('linkCode').value.trim().toUpperCase();
  if(!/^[A-Z2-9]{6}$/.test(code)){linkStatus('请输入6位房间码（字母和数字2–9）');return}
  void audio();
- const session={role,code,token:randomHex(),connected:false,started:false,created:false,compatible:false,ready:false,peerReady:false,peerName:'',peerSeen:0,ping:null,pingAt:0,helloAt:0,round:0,input:{x:0,y:0,fire:false},actions:[],lastInput:0,lastSnapshot:0,lastSend:0,seq:0,received:0};
+ const session={role,code,token:randomHex(),connected:false,started:false,created:false,compatible:false,ready:true,peerReady:false,peerName:'',peerSeen:0,ping:null,pingAt:0,helloAt:0,round:0,input:{x:0,y:0,fire:false},actions:[],lastInput:0,lastSnapshot:0,lastSend:0,seq:0,received:0};
  link=session;linkUI();linkStatus(role==='host'?'正在创建房间…':'正在加入房间…');
  try{
   const pc=setupPeer(session);
@@ -1332,18 +1333,18 @@ function handleLinkControl(session,m){
  session.peerSeen=performance.now();
  if(m.type==='hello'||m.type==='helloAck'){
   if(m.version!==TRACE_VERSION){failLink(session,'双方版本不同，请返回大厅刷新');return true}
-  const first=!session.compatible;session.compatible=true;session.ready=true;session.peerReady=true;session.peerName=Array.from(String(m.name||'队友')).slice(0,12).join('');
-  if(m.type==='hello')sendLink(session,{type:'helloAck',version:TRACE_VERSION,name:lobbyName()});
-  if(first&&!session.started){linkStatus(session.role==='host'?'好友已就绪 · 立即开始游戏':'已自动就绪 · 等待房主开始');linkUI();beep(660,.12,.04,990)}
+  const first=!session.compatible;session.compatible=true;session.peerReady=m.ready!==false;session.peerName=Array.from(String(m.name||'队友')).slice(0,12).join('');
+  if(m.type==='hello')sendLink(session,{type:'helloAck',version:TRACE_VERSION,name:lobbyName(),ready:session.ready});
+  if(!session.started){linkStatus(session.role==='host'?(session.peerReady?'好友已就绪 · 立即开始游戏':'好友暂未准备'):(session.ready?'已自动就绪 · 等待房主开始':'已取消准备 · 房主将等待你'));linkUI();if(first)beep(660,.12,.04,990)}
  }else if(m.type==='ready'&&session.role==='host'&&session.compatible&&!session.started){
-  // Readiness is automatic once the same-version connection is verified.
-  session.peerReady=true;linkUI();
+  if(typeof m.ready!=='boolean')return true;
+  session.peerReady=m.ready;linkStatus(m.ready?'全员就绪 · 点击开始游戏':'队友已取消准备 · 等待重新准备');linkUI();
  }else if(m.type==='ping'&&Number.isFinite(m.at))sendLink(session,{type:'pong',at:m.at});
  else if(m.type==='pong'&&m.at===session.pingAt){session.ping=Math.max(0,performance.now()-m.at);$('linkPing').textContent=Math.round(session.ping)+'ms'}
  return true
 }
 function tickLinkControl(session,t){
- if(!session.compatible&&t-session.helloAt>=500){session.helloAt=t;sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName()});if(t-session.peerSeen>15000){failLink(session,'版本确认超时，请双方刷新至最新版');return}}
+ if(!session.compatible&&t-session.helloAt>=500){session.helloAt=t;sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName(),ready:session.ready});if(t-session.peerSeen>15000){failLink(session,'版本确认超时，请双方刷新至最新版');return}}
  if(t-session.pingAt>=2000){session.pingAt=t;sendLink(session,{type:'ping',at:t})}
  if(!session.started&&session.compatible&&t-session.peerSeen>20000)failLink(session,'好友连接中断，请重新组队')
 }
@@ -1492,7 +1493,8 @@ $('linkStart').onclick=()=>{
  const model=linkPrimaryModel(link);if(model.disabled)return;
  if(model.action==='create'){void openLink('host');return}
  if(model.action==='share'){$('linkCopy').click();return}
- if(model.action==='start'&&link?.role==='host'&&link.compatible){$('start').disabled=false;link.reason='';start();linkUI()}
+ if((model.action==='ready'||model.action==='unready')&&link?.role==='guest'&&link.compatible&&!link.started){const ready=model.action==='ready';if(!sendLink(link,{type:'ready',ready})){linkStatus('连接暂时不稳定，请重试');return}link.ready=ready;linkStatus(ready?'已准备 · 等待房主开始':'已取消准备 · 房主将等待你');linkUI();return}
+ if(model.action==='start'&&link?.role==='host'&&link.compatible&&link.peerReady){$('start').disabled=false;link.reason='';start();linkUI()}
 };
 
 reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){window.SkyRank.init({levels:LEVELS.map(m=>m.name),getMode:()=>coopMode?'duo':'solo',getLevel:()=>level,retry:()=>{if(state==='lost')start()}})}else{$('overlay').querySelector('#skyRankName').textContent='排行榜暂不可用';$('overlay').querySelector('#skyRankOpen').disabled=true}requestAnimationFrame(loop);autoJoinInvite();setTimeout(checkBuild,1500);setInterval(checkBuild,30000)})();</script>
