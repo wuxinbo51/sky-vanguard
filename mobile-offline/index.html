@@ -328,7 +328,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.10.3';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.10.4';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -685,7 +685,7 @@ else if(turretHint&&!danger&&!threat&&repairMsgT<=0&&!flightHint){info.textConte
 const bossState=updateBossHud();if(bossState&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent=bossState.tip;info.dataset.mode=bossState.status==='open'?'ready':bossState.status==='aim'?'danger':'';}
 if(state==='play'&&p.frozen>0&&!urgentHeal){info.textContent='冷冻脉冲 · '+p.frozen.toFixed(1)+'秒后恢复行动';info.dataset.mode='danger'}else if(state==='play'&&p.freezeCharge>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='冷冻储能 · '+p.freezeCharge.toFixed(1)+'秒 · 靠近敌机自动释放';info.dataset.mode='ready'}else if(state==='play'&&p.rapid>0&&!urgentHeal&&!danger&&!threat&&repairMsgT<=0){info.textContent='速射强化 · '+p.rapid.toFixed(1)+'秒';info.dataset.mode='ready'}
 if(urgentHeal){const warning=baseMin()<=2?' · 基地告急':'';info.textContent=(p.hp===1?'装甲告急！':'装甲受损 · ')+'点击此处回血 +2 · 消耗4能量'+warning;info.dataset.mode='heal'}
-$('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();link.started=true;level=1;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.lastInput=performance.now();link.round++;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+$('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible)return;leaveOnlineLobby();link.started=true;level=1;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();return}}audio();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level===1?'第一波 · '+WAVE_TIPS[0]:mission().tip);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
  if(link?.role==='host'){traceFinish(win?'win':'lost',reason||'真人协作通关');showLinkResult(win?'win':'lost',reason);return}
  const medalNote=awardMedals(win);$('upgrade').hidden=true;traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true);keys={};joy=[0,0];fire=false;
@@ -1237,16 +1237,16 @@ function linkPrimaryModel(session){
  if(!session)return {text:'创建房间',hint:'邀请好友 · 双人第一关',disabled:false,action:'create'};
  if(!session.connected)return session.created&&session.role==='host'?{text:'邀请好友',hint:'等待队友加入 · 点击分享链接',disabled:false,action:'share'}:{text:session.role==='host'?'正在创建房间…':'正在连接房主…',hint:'连接成功后自动显示小队',disabled:true};
  if(!session.compatible)return {text:'正在确认版本…',hint:'双方需要使用相同版本',disabled:true};
- if(session.role==='guest')return session.ready?{text:'已准备 · 等待房主',hint:'点击可以取消准备',disabled:false,action:'ready'}:{text:'准备游戏',hint:'准备后由房主点击开始游戏',disabled:false,action:'ready'};
- return session.peerReady?{text:'开始游戏 ▶',hint:'双方已就绪 · 第一关 基地保卫',disabled:false,action:'start'}:{text:'等待队友准备',hint:'请队友点击「准备游戏」',disabled:true};
+ if(session.role==='guest')return {text:'已就绪 · 等待房主',hint:'无需额外准备，房主点击即可开战',disabled:true};
+ return {text:'开始游戏 ▶',hint:'好友已连接 · 点击立即开战',disabled:false,action:'start'};
 }
 function renderTeamSlots(){
  const guest=link?.role==='guest',connected=!!link?.connected,me=lobbyName(),peer=link?.peerName||'队友';
  const slot=(id,name,role,status,ready)=>{const el=$(id);el.replaceChildren();const avatar=document.createElement('span');avatar.className='team-avatar';avatar.textContent=role==='房主'?'1P':'2P';const content=document.createElement('div'),title=document.createElement('b'),label=document.createElement('small');title.textContent=name;label.textContent=role+' · '+status;content.append(title,label);el.append(avatar,content);el.dataset.ready=ready?'1':'0'};
  slot('teamHost',guest?peer:me,'房主',guest&&!connected?'连接中':'已就位',!guest||connected);
- slot('teamGuest',guest?me:connected?peer:'等待好友加入','队员',connected?(guest?link.ready:link.peerReady)?'已准备':'未准备':guest?'连接中':'空位',connected&&(guest?link.ready:link.peerReady));
+ slot('teamGuest',guest?me:connected?peer:'等待好友加入','队员',connected?link.compatible?'已就绪':'确认连接中':guest?'连接中':'空位',connected&&link.compatible);
  $('teamCount').textContent=connected?'2/2':'1/2';
- $('teamHint').textContent=!link?'选择在线玩家，或创建房间分享链接':!connected?'好友点击链接即可加入':!link.compatible?'核对双方版本':guest?'准备后等待房主开始':link.peerReady?'全员就绪':'等待队友准备';
+ $('teamHint').textContent=!link?'选择在线玩家，或创建房间分享链接':!connected?'好友点击链接即可加入':!link.compatible?'核对双方版本':guest?'已自动就绪，等待房主开始':'好友已就绪，点击开始游戏';
 }
 function linkUI(){
  const active=!!link,model=linkPrimaryModel(link);
@@ -1280,7 +1280,7 @@ function failLink(session,error){
 }
 async function gatherIce(pc){
  if(pc.iceGatheringState==='complete')return;
- await new Promise(resolve=>{const done=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',change);resolve()};const change=()=>{if(pc.iceGatheringState==='complete')done()};const timer=setTimeout(done,4500);pc.addEventListener('icegatheringstatechange',change)})
+ await new Promise(resolve=>{const done=()=>{clearTimeout(timer);pc.removeEventListener('icegatheringstatechange',change);resolve()};const change=()=>{if(pc.iceGatheringState==='complete')done()};const timer=setTimeout(done,4500);pc.addEventListener('icegatheringstatechange',change);change()})
 }
 function attachLinkChannel(session,channel){
  if(link!==session){channel.close();return}
@@ -1309,9 +1309,9 @@ async function openLink(role,inviteTarget=null){
    attachLinkChannel(session,pc.createDataChannel('sky-battle',{ordered:true}));
    await pc.setLocalDescription(await pc.createOffer());await gatherIce(pc);if(link!==session)return;
    await signalLink(session,'create',pc.localDescription.sdp);session.created=true;if(link!==session){void signalLink(session,'close').catch(()=>{});return}
-   linkStatus('房间已创建 · 分享链接或邀请在线玩家');linkUI();await refreshOnlineLobby();if(inviteTarget&&link===session)await inviteOnlinePlayer(inviteTarget);if(link!==session)return;
+   linkStatus('房间已创建 · 分享链接或邀请在线玩家');linkUI();void refreshOnlineLobby();if(inviteTarget&&link===session)void inviteOnlinePlayer(inviteTarget);if(link!==session)return;
    const until=Date.now()+300000;
-   while(link===session&&!session.connected&&Date.now()<until){const res=await signalLink(session,'poll');if(link!==session)return;if(res.answer){linkStatus('好友已加入 · 建立直连中…');await pc.setRemoteDescription({type:'answer',sdp:res.answer});break}if(res.joined)linkStatus('好友正在连接…');await linkWait(1500)}
+   while(link===session&&!session.connected&&Date.now()<until){const res=await signalLink(session,'poll');if(link!==session)return;if(res.answer){linkStatus('好友已加入 · 建立直连中…');await pc.setRemoteDescription({type:'answer',sdp:res.answer});break}if(res.joined)linkStatus('好友已加入 · 正在连接战场…');await linkWait(res.joined?600:1200)}
   }else{
    const res=await signalLink(session,'join');session.created=true;if(link!==session){void signalLink(session,'close').catch(()=>{});return}
    await pc.setRemoteDescription({type:'offer',sdp:res.offer});await pc.setLocalDescription(await pc.createAnswer());await gatherIce(pc);if(link!==session)return;
@@ -1332,17 +1332,18 @@ function handleLinkControl(session,m){
  session.peerSeen=performance.now();
  if(m.type==='hello'||m.type==='helloAck'){
   if(m.version!==TRACE_VERSION){failLink(session,'双方版本不同，请返回大厅刷新');return true}
-  const first=!session.compatible;session.compatible=true;session.peerName=Array.from(String(m.name||'队友')).slice(0,12).join('');
+  const first=!session.compatible;session.compatible=true;session.ready=true;session.peerReady=true;session.peerName=Array.from(String(m.name||'队友')).slice(0,12).join('');
   if(m.type==='hello')sendLink(session,{type:'helloAck',version:TRACE_VERSION,name:lobbyName()});
-  if(first&&!session.started){linkStatus(session.role==='host'?'队友已到达 · 等待准备':'已加入小队 · 点击准备游戏');linkUI();beep(660,.12,.04,990)}
+  if(first&&!session.started){linkStatus(session.role==='host'?'好友已就绪 · 立即开始游戏':'已自动就绪 · 等待房主开始');linkUI();beep(660,.12,.04,990)}
  }else if(m.type==='ready'&&session.role==='host'&&session.compatible&&!session.started){
-  session.peerReady=m.ready===true;linkStatus(session.peerReady?'全员就绪 · 点击开始游戏':'队友未准备');linkUI();
+  // Readiness is automatic once the same-version connection is verified.
+  session.peerReady=true;linkUI();
  }else if(m.type==='ping'&&Number.isFinite(m.at))sendLink(session,{type:'pong',at:m.at});
  else if(m.type==='pong'&&m.at===session.pingAt){session.ping=Math.max(0,performance.now()-m.at);$('linkPing').textContent=Math.round(session.ping)+'ms'}
  return true
 }
 function tickLinkControl(session,t){
- if(!session.compatible&&t-session.helloAt>=1200){session.helloAt=t;sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName()});if(t-session.peerSeen>15000){failLink(session,'版本确认超时，请双方刷新至最新版');return}}
+ if(!session.compatible&&t-session.helloAt>=500){session.helloAt=t;sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName()});if(t-session.peerSeen>15000){failLink(session,'版本确认超时，请双方刷新至最新版');return}}
  if(t-session.pingAt>=2000){session.pingAt=t;sendLink(session,{type:'ping',at:t})}
  if(!session.started&&session.compatible&&t-session.peerSeen>20000)failLink(session,'好友连接中断，请重新组队')
 }
@@ -1491,8 +1492,7 @@ $('linkStart').onclick=()=>{
  const model=linkPrimaryModel(link);if(model.disabled)return;
  if(model.action==='create'){void openLink('host');return}
  if(model.action==='share'){$('linkCopy').click();return}
- if(model.action==='ready'){void audio();link.ready=!link.ready;sendLink(link,{type:'ready',ready:link.ready});linkStatus(link.ready?'已准备 · 等待房主开始':'已取消准备');linkUI();return}
- if(model.action==='start'&&link?.role==='host'&&link.peerReady){$('start').disabled=false;link.reason='';start();linkUI()}
+ if(model.action==='start'&&link?.role==='host'&&link.compatible){$('start').disabled=false;link.reason='';start();linkUI()}
 };
 
 reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){window.SkyRank.init({levels:LEVELS.map(m=>m.name),getMode:()=>coopMode?'duo':'solo',getLevel:()=>level,retry:()=>{if(state==='lost')start()}})}else{$('overlay').querySelector('#skyRankName').textContent='排行榜暂不可用';$('overlay').querySelector('#skyRankOpen').disabled=true}requestAnimationFrame(loop);autoJoinInvite();setTimeout(checkBuild,1500);setInterval(checkBuild,30000)})();</script>
