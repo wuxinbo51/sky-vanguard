@@ -334,7 +334,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.11.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.11.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -1468,7 +1468,7 @@ function applyLinkSnapshot(session,m){
  session.snapshotGap=newRound?40:Math.max(30,Math.min(85,.8*(session.snapshotGap||40)+.2*(now-session.lastSnapshot)));
  session.started=true;session.round=m.round;session.lastSnapshot=now;session.lastSnapshotSeq=m.seq;level=m.level;coopMode=true;
  if(newRound){leaveOnlineLobby();state='ready';reset();clearTouch();recording=null;session.visual=null;session.prediction=null;session.sentInputs=[];session.motionHistory=[];session.inputSeq=0;session.lastSend=-Infinity;session.localFireCD=0;session.sentControl=null;}
- p={...m.guest,role:'human',alt:m.guest.alt||0};ally={...m.host,role:'ally',kind:0};session.visual=previous?{...previous,at:now}:null;
+ p={...m.guest,role:'human',alt:m.guest.alt||0};ally={...m.host,role:'ally',kind:0};session.visual=previous?{...previous,at:now,span:(m.time-previous.time)*1000}:null;
  if(!newRound&&m.state==='play'&&p.hp<oldHp)beep(270,.12,.05,100);
  base=m.base;secondary=m.secondary;shieldBreaks=m.shieldBreaks||0;aceDown=!!m.aceDown;N=m.N;kills=m.kills;score=m.score;time=m.time;waveWait=m.waveWait;
  walls=m.walls.map(w=>({x:w[0],y:w[1],k:w[2],hp:w[3]}));foes=m.foes;shots=m.shots.map(v=>({netId:v[0],x:v[1],y:v[2],vx:v[3],vy:v[4],team:v[5],alt:v[6],r:v[7],life:v[8],reflected:!!v[9],heavy:!!v[10],armor:v[11]}));loot=m.loot;turrets=m.turrets;fx=m.fx.map(v=>({x:v[0],y:v[1],life:v[2],max:v[3],r:v[4],col:v[5]}));floaters=m.floaters;note=typeof m.note==='string'?m.note.slice(0,160):'';noteT=m.noteT||0;aimGuide=null;
@@ -1502,7 +1502,15 @@ function linkTick(t){
  }else if(session.started){
   if(state==='play'&&t-session.lastInput>10000){endLink('好友连接超时 · 已返回大厅');return}
   const interval=state==='play'?(session.fast?.readyState==='open'?40:65):300;
-  if(t-session.lastSend>=interval){session.lastSend=Number.isFinite(session.lastSend)?Math.max(t-interval,session.lastSend+interval):t;sendLink(session,linkSnapshot())}
+  if(t-session.lastSend>=interval){
+   // Skip serialization under backpressure. Retry the latest state on the next frame.
+   const transient=state==='play'&&session.snapshotSeq>0;
+   const out=transient&&session.fast?.readyState==='open'?session.fast:session.channel;
+   if(!out||out.bufferedAmount>(transient?12000:180000))return;
+   if(sendLink(session,linkSnapshot())){
+    session.lastSend=Number.isFinite(session.lastSend)?Math.max(t-interval*.95,session.lastSend+interval):t
+   }else session.snapshotSeq--;
+  }
  }
 }
 // Local render prediction. Authoritative collision, damage and scores stay on the host.
@@ -1549,13 +1557,22 @@ function linkVisualPoint(session,key,o,t){
  if(!o)return null;
  const from=session.visual?.points.get(key);
  if(!from||o.hp===0||Math.hypot(o.x-from.x,o.y-from.y)>100)return {x:o.x,y:o.y,dir:o.dir};
- const f=clamp((t-session.visual.at)/(session.snapshotGap||40),0,1);
- return {x:from.x+(o.x-from.x)*f,y:from.y+(o.y-from.y)*f,dir:Number.isFinite(o.dir)&&Number.isFinite(from.dir)?from.dir+angleDelta(o.dir,from.dir)*f:o.dir};
+ // Bridge short gaps only in the rendered view. Never advance simulation.
+ const gap=session.snapshotGap||40,elapsed=t-session.visual.at;
+ const f=clamp(elapsed/gap,0,1);
+ const extra=clamp(elapsed-gap,0,32);
+ const dx=o.x-from.rawX,dy=o.y-from.rawY,span=session.visual.span;
+ const drift=span>=15&&span<=120&&Math.hypot(dx,dy)<=span*.7
+  ?Math.min(extra/span,10/Math.max(1,Math.hypot(dx,dy))):0;
+ return {x:from.x+(o.x-from.x)*f+dx*drift,y:from.y+(o.y-from.y)*f+dy*drift,dir:Number.isFinite(o.dir)&&Number.isFinite(from.dir)?from.dir+angleDelta(o.dir,from.dir)*f:o.dir};
 }
 function captureLinkVisual(session,t){
  const points=new Map();
- for(const [key,o] of [['ally',ally],...foes.map(e=>['e'+e.netId,e]),...shots.map(b=>['s'+b.netId,b])])if(o)points.set(key,linkVisualPoint(session,key,o,t));
- return {points,at:t};
+ for(const [key,o] of [['ally',ally],...foes.map(e=>['e'+e.netId,e]),...shots.map(b=>['s'+b.netId,b])])if(o){
+  const point=linkVisualPoint(session,key,o,t);
+  point.rawX=o.x;point.rawY=o.y;points.set(key,point)
+ }
+ return {points,at:t,time};
 }
 function drawLinkFrame(t,dt){
  if(link?.role!=='guest'||state!=='play'){draw();return}
@@ -1570,7 +1587,7 @@ function drawLinkBadge(){
  const label=stale?'网络等待中…':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':'真人协作 · '+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
  g.save();g.font='bold 12px system-ui';g.textAlign='left';g.fillStyle='#122637dc';g.fillRect(9,8,170,22);g.fillStyle=stale?'#ffd08b':'#b7f4d6';g.fillText(label,16,23);g.restore()
 }
-const LOBBY_INTERVAL=4500,INBOX_INTERVAL=900;
+const LOBBY_INTERVAL=4500,INBOX_INTERVAL=600;
 let lobby=null,lobbyTimer=null,inboxTimer=null,lobbySignature='',inboxSignature='',seenInvites=new Set();
 function normalizedRoom(raw){const code=String(raw||'').trim().toUpperCase();return /^[A-Z2-9]{6}$/.test(code)?code:''}
 function inviteCodeFrom(url){return normalizedRoom(new URL(url).searchParams.get('room'))}
@@ -1578,7 +1595,7 @@ function inviteUrl(code,baseUrl=location.href){const u=new URL(baseUrl);u.search
 function clearInviteUrl(){try{const u=new URL(location.href);if(u.searchParams.has('room')){u.searchParams.delete('room');history.replaceState(null,'',u.href)}}catch{}}
 function lobbyName(){const value=(document.getElementById('skyRankName')?.textContent||'').trim();return value&&value!=='设置昵称'&&value!=='排行榜暂不可用'?Array.from(value).slice(0,12).join(''):'飞行员'}
 async function lobbyRequest(session,action,extra={}){
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),action==='inbox'?Math.max(3000,session.inboxDelay||0):9000);
  try{const res=await fetch(LINK_ENDPOINT,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({action,id:session.id,token:session.token,...extra}),signal:controller.signal});const data=await res.json();if(!res.ok||data.error)throw Error(data.error||'server unavailable');return data}finally{clearTimeout(timeout)}
 }
 function lobbyStatus(){return !link?'idle':link.role==='host'&&link.created&&!link.connected?'waiting':'busy'}
@@ -1594,25 +1611,42 @@ function renderInviteInbox(data){
 }
 async function refreshOnlineLobby(){
  if(!lobby||lobby.presenceBusy||document.hidden||state!=='ready'||$('linkPanel').hidden)return;
- const session=lobby;session.presenceBusy=true;
- try{const data=await lobbyRequest(session,'presence',{name:lobbyName(),status:lobbyStatus()});if(lobby===session){renderOnlineLobby(data);if(!session.registered){session.registered=true;renderInviteInbox(data);void refreshInviteInbox()}}}
+ const session=lobby,status=lobbyStatus();session.presenceBusy=true;
+ try{const data=await lobbyRequest(session,'presence',{name:lobbyName(),status});if(lobby===session){renderOnlineLobby(data);if(!session.registered){session.registered=true;renderInviteInbox(data);void refreshInviteInbox()}}}
  catch(e){if(lobby===session){lobbySignature='';$('onlineCount').textContent='连接中断 · 自动重试'}}
- finally{session.presenceBusy=false}
+ finally{
+  session.presenceBusy=false;
+  if(lobby===session&&status!==lobbyStatus())void refreshOnlineLobby()
+ }
 }
 async function refreshInviteInbox(){
  const session=lobby;if(!session?.registered||session.inboxBusy||link||document.hidden||state!=='ready'||$('linkPanel').hidden)return;
+ clearTimeout(inboxTimer);
  session.inboxBusy=true;
- try{const data=await lobbyRequest(session,'inbox');if(lobby===session&&!link)renderInviteInbox(data)}catch(e){if(lobby===session&&e.message==='not authorized'){session.registered=false;void refreshOnlineLobby()}}
- finally{session.inboxBusy=false}
+ const start=performance.now(),epoch=session.inboxEpoch||0;
+ try{
+  const data=await lobbyRequest(session,'inbox');
+  session.inboxDelay=0;
+  if(lobby===session&&!link&&!respondingInvite&&epoch===(session.inboxEpoch||0))renderInviteInbox(data)
+ }catch(e){
+  session.inboxDelay=Math.min(9000,(session.inboxDelay||600)*2);
+  if(lobby===session&&e.message==='not authorized'){session.registered=false;void refreshOnlineLobby()}
+ }finally{
+  session.inboxBusy=false;
+  if(lobby===session&&session.registered&&!link&&!document.hidden&&state==='ready'&&!$('linkPanel').hidden){
+   const wait=session.inboxDelay||Math.max(60,INBOX_INTERVAL-(performance.now()-start));
+   inboxTimer=setTimeout(refreshInviteInbox,wait)
+  }
+ }
 }
 function enterOnlineLobby(){
  setLinkPanel(true);$('linkCodeEntry').hidden=true;$('linkCodeToggle').textContent='房间码加入';if(!window.crypto?.getRandomValues){linkStatus('当前浏览器不支持组队大厅');return}
- if(!lobby){lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),registered:false};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL);inboxTimer=setInterval(refreshInviteInbox,INBOX_INTERVAL)}
- void refreshOnlineLobby();
+ if(!lobby){lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),registered:false};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL)}
+ void refreshOnlineLobby();void refreshInviteInbox();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lobby){void refreshOnlineLobby();void refreshInviteInbox()}});
 function leaveOnlineLobby(){
- setLinkPanel(false);if(lobbyTimer)clearInterval(lobbyTimer);if(inboxTimer)clearInterval(inboxTimer);lobbyTimer=inboxTimer=null;
+ setLinkPanel(false);if(lobbyTimer)clearInterval(lobbyTimer);if(inboxTimer)clearTimeout(inboxTimer);lobbyTimer=inboxTimer=null;
  const old=lobby;lobby=null;if(old)void lobbyRequest(old,'leave').catch(()=>{});
 }
 async function inviteOnlinePlayer(id){
@@ -1626,7 +1660,7 @@ let respondingInvite=false;
 async function respondOnlineInvite(id,accept){
  if(!lobby||link||respondingInvite)return;respondingInvite=true;
  try{const session=lobby,res=await lobbyRequest(session,accept?'accept':'decline',{invite:id});if(lobby!==session)return;
- inboxSignature='';$('onlineInvites').hidden=true;if(accept&&res.room){$('linkCode').value=res.room;void openLink('guest')}else void refreshInviteInbox()}
+ session.inboxEpoch=(session.inboxEpoch||0)+1;inboxSignature='';$('onlineInvites').hidden=true;if(accept&&res.room){$('linkCode').value=res.room;void openLink('guest')}else void refreshInviteInbox()}
  catch(e){linkStatus('邀请已过期或房间不可用');void refreshInviteInbox();void refreshOnlineLobby()}
  finally{respondingInvite=false}
 }
