@@ -139,72 +139,88 @@ html[data-compact-landscape="1"] #s21modeSelect .mode-card{min-height:42px;paddi
 #s21linkPanel[hidden],#s21linkSetup[hidden],#s21linkRoom[hidden],#s21linkStart[hidden]{display:none!important}#s21linkPanel{grid-column:1/-1;border:1px solid #74d2ad;border-radius:8px;background:#122d3e;padding:8px;color:#e1f6ea;font-size:12px;display:grid;gap:6px}#s21linkSetup,#s21linkRoom{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#s21linkCode{width:120px;max-width:45%;padding:6px;border:1px solid #659cae;border-radius:5px;background:#203f51;color:white;text-transform:uppercase;font-size:16px}#s21linkRoomCode{font-size:22px;letter-spacing:3px;color:#ffe1a0}#s21linkPanel button{min-height:32px;padding:6px 10px;border:1px solid #7ec4b4;border-radius:6px;background:#28546a;color:#fff}#s21linkStatus{color:#c7f5de}#s21linkPanel small{color:#a9c9d9}#s21linkMode{grid-column:1/-1;background:#265b63}
 #s21onlineLobby{background:#102637;border:1px solid #49798b;padding:7px;border-radius:7px;display:grid;gap:5px}.online-head{display:flex;justify-content:space-between;align-items:center;color:#c9f7df}.online-row,.online-invite{display:flex;align-items:center;gap:6px;padding:4px 3px;border-bottom:1px solid #ffffff18}.online-row>span,.online-invite>span{flex:1;min-width:0;overflow-wrap:anywhere}.online-row small{color:#9dcbbb}.online-invite{border:1px solid #dfbb77;border-radius:5px;color:#ffe1a0}#s21onlinePlayers{max-height:120px;overflow:auto;overscroll-behavior:contain}#s21onlineInvites{max-height:100px;overflow:auto}#s21onlineLobby button:disabled{opacity:.45}#s21onlineLobby button{min-height:28px;padding:4px 9px}#s21linkCopy{background:#387d62!important}#s21linkCopy:disabled{opacity:.45}
 
-/* V0.10.2: dedicated bounded lobby. The game HUD and canvas keep their original geometry. */
+/* Co-op lobby. The status line and incoming invitations share a row. */
 #sky21[data-link-lobby="1"] #s21overlay{visibility:hidden;pointer-events:none}
-#sky21 #s21linkPanel{position:absolute;inset:0;z-index:10;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(3px,.7cqw,7px);padding:clamp(5px,1.1cqw,12px);border:0;border-radius:0;background:#102738;min-width:0;min-height:0;overflow:hidden;text-align:left;font-size:clamp(10px,1.45cqw,14px);touch-action:pan-y}
-#sky21 #s21linkPanel[hidden]{display:none!important}
-#s21linkPanel .link-header{display:flex;align-items:center;gap:10px;min-width:0}
-#s21linkPanel .link-header>div{flex:1;min-width:0}
-#s21linkPanel .link-header small{display:block;color:#e7c07d;letter-spacing:1px;font-size:clamp(8px,1.1cqw,11px);line-height:1.1}
-#s21linkPanel h2{font-size:clamp(17px,2.8cqw,25px);line-height:1.15;margin:1px 0;color:#e6f7ff}
-#s21linkPanel #s21onlineCount{color:#a8efc9;font-weight:700;white-space:nowrap}
-#s21linkPanel #s21linkCancel{flex:none;white-space:nowrap;background:#27465a}
-#s21linkPanel #s21linkStatus{padding:3px 7px;background:#1a3949;border-radius:5px;line-height:1.25;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#s21linkPanel #s21onlineLobby{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0;overflow:hidden;padding:5px 8px;gap:3px}
-#s21linkPanel .online-head{gap:5px;min-width:0}
-#s21linkPanel .online-head small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(8px,1.25cqw,12px)}
-#s21linkPanel .link-list-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
-#s21linkPanel .link-list-scroll *{touch-action:pan-y}
-#s21linkPanel #s21onlinePlayers,#s21linkPanel #s21onlineInvites{max-height:none;overflow:visible}
-#s21linkPanel .online-row,#s21linkPanel .online-invite{min-height:30px;gap:7px;padding:3px}
-#s21linkPanel .link-privacy,#s21linkPanel .link-footer-note{font-size:clamp(8px,1.15cqw,11px);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#s21linkPanel .link-footer{display:grid;gap:3px;min-width:0;padding:5px 7px;border:1px solid #49798b;border-radius:7px;background:#142e40}
-#s21linkPanel #s21linkSetup,#s21linkPanel #s21linkRoom{display:flex;flex-wrap:nowrap;align-items:center;gap:5px;min-width:0}
-#s21linkPanel button{min-height:32px;padding:4px 8px;margin:0;font-size:clamp(10px,1.45cqw,14px);line-height:1.2;white-space:nowrap;touch-action:manipulation}
-#s21linkPanel #s21linkCreate,#s21linkPanel #s21linkStart{background:#efb94f;color:#211b0e;border-color:#ffda93;flex:1}
-#s21linkPanel #s21linkCopy{flex:1}
-#s21linkPanel #s21linkRoomCode{font-size:clamp(14px,2.3cqw,20px);letter-spacing:1px;flex:none}
-#s21linkPanel .link-code-entry{display:flex;min-width:0;gap:4px;align-items:center;flex:1}
-#s21linkPanel #s21linkCode{flex:1;min-width:0;width:100%;max-width:none;min-height:32px;font-size:16px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
-#s21linkPanel #s21linkSetup[hidden],#s21linkPanel #s21linkRoom[hidden],#s21linkPanel #s21linkStart[hidden]{display:none!important}
-html[data-compact-landscape="1"] #s21linkPanel{gap:3px;padding:4px 6px}
-html[data-compact-landscape="1"] #s21linkPanel .link-privacy,html[data-compact-landscape="1"] #s21linkPanel .link-footer-note{display:none}
-html[data-compact-landscape="1"] #s21linkPanel .link-header small{display:none}
-html[data-compact-landscape="1"] #s21linkPanel h2{font-size:16px}
-html[data-compact-landscape="1"] #s21linkPanel button,html[data-compact-landscape="1"] #s21linkPanel #s21linkCode{min-height:27px;padding:3px 6px}
-
-/* V0.10.3: compact two-column lobby, always-visible primary action. */
-#sky21 #s21linkPanel{grid-template-rows:auto auto minmax(0,1fr) auto;gap:clamp(4px,.7cqw,8px)}
-#s21linkPanel .link-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:8px;min-height:0;overflow:hidden}
-#s21linkPanel .link-team{display:grid;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr) auto;gap:4px;min-height:0;background:#142e40;border:1px solid #4d8091;border-radius:8px;padding:6px 8px;overflow:hidden}
-#s21linkPanel .team-slot{display:flex;align-items:center;gap:8px;min-height:0;min-width:0;background:#203e50;border:1px solid #426b80;border-radius:6px;padding:4px 7px;overflow:hidden}
-#s21linkPanel .team-slot[data-ready="1"]{border-color:#73caa4;background:#214a48}
-#s21linkPanel .team-avatar{display:grid;place-items:center;flex:none;width:clamp(22px,4.2cqw,36px);height:clamp(22px,4.2cqw,36px);border-radius:6px;background:#365e72;color:#b9efff;font-weight:800}
+#sky21 #s21linkPanel{
+ position:absolute;inset:0;z-index:10;container-type:size;min-width:0;min-height:0;
+ --u:min(1cqw,2cqh);--jets:url('art-v112/planes.webp');
+ display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;
+ gap:clamp(4px,1cqw,16px);padding:clamp(6px,1.7cqw,28px) 4%;
+ background:linear-gradient(100deg,#021631ed,#05275088 74%,#03245066),#082852 var(--hangar) center/cover;
+ overflow:hidden;text-align:left;border:0;border-radius:0;color:#effaff;
+}
+#s21linkPanel [hidden]{display:none!important}
+#s21linkPanel :is(.link-header,.link-main,.link-footer,.link-notice){min-width:0;font-size:clamp(12px,calc(1.8 * var(--u)),22px)}
+#s21linkPanel :is(.link-header,.online-head,.team-slot,#s21linkSetup,#s21linkRoom,.link-code-entry){display:flex;align-items:center;gap:1.3cqw;min-width:0;flex-wrap:nowrap}
+#s21linkPanel .link-header>div{flex:1}
+#s21linkPanel .link-header small{display:block;font:bold .72em Arial;letter-spacing:.22em;color:#ffda80}
+#s21linkPanel h2{margin:.09em 0 0;letter-spacing:.045em;font:1000 1.95em/1.12 system-ui;transform:skew(-8deg);text-shadow:0 2px #14568e}
+#s21linkPanel #s21onlineCount,#s21linkPing{color:#a0ffda;font-weight:750;white-space:nowrap;font-size:.9em;text-shadow:0 1px 3px #031c32}
+#s21onlineCount:before,.online-row[data-free="1"] span:before{content:'';display:inline-block;width:.55em;height:.55em;margin-right:.55em;border-radius:50%;background:#62ffbf;box-shadow:0 0 .65em #3affbc}
+#sky21 #s21linkPanel button,#s21linkPanel #s21linkCode{min-height:clamp(32px,9.6cqh,56px);border-radius:.66em;border:1px solid #87c7ef99;padding:.36em 1em;white-space:nowrap;background:#133f6cee;color:#ecf8ff;font:750 .96em/1.2 system-ui;touch-action:manipulation}
+#sky21 #s21linkPanel button:enabled:active{transform:translateY(2px);filter:brightness(1.2)}
+#s21linkPanel .link-notice{display:grid;min-height:0;align-items:center}
+#s21linkPanel #s21linkStatus{color:#d4f4ff;border-left:3px solid #ffcf6b;padding:.05em .8em;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:.93em;text-shadow:0 1px 3px #032147}
+#s21linkPanel #s21onlineInvites:not([hidden]){overflow:auto;max-height:clamp(38px,12cqh,72px);border-radius:.7em;background:#513712fa;border:1px solid #ffce57}
+#s21linkPanel .online-invite{padding:2px 1em;border:0;min-height:clamp(36px,11.5cqh,70px)}
+#s21linkPanel .link-notice:has(#s21onlineInvites:not([hidden])) #s21linkStatus{display:none}
+#s21linkPanel .link-main{display:grid;grid-template-columns:1.08fr 1fr;min-height:0;gap:2cqw}
+#s21linkPanel .link-main>section{min-width:0;min-height:0;display:grid;overflow:hidden;gap:1.5cqh;border-radius:1em;border:1px solid #93d6ff7a;padding:2.7cqh 2cqw;background:linear-gradient(130deg,#0c3964f7,#031934eb);box-shadow:inset 0 1px #ffffff30,0 .4em 1em #01142933}
+#s21linkPanel .link-team{grid-template-rows:auto repeat(2,minmax(0,1fr)) auto}
+#s21linkPanel .online-head{color:white;font-size:1.13em;line-height:1.25}
+#s21linkPanel .online-head small,#s21teamCount{font-size:.75em;color:#9eedff}
+#s21teamCount{border-radius:1em;padding:.1em .82em;background:#116281}
+#s21linkPanel .team-slot{position:relative;overflow:hidden;background:linear-gradient(100deg,#164f85,#123660);padding:0 1.4cqw;border:1px solid #79caff55;border-radius:.7em}
+#s21linkPanel .team-avatar{position:relative;flex:none;width:7.6cqw;max-width:14cqh;aspect-ratio:1;display:flex;align-items:end;font:900 .78em Arial;color:white;text-shadow:0 1px 3px black}
+#s21linkPanel .team-avatar:before{content:'';position:absolute;inset:0;background:var(--jets) left center/300% 100% no-repeat;transform:rotate(36deg);z-index:-1}
+#s21linkPanel .team-avatar{isolation:isolate}
+#s21linkPanel #s21teamGuest .team-avatar:before{background-position:right center}
+#s21linkPanel #s21teamGuest[data-empty="1"]{background:#07284985;border-style:dashed;color:#bbd1e9}
+#s21linkPanel #s21teamGuest[data-empty="1"] .team-avatar:before{opacity:.35;filter:grayscale(1)}
 #s21linkPanel .team-slot>div{min-width:0;flex:1}
-#s21linkPanel .team-slot b,#s21linkPanel .team-slot small,#s21teamHint{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#s21linkPanel .team-slot b{font-size:clamp(11px,1.8cqw,16px);color:#ecf9ff}
-#s21linkPanel .team-slot small,#s21teamHint{font-size:clamp(9px,1.2cqw,11px);color:#acd3c3}
-#s21linkPanel .link-footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,34%);align-items:center;gap:8px;padding:5px 7px}
-#s21linkPanel .link-secondary{display:grid;gap:3px;min-width:0}
-#s21linkPanel #s21linkStart{display:block!important;width:100%;min-height:clamp(43px,7cqw,58px);font-size:clamp(16px,2.5cqw,24px);font-weight:900;background:#f5bf50;color:#211b0e;border:2px solid #ffe2a0;box-shadow:0 2px 0 #a36c2a;white-space:nowrap}
-#s21linkPanel #s21linkStart:disabled{background:#344b59;color:#b1c5d0;border-color:#69818d;box-shadow:none;opacity:1}
-#s21linkPanel #s21linkStart[data-action="start"]{background:#ffcb57;box-shadow:0 0 12px #ffcf6666,0 2px 0 #a36c2a}
-#s21linkPanel #s21linkActionHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,1.25cqw,12px);color:#d7e6ee}
-#s21linkPanel #s21linkPing{font-size:11px;color:#a6eac9;white-space:nowrap}
-#s21linkPanel #s21linkCodeEntry[hidden],#s21linkPanel #s21linkPing[hidden]{display:none!important}
-#s21linkPanel #s21linkSetup,#s21linkPanel #s21linkRoom{flex-wrap:wrap}
-#s21linkPanel #s21linkCodeEntry{flex:1 1 140px}
-#s21linkPanel #s21linkRoomCode{font-size:clamp(12px,1.8cqw,17px)}
-html[data-compact-landscape="1"] #s21linkPanel .link-team{padding:3px 5px;gap:2px}
-html[data-compact-landscape="1"] #s21linkPanel #s21teamHint{display:none}
-html[data-compact-landscape="1"] #s21linkPanel .link-team{grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
-html[data-compact-landscape="1"] #s21linkPanel #s21linkStart{min-height:37px;font-size:16px}
-#s21linkPanel #s21linkStart[data-action="unready"]{background:#324b5c;color:#dbeaf3;border-color:#87aabc;box-shadow:none;font-size:clamp(14px,2.1cqw,20px)}
-#s21linkPanel .link-notice{display:grid;gap:3px;min-width:0}
-#s21linkPanel #s21onlineInvites[hidden]{display:none!important}
-#s21linkPanel #s21onlineInvites:not([hidden]){max-height:66px;overflow:auto;touch-action:pan-y;border:1px solid #f6c15a;border-radius:6px;background:#574021;padding:2px 4px}
-#s21linkPanel #s21onlineInvites .online-invite{border:0;color:#ffe6ac;min-height:32px}
-#s21linkPanel #s21onlineInvites .online-invite button:first-of-type{background:#efb94f;color:#241c0f;border-color:#ffda93;font-weight:900}
+#s21linkPanel .team-slot b,#s21linkPanel .team-slot small,#s21teamHint,.link-privacy,.online-row span,.online-invite span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#s21linkPanel .team-slot b{font-size:1.14em}
+#s21linkPanel .team-slot small{color:#ffd181;font-size:.88em}
+#s21linkPanel .team-slot[data-ready="1"] small{color:#90ffcd}
+#s21linkPanel .team-slot[data-ready="1"]:after{content:'✓';background:#087260;color:#baffda;border:1px solid #65f7c6;border-radius:50%;font-weight:900;width:1.55em;height:1.55em;display:grid;place-items:center}
+#s21linkPanel #s21onlineLobby{grid-template-rows:auto minmax(0,1fr) auto}
+#s21linkPanel .link-list-scroll,#s21linkPanel #s21onlineInvites{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#s21linkPanel :is(.link-list-scroll,#s21onlineInvites) *{touch-action:pan-y}
+#s21linkPanel #s21onlinePlayers{max-height:none;overflow:visible;min-height:100%}
+#s21linkPanel #s21onlinePlayers>small:only-child{display:grid;justify-items:center;gap:1.5cqh;padding:2cqh 0;text-align:center;font-size:.95em;color:#d6edff}
+#s21linkPanel #s21onlinePlayers>small:only-child:before{content:'';width:min(13cqh,8cqw);aspect-ratio:1;border:1px solid #85eeff;border-radius:50%;background:radial-gradient(circle at 67% 30%,#8affd5 4%,transparent 6%),repeating-radial-gradient(circle,transparent 0 19%,#82e5ff70 20% 22%),conic-gradient(from 310deg,#64edcf88,transparent 42%);box-shadow:0 0 1em #29dbdb40}
+#s21linkPanel .online-row{gap:1cqw;padding:.4em 0}
+#sky21 #s21linkPanel :is(.online-row button:enabled,#s21linkJoin){background:linear-gradient(#138e91,#036274);border-color:#7dfbea}
+#s21linkPanel .link-main #s21brief{display:flex;flex-direction:column;justify-content:end;gap:.4em;background:linear-gradient(0deg,#031834 2%,#02244ba8 48%,transparent 85%),var(--hangar) center/cover}
+#s21brief strong{font-size:1.5em;color:#ffdf8e}
+#s21linkPanel #s21brief small{color:white;font-size:.96em}
+#s21linkPanel .link-footer{display:grid;grid-template-columns:minmax(0,1fr) 36%;gap:2cqw;align-items:center;padding:.4cqh 0 1.2cqh}
+#s21linkPanel .link-secondary{min-width:0;display:grid;gap:1cqh}
+#s21linkPanel #s21linkCode{flex:1;min-width:0;max-width:14em;width:100%;font-size:max(16px,1em);user-select:text;-webkit-user-select:text;background:#041f3aed;letter-spacing:.13em}
+#s21linkPanel #s21linkCode::placeholder{color:#bad8ec;letter-spacing:0}
+#s21linkPanel #s21linkRoomCode{font:bold 1.42em monospace;color:#ffdb88;letter-spacing:.12em}
+#s21linkPanel #s21linkRoomCode:before{content:'房间码 ';font:600 .6em system-ui;letter-spacing:0;color:#bcdff7}
+#s21linkPanel #s21linkActionHint,#s21teamHint,#s21linkPanel .link-privacy{font-size:max(10px,.81em);color:#b7d8f3}
+#s21linkPanel #s21linkActionHint{color:#e1f6ff;text-shadow:0 1px 2px #00172a}
+#sky21 #s21linkPanel #s21linkStart,#sky21 #s21linkPanel .online-invite button:first-of-type{background:linear-gradient(#ffed9e,#ffc04c 50%,#ff991e);color:#412306;border-color:#fff2ae;font-weight:900}
+#sky21 #s21linkPanel #s21linkStart{min-height:clamp(42px,14cqh,86px);font-size:1.48em;box-shadow:inset 0 2px #fff9,0 .22em #aa4e09,0 .5em 1em #00172866;padding:.3em}
+#sky21 #s21linkPanel #s21linkStart:is(:disabled,[data-action=unready]){background:#153c63;color:white;border-color:#9fd4fa;box-shadow:inset 0 1px #fff3;font-size:1.18em}
+#sky21 #s21linkPanel #s21linkStart:disabled{color:#c7ddef;background:#243d58}
+@container (height < 340px){
+ #s21linkPanel .link-header small,#s21teamHint,#s21linkPanel #s21linkActionHint{display:none}
+ #s21linkPanel .link-team{grid-template-rows:auto repeat(2,minmax(0,1fr))}
+ #s21linkPanel .link-main>section{padding:1.5cqh 1.5cqw;gap:1cqh}
+ #s21linkPanel h2{font-size:1.53em}
+ #s21linkPanel .team-slot b{font-size:1em}
+ #s21linkPanel #s21onlinePlayers>small:only-child:before{display:none}
+}
+@container (height < 270px){
+ #s21linkPanel .team-slot small{display:inline;margin-left:.5em}
+ #s21linkPanel .team-slot b{display:inline}
+ #s21linkPanel .team-slot>div{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+ #s21linkPanel .link-main>section{overflow:auto;touch-action:pan-y}
+ #s21linkPanel .link-team{grid-template-rows:auto repeat(2,minmax(26px,1fr))}
+}
 :root{--hangar:url('art-v112/hangar.webp');--night:#071b35;--gold:#ffdc8a}
 #s21overlay{container-type:size}
 #s21overlay[data-home]{
@@ -255,7 +271,7 @@ html[data-compact-landscape="1"] #s21linkPanel #s21linkStart{min-height:37px;fon
 #s21overlay[data-home="prefs"] .lobby-actions button:not([hidden]){display:block;min-height:clamp(34px,11cqh,62px);font-size:clamp(12px,1.85cqw,18px)}
 #s21overlay[data-home="prefs"] #s21cloudOff:not([hidden]){min-height:30px;font-size:13px!important;padding:4px 14px!important}
 #s21overlay[data-home="prefs"] button[hidden]{display:none!important}
-#sky21 #s21linkPanel{background:linear-gradient(120deg,#04162cf5,#073355cc),#08213b var(--hangar) center/cover;border-radius:10px}
+
 @container (height < 300px) or (width < 660px){
  #s21overlay[data-home] #s21modeSelect .mode-card{padding:0 .85em;gap:.5em}
  #s21overlay[data-home] #s21modeSelect .mode-card strong{font-size:1.45em}
@@ -302,11 +318,12 @@ html[data-compact-landscape="1"] #s21linkPanel #s21linkStart{min-height:37px;fon
 <div class="hangar-bar"><b id="s21pageTitle"></b><button id="s21homeBack">‹ 返回大厅</button></div>
 <div id="s21notice" role="status"></div>
 <div class="lobby-scroll"><small id="s21version" style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役</small><h2 id="s21title">基地保卫战</h2><div id="skyRankLobby"><button type="button" id="skyRankName">设置昵称</button><button type="button" id="skyRankOpen">全服排行榜</button></div><div id="campaignSelect"></div><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p></div><div id="s21modeSelect" role="group" aria-label="选择模式并开始战斗"><div class="mode-heading">选择模式 · 点击开始游戏</div><button id="s21soloMode" type="button" class="mode-card solo"><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 2 20 12 30 22 27 27 20 23 19 28 13 28 12 23 5 27 2 22 12 12Z" fill="currentColor"/><path d="M16 7 13.5 17H18.5Z" fill="#10283a"/></svg><span><strong>单人出击</strong><small>开始游戏</small></span><span class="mode-go">›</span></button><button id="s21allyMode" type="button" class="mode-card duo"><svg viewBox="0 0 54 32" width="45" height="27" aria-hidden="true"><path d="M15 2 19 12 28 22 25 27 19 23 18 28 12 28 11 23 5 27 2 22 11 12Z" fill="#def8ff"/><path d="M39 2 43 12 52 22 49 27 43 23 42 28 36 28 35 23 29 27 26 22 35 12Z" fill="#a7ffcd"/></svg><span><strong>双机协作</strong><small>AI 僚机助阵</small></span><span class="mode-go">›</span><span class="mode-recommend">推荐新手</span></button><button id="s21linkMode" type="button" class="mode-card duo"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="10" r="5"/><path d="M3 27v-3c0-8 18-8 18 0v3M21 5a5 5 0 0 1 0 10m2 4q6 0 6 8"/></svg><span><strong>真人联机</strong><small>邀请好友组队</small></span><span class="mode-go">›</span></button></div><div class="lobby-actions"><button class="gold" id="s21start">开始战斗</button> <button id="s21campaignMenu" type="button">返回关卡大厅</button> <button id="s21refreshBuild" type="button">↻ 刷新版本</button> <button id="s21rank">原版</button> <button id="s21report">查看试玩记录 / 回放</button> <button id="s21uploadLatest" type="button" hidden>上传本局到云端</button> <button id="s21audioTest">试听音效</button> <button id="s21music">音乐：开</button></div><p id="s21buildStatus" role="status" hidden style="font-size:11px;margin:0;color:#ffdc92"></p><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">匿名战斗记录默认云同步，可关闭</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section id="s21linkPanel" hidden aria-label="真人联机组队大厅">
-<header class="link-header"><div><small>SKY VANGUARD · ONLINE</small><h2>真人组队大厅</h2></div><span id="s21linkPing" hidden>检测网络…</span><span id="s21onlineCount" role="status">连接中…</span><button id="s21linkCancel" type="button">返回大厅</button></header>
+<header class="link-header"><div><small>SKY VANGUARD  /  CO-OP</small><h2>双人组队</h2></div><span id="s21linkPing" hidden>检测网络…</span><span id="s21onlineCount" role="status">连接中…</span><button id="s21linkCancel" type="button">‹ 返回大厅</button></header>
 <div class="link-notice"><div id="s21linkStatus" role="status">邀请好友，一起守卫基地</div><div id="s21onlineInvites" aria-live="polite" hidden></div></div>
 <div class="link-main"><section class="link-team" aria-label="小队成员"><div class="online-head"><strong>我的小队</strong><span id="s21teamCount">1/2</span></div><div id="s21teamHost" class="team-slot"></div><div id="s21teamGuest" class="team-slot"></div><small id="s21teamHint">选择在线好友或创建房间</small></section>
-<section id="s21onlineLobby"><div class="online-head"><strong>在线玩家</strong><small>点击邀请</small></div><div class="link-list-scroll"><div id="s21onlinePlayers"></div></div><small class="link-privacy">仅在组队大厅公开游戏昵称</small></section></div>
-<footer class="link-footer"><div class="link-secondary"><div id="s21linkSetup"><button id="s21linkCodeToggle" type="button">房间码加入</button><div class="link-code-entry" id="s21linkCodeEntry" hidden><input id="s21linkCode" placeholder="6位房间码" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="备用房间码"><button type="button" id="s21linkJoin">加入</button></div></div><div id="s21linkRoom" hidden><strong id="s21linkRoomCode"></strong><button type="button" id="s21linkCopy">分享链接</button><button type="button" id="s21linkCopyCode">复制房间码</button></div><small id="s21linkActionHint">创建房间后邀请好友</small></div><button type="button" id="s21linkStart">创建房间</button></footer></section><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceUpload" type="button">上传到云端</button><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；匿名战斗记录默认云同步，可关闭。</div></section></main></div><script src="sky-rank.js?v=083"></script><script>
+<section id="s21onlineLobby"><div class="online-head"><strong>在线玩家</strong><small>邀请组队</small></div><div class="link-list-scroll"><div id="s21onlinePlayers"></div></div><small class="link-privacy">队友可以看到你的游戏昵称</small></section>
+<section id="s21brief" hidden aria-label="双人任务"><small>云端圣城 · 双人战役 01 / 05</small><strong>基地保卫</strong><small>守住能量基地，击退三波敌机</small></section></div>
+<footer class="link-footer"><div class="link-secondary"><div id="s21linkSetup"><div class="link-code-entry" id="s21linkCodeEntry"><input id="s21linkCode" placeholder="输入 6 位房间码" enterkeyhint="go" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="备用房间码"><button type="button" id="s21linkJoin">加入房间</button></div></div><div id="s21linkRoom" hidden><strong id="s21linkRoomCode"></strong><button type="button" id="s21linkCopyCode">复制房间码</button></div><small id="s21linkActionHint">创建房间后邀请好友</small></div><button type="button" id="s21linkStart">创建房间</button></footer></section><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>试玩记录与战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceUpload" type="button">上传到云端</button><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；匿名战斗记录默认云同步，可关闭。</div></section></main></div><script src="sky-rank.js?v=083"></script><script>
 (()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36;let N=15,p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0,attackPlan=[],streak=0,lastKillAt=-100,bestStreak=0,streakBonus=0;const FLIGHT_TIME=1.1,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicBuffer=null,musicSource=null,musicOffset=0,musicStarted=0,musicOn=true,musicFailed=false,musicRetryAt=0,musicAttempts=0,lastDuckAt=-10;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;let link=null;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
  $('sound').textContent=!sound?'音效关':ac?.state==='running'?'音效开':'开启音效';
 }
@@ -430,7 +447,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.11.3';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.11.4';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -1558,25 +1575,30 @@ const linkWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function setLinkPanel(open){$('linkPanel').hidden=!open;root.dataset.linkLobby=open?'1':'0';$('overlay').inert=!!open;if(open)linkUI();}
 function linkStatus(msg){$('linkStatus').textContent=msg}
 function linkPrimaryModel(session){
- if(!session)return {text:'创建房间',hint:'邀请好友 · 双人战役 1–5关',disabled:false,action:'create'};
- if(!session.connected)return session.created&&session.role==='host'?{text:'邀请好友',hint:'等待队友加入 · 点击分享链接',disabled:false,action:'share'}:{text:session.role==='host'?'正在创建房间…':'正在连接房主…',hint:'连接成功后自动显示小队',disabled:true};
+ if(!session)return {text:'创建房间',hint:'双人战役 · 第 1–5 关 · 不影响单人进度',disabled:false,action:'create'};
+ if(!session.connected)return session.created&&session.role==='host'?{text:'分享邀请链接',hint:'好友点开链接即可加入，也可以输入房间码',disabled:false,action:'share'}:{text:session.role==='host'?'正在创建房间…':'正在连接房主…',hint:'连接成功后自动显示小队',disabled:true};
  if(!session.compatible)return {text:'正在确认版本…',hint:'双方需要使用相同版本',disabled:true};
  if(session.role==='guest')return session.ready?{text:'取消准备',hint:'默认已准备 · 房主可立即开始',disabled:false,action:'unready'}:{text:'准备游戏',hint:'暂未准备 · 房主正在等待你',disabled:false,action:'ready'};
  return session.peerReady?{text:'开始游戏 ▶',hint:'好友已准备 · 点击立即开战',disabled:false,action:'start'}:{text:'等待队友准备',hint:'好友已取消准备 · 等待重新准备',disabled:true};
 }
 function renderTeamSlots(){
  const guest=link?.role==='guest',connected=!!link?.connected,me=lobbyName(),peer=link?.peerName||'队友';
- const slot=(id,name,role,status,ready)=>{const el=$(id);el.replaceChildren();const avatar=document.createElement('span');avatar.className='team-avatar';avatar.textContent=role==='房主'?'1P':'2P';const content=document.createElement('div'),title=document.createElement('b'),label=document.createElement('small');title.textContent=name;label.textContent=role+' · '+status;content.append(title,label);el.append(avatar,content);el.dataset.ready=ready?'1':'0'};
+ const slot=(id,name,role,status,ready)=>{const el=$(id);el.replaceChildren();const avatar=document.createElement('span');avatar.className='team-avatar';avatar.textContent=role==='房主'?'1P':'2P';const content=document.createElement('div'),title=document.createElement('b'),label=document.createElement('small');title.textContent=name;label.textContent=role+((role==='队员')===guest?'（我）':'')+' · '+status;content.append(title,label);el.append(avatar,content);el.dataset.ready=ready?'1':'0'};
  slot('teamHost',guest?peer:me,'房主',guest&&!connected?'连接中':'已就位',!guest||connected);
+ $('teamGuest').dataset.empty=!guest&&!connected?'1':'0';
+ $('brief').hidden=!connected;
+ $('onlineLobby').hidden=connected;
+ $('linkCopyCode').hidden=connected||!link?.created;
+ $('linkRoom').hidden=!link||(!link.created&&!connected);
  slot('teamGuest',guest?me:connected?peer:'等待好友加入','队员',connected?link.compatible?(guest?link.ready:link.peerReady)?'已准备':'未准备':'确认连接中':guest?'连接中':'空位',connected&&link.compatible&&(guest?link.ready:link.peerReady));
  $('teamCount').textContent=connected?'2/2':'1/2';
- $('teamHint').textContent=!link?'选择在线玩家，或创建房间分享链接':!connected?'好友点击链接即可加入':!link.compatible?'核对双方版本':guest?link.ready?'默认已准备，等待房主开始':'已取消准备，准备后即可开战':link.peerReady?'全员就绪，点击开始游戏':'队友暂未准备';
+ $('teamHint').textContent=!link?'邀请在线玩家会自动创建房间':!connected?guest?'加入后自动准备':link.created?'等待好友加入':'正在创建房间':!link.compatible?'核对双方版本':guest?link.ready?'默认已准备，等待房主开始':'已取消准备，准备后即可开战':link.peerReady?'全员就绪，点击开始游戏':'队友暂未准备';
 }
 function linkUI(){
  const active=!!link,model=linkPrimaryModel(link);if(active){$('onlineInvites').hidden=true;inboxSignature=''}
- $('linkCopy').disabled=!(active&&link.role==='host'&&link.created);$('linkCopyCode').disabled=!(active&&link.created);
+ $('linkCopyCode').disabled=!(active&&link.created);
  $('soloMode').disabled=active;$('allyMode').disabled=active;$('linkMode').disabled=active;
- $('linkSetup').hidden=active;$('linkRoom').hidden=!active;
+ $('linkSetup').hidden=active;
  $('linkStart').textContent=model.text;$('linkStart').disabled=model.disabled;$('linkStart').dataset.action=model.action||'';$('linkActionHint').textContent=model.hint;
  $('linkRoomCode').textContent=active?link.code:'';
  $('linkPing').hidden=!(active&&link.connected);renderTeamSlots();
@@ -1634,7 +1656,7 @@ async function openLink(role,inviteTarget=null){
  if(!/^[A-Z2-9]{6}$/.test(code)){linkStatus('请输入6位房间码（字母和数字2–9）');return}
  void audio();
  const session={role,code,token:randomHex(),connected:false,started:false,created:false,compatible:false,ready:true,peerReady:false,peerName:'',peerSeen:0,ping:null,pingAt:0,helloAt:0,round:0,input:{x:0,y:0,fire:false},actions:[],lastInput:0,lastSnapshot:0,lastSend:0,seq:0,received:0,inputSeq:0,appliedInput:0,snapshotSeq:0,lastSnapshotSeq:0,sentInputs:[],motionHistory:[],prediction:null,netIds:new WeakMap(),netSerial:0};
- link=session;linkUI();linkStatus(role==='host'?'正在创建房间…':'正在加入房间…');
+ $('linkCode').blur();link=session;linkUI();linkStatus(role==='host'?'正在创建房间…':'正在加入房间…');
  try{
   const pc=setupPeer(session);
   if(role==='host'){
@@ -1862,18 +1884,18 @@ function lobbyStatus(){return !link?'idle':link.role==='host'&&link.created&&!li
 function renderOnlineLobby(data){
  const list=$('onlinePlayers');const signature=JSON.stringify([data.players,link?.role,link?.created,link?.connected]);if(signature===lobbySignature)return;lobbySignature=signature;list.replaceChildren();
  const players=Array.isArray(data.players)?data.players:[];$('onlineCount').textContent=players.length+1+' 人在线';
- if(!players.length){const empty=document.createElement('small');empty.textContent='暂时没有其他玩家在线，可以分享邀请链接。';list.appendChild(empty)}
- for(const player of players){const row=document.createElement('div');row.className='online-row';const name=document.createElement('span');name.textContent=String(player.name||'飞行员');const label=document.createElement('small');label.textContent=player.status==='idle'?'空闲':player.status==='waiting'?'组队中':'忙碌';const btn=document.createElement('button');btn.type='button';btn.textContent='邀请';btn.disabled=player.status!=='idle'||(!!link&&!(link.role==='host'&&link.created&&!link.connected));btn.onclick=()=>{btn.disabled=true;btn.textContent='邀请中…';void inviteOnlinePlayer(player.id)};row.append(name,label,btn);list.appendChild(row)}
+ if(!players.length){const empty=document.createElement('small');empty.textContent=link?.created?'暂无其他玩家，分享链接邀请好友':'暂无其他玩家，可创建房间邀请好友';list.appendChild(empty)}
+ for(const player of players){const row=document.createElement('div');row.className='online-row';row.dataset.free=player.status==='idle'?'1':'0';const name=document.createElement('span');name.textContent=String(player.name||'飞行员');const label=document.createElement('small');label.textContent=player.status==='idle'?'空闲':player.status==='waiting'?'组队中':'忙碌';const btn=document.createElement('button');btn.type='button';btn.textContent='邀请';btn.disabled=player.status!=='idle'||(!!link&&!(link.role==='host'&&link.created&&!link.connected));btn.onclick=()=>{btn.disabled=true;btn.textContent='邀请中…';void inviteOnlinePlayer(player.id).finally(()=>{btn.textContent='邀请';btn.disabled=!!link&&!(link.role==='host'&&link.created&&!link.connected)})};row.append(name,label,btn);list.appendChild(row)}
  }
 function renderInviteInbox(data){
  const inbox=$('onlineInvites'),invites=!link&&Array.isArray(data.invites)?data.invites:[],signature=JSON.stringify(invites);if(signature===inboxSignature)return;inboxSignature=signature;inbox.replaceChildren();inbox.hidden=!invites.length;
- for(const inv of invites){const row=document.createElement('div');row.className='online-invite';const title=document.createElement('span');title.textContent=String(inv.name||'飞行员')+' 邀请你组队';const accept=document.createElement('button'),decline=document.createElement('button');accept.type=decline.type='button';accept.textContent='接受';decline.textContent='拒绝';accept.onclick=()=>void respondOnlineInvite(inv.id,true);decline.onclick=()=>void respondOnlineInvite(inv.id,false);row.append(title,accept,decline);inbox.appendChild(row);if(!seenInvites.has(inv.id)){seenInvites.add(inv.id);linkStatus(String(inv.name||'飞行员')+' 邀请你组队 · 点击接受');beep(760,.15,.05,1040)}}
+ for(const inv of invites){const row=document.createElement('div');row.className='online-invite';const title=document.createElement('span');title.textContent=String(inv.name||'飞行员')+' 邀请你组队';const accept=document.createElement('button'),decline=document.createElement('button');accept.type=decline.type='button';accept.textContent='接受';decline.textContent='拒绝';accept.onclick=()=>void respondOnlineInvite(inv.id,true);decline.onclick=()=>void respondOnlineInvite(inv.id,false);row.append(title,accept,decline);inbox.appendChild(row);if(!seenInvites.has(inv.id)){seenInvites.add(inv.id);beep(760,.15,.05,1040)}}
 }
 async function refreshOnlineLobby(){
  if(!lobby||lobby.presenceBusy||document.hidden||state!=='ready'||$('linkPanel').hidden)return;
  const session=lobby,status=lobbyStatus();session.presenceBusy=true;
  try{const data=await lobbyRequest(session,'presence',{name:lobbyName(),status});if(lobby===session){renderOnlineLobby(data);if(!session.registered){session.registered=true;renderInviteInbox(data);void refreshInviteInbox()}}}
- catch(e){if(lobby===session){lobbySignature='';$('onlineCount').textContent='连接中断 · 自动重试'}}
+ catch(e){if(lobby===session){lobbySignature='';$('onlineCount').textContent='重新连接中…'}}
  finally{
   session.presenceBusy=false;
   if(lobby===session&&status!==lobbyStatus())void refreshOnlineLobby()
@@ -1900,8 +1922,8 @@ async function refreshInviteInbox(){
  }
 }
 function enterOnlineLobby(){
- setLinkPanel(true);$('linkCodeEntry').hidden=true;$('linkCodeToggle').textContent='房间码加入';if(!window.crypto?.getRandomValues){linkStatus('当前浏览器不支持组队大厅');return}
- if(!lobby){lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),registered:false};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL)}
+ setLinkPanel(true);if(!window.crypto?.getRandomValues){linkStatus('当前浏览器不支持组队大厅');return}
+ if(!lobby){$('onlinePlayers').replaceChildren();$('onlineCount').textContent='连接中…';$('linkPing').textContent='检测网络…';lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),registered:false};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL)}
  void refreshOnlineLobby();void refreshInviteInbox();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&lobby){void refreshOnlineLobby();void refreshInviteInbox()}});
@@ -1920,7 +1942,7 @@ let respondingInvite=false;
 async function respondOnlineInvite(id,accept){
  if(!lobby||link||respondingInvite)return;respondingInvite=true;
  try{const session=lobby,res=await lobbyRequest(session,accept?'accept':'decline',{invite:id});if(lobby!==session)return;
- session.inboxEpoch=(session.inboxEpoch||0)+1;inboxSignature='';$('onlineInvites').hidden=true;if(accept&&res.room){$('linkCode').value=res.room;void openLink('guest')}else void refreshInviteInbox()}
+ session.inboxEpoch=(session.inboxEpoch||0)+1;inboxSignature='';$('onlineInvites').hidden=true;if(!accept)linkStatus('已拒绝邀请');if(accept&&res.room){$('linkCode').value=res.room;void openLink('guest')}else void refreshInviteInbox()}
  catch(e){linkStatus('邀请已过期或房间不可用');void refreshInviteInbox();void refreshOnlineLobby()}
  finally{respondingInvite=false}
 }
@@ -1930,16 +1952,16 @@ function autoJoinInvite(){
  const attempt=()=>{if(link||$('linkPanel').hidden||state!=='ready')return;if(window.SkyRank&&!window.SkyRank.ready()){setTimeout(attempt,350);return}enterOnlineLobby();clearInviteUrl();void openLink('guest')};
  attempt();
 }
-$('linkMode').onclick=()=>{if($('linkPanel').hidden){enterOnlineLobby();linkStatus('组队大厅 · 邀请在线玩家')}else{leaveOnlineLobby();setLinkPanel(false)}};
+$('linkMode').onclick=()=>{if($('linkPanel').hidden){enterOnlineLobby();linkStatus('邀请在线玩家，或创建房间分享给好友')}else{leaveOnlineLobby();setLinkPanel(false)}};
 
-$('linkJoin').onclick=()=>void openLink('guest');$('linkCodeToggle').onclick=()=>{$('linkCodeEntry').hidden=!$('linkCodeEntry').hidden;$('linkCodeToggle').textContent=$('linkCodeEntry').hidden?'房间码加入':'收起房间码'};
+$('linkJoin').onclick=()=>void openLink('guest');$('linkCode').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('linkJoin').click()}};
 $('linkCancel').onclick=()=>{closeLink();leaveOnlineLobby();clearInviteUrl();linkStatus('已退出组队大厅')};
-$('linkCopy').onclick=async()=>{if(!link?.created||link.role!=='host')return;const url=inviteUrl(link.code);try{if(navigator.share){await navigator.share({title:'苍穹行动 · 双人联机',text:'来和我一起守卫基地！',url});linkStatus('邀请链接已分享');return}await navigator.clipboard.writeText(url);linkStatus('邀请链接已复制 · 好友点击即可加入')}catch(e){if(e.name==='AbortError')return;try{await navigator.clipboard.writeText(url);linkStatus('邀请链接已复制 · 好友点击即可加入')}catch{window.prompt('复制邀请链接发给好友',url)}}};
+async function shareSquadLink(){if(!link?.created||link.role!=='host')return;const url=inviteUrl(link.code);try{if(navigator.share){await navigator.share({title:'苍穹行动 · 双人联机',text:'来和我一起守卫基地！',url});linkStatus('邀请链接已分享');return}await navigator.clipboard.writeText(url);linkStatus('邀请链接已复制 · 好友点击即可加入')}catch(e){if(e.name==='AbortError')return;try{await navigator.clipboard.writeText(url);linkStatus('邀请链接已复制 · 好友点击即可加入')}catch{window.prompt('复制邀请链接发给好友',url)}}};
 $('linkCopyCode').onclick=async()=>{if(!link?.created)return;try{await navigator.clipboard.writeText(link.code);linkStatus('备用房间码已复制')}catch{linkStatus('请手动复制房间码：'+link.code)}};
 $('linkStart').onclick=()=>{
  const model=linkPrimaryModel(link);if(model.disabled)return;
  if(model.action==='create'){void openLink('host');return}
- if(model.action==='share'){$('linkCopy').click();return}
+ if(model.action==='share'){void shareSquadLink();return}
  if((model.action==='ready'||model.action==='unready')&&link?.role==='guest'&&link.compatible&&!link.started){const ready=model.action==='ready';if(!sendLink(link,{type:'ready',ready})){linkStatus('连接暂时不稳定，请重试');return}link.ready=ready;linkStatus(ready?'已准备 · 等待房主开始':'已取消准备 · 房主将等待你');linkUI();return}
  if(model.action==='start'&&link?.role==='host'&&link.compatible&&link.peerReady){$('start').disabled=false;link.reason='';start();linkUI()}
 };
