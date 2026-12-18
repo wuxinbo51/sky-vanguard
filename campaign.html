@@ -516,7 +516,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.12.5';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.12.6';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2004,7 +2004,7 @@ const worldArt=(()=>{
  function select(key){
   current=key;loaded=null;oldWorld=null;
   for(const path of assets.keys())if(path.includes('-')&&!path.startsWith(key))assets.delete(path);
-  Promise.all([load(key==='jade'?'jade-ember':key+'-sky'),load(key.startsWith('w')?'city-kit':key+'-kit'),load('planes'),load('wings')]).then(([sky,kit,planes,wings])=>{
+  Promise.all([load(key==='jade'?'jade-garden':key+'-sky'),load(key.startsWith('w')?'city-kit':key+'-kit'),load('planes'),load('wings')]).then(([sky,kit,planes,wings])=>{
    if(current!==key)return;
    sprites=cuts.map((rect,i)=>{
     const [x,y,w,h]=key==='jade'&&i>=3&&i<9?jade[i-3]:rect;
