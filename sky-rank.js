@@ -1,6 +1,6 @@
 /* Sky Vanguard: independent guest identity and server-confirmed rankings. */
 (()=>{
-"use strict";
+"use strict";const assetRoot=new URL(location.pathname.includes("/mobile-offline/")?"../":"./",location.href);
 const ENDPOINT="https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-rank",PREFIX="sky-vanguard.rank.v1.";
 const get=k=>{try{return localStorage.getItem(PREFIX+k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(PREFIX+k,v)}catch{}};
 let token=get("token"),name=get("name")||"",cfg=null,dialog=null,identity=null,settlement=null,view="solo",stage=1,offset=0,seq=0,posting=false,queue={},renameDirty=get("rename")||"";
@@ -51,7 +51,18 @@ function editName(first=!name){
 }
 function makeDialog(){
  const d=document.createElement("dialog");dialog=d;d.className="sky-rank-modal";d.id="sky-rank-dialog";
- d.innerHTML='<div class="sr-line" style="justify-content:space-between"><b data-sr="title" style="font-size:19px;color:#ffda8f">全服排行榜</b><button data-sr="close">关闭</button></div><section data-sr="summary" hidden><div class="sr-note" data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel">最终关评级</small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div class="sr-note" data-sr="upload"></div></section><div class="sr-line" style="margin:6px 0"><button data-sr="chapter">章节榜</button><button data-sr="solo">单人</button><button data-sr="duo">双机 AI</button><button data-sr="progress">总榜</button><select data-sr="region" aria-label="选择章节"></select><select data-sr="level" aria-label="关卡"></select></div><p class="sr-note" data-sr="status" aria-live="polite"></p><div class="sr-own" data-sr="mine"></div><div data-sr="rows"></div><div class="sr-line" style="justify-content:space-between;margin-top:7px"><button data-sr="prev">上一页</button><button data-sr="refresh">刷新</button><button data-sr="next">下一页</button><button data-sr="retry" hidden>重试上传</button></div><p class="sr-note">章节与总榜先比通关数，再比各关最高分之和（含失败）。单人和 AI 同关只取最高分。</p><button class="sr-gold" data-sr="continue" style="width:100%" hidden>返回结算 · 继续挑战</button>';
+ d.setAttribute("aria-label","全服排行榜");
+ d.innerHTML=`
+ <div class="sr-tabs"><button data-sr="chapter">章节榜</button><button data-sr="solo">单人</button><button data-sr="duo">双机 AI</button><button data-sr="progress">总榜</button><button data-sr="close" aria-label="关闭">×</button></div>
+ <div class="sr-picker"><button data-sr="back" aria-label="上一项">‹</button><select data-sr="region" aria-label="选择章节"></select><select data-sr="level" aria-label="关卡"></select><b data-sr="scope"></b><button data-sr="forward" aria-label="下一项">›</button></div>
+ <div class="sr-cols"><span>名次</span><span>飞行员</span><span data-sr="clears">通关</span><span>得分</span></div>
+ <div data-sr="rows"></div>
+ <div class="sr-pages"><button data-sr="retry" hidden>重试上传</button><button data-sr="prev" aria-label="上一页">‹</button><span data-sr="page"></span><button data-sr="next" aria-label="下一页">›</button><button data-sr="refresh">⟳ 刷新</button></div>
+ <div data-sr="status" aria-live="polite"></div>
+ <div data-sr="mine"></div>
+ <section data-sr="summary" hidden><b data-sr="title"></b><div data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel"></small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div data-sr="upload"></div><button data-sr="continue" hidden>返回结算</button></section>`;
+ const podium=new Image();podium.onload=()=>d.classList.add("podium");podium.src=new URL("art-v112/podium134.webp",assetRoot).href;
+ for(const [id,by] of [["back",-1],["forward",1]])q(id).onclick=()=>{const picker=q(view==="chapter"?"region":"level");picker.selectedIndex+=by;picker.onchange()};
  (document.fullscreenElement||document.body).appendChild(d);
  cfg.worlds.forEach((name,i)=>q("region").add(new Option(String(i+1).padStart(2,"0")+" "+name,String(i+1))));
  q("region").onchange=()=>{stage=(Number(q("region").value)-1)*10+1;offset=0;void load()};
@@ -62,25 +73,44 @@ function makeDialog(){
 }
 function summary(){
  if(!dialog?.open)return;
- const x=settlement;q("summary").hidden=!x;q("continue").hidden=!x;q("title").textContent=x?(x.failed?"挑战结算 · 进度已保留":"战役总通关结算"):"全服排行榜";
+ const x=settlement;q("mine").hidden=!!x;q("summary").hidden=!x;q("continue").hidden=!x;q("title").textContent=x?(x.failed?"挑战结算 · 进度已保留":"战役总通关结算"):"全服排行榜";
  if(x){q("gradeLabel").textContent=x.failed?"挑战结果":"最终关评级";q("continue").textContent=x.failed?"继续挑战第"+x.level+"关":"返回结算 · 继续挑战";q("mission").textContent=x.mission+" · "+label(x.mode);q("grade").textContent=x.grade;q("score").textContent=String(x.score);q("rank").textContent=x.rank==null?"—":"第 "+x.rank+" 名";q("upload").textContent=x.status==="saved"?(x.rank==null?"已提交本次有效成绩 · 正在确认排名":"全服名次按云端已确认总进度计算"):x.status==="failed"?"成绩尚未确认 · 请重试上传":"正在提交全服成绩…"}
  q("retry").hidden=!Object.keys(queue).length;q("retry").textContent=posting?"上传中":"重试上传";q("retry").disabled=posting;
 }
 function row(r,progress){
  const line=document.createElement("div");line.className="sr-row"+(r.is_me?" sr-me":"");
  const a=document.createElement("b"),b=document.createElement("span"),c=document.createElement("strong");
- a.textContent=String(r.rank);b.textContent=r.nickname+(r.is_me?"（我）":"");c.textContent=progress?r.cleared+"关 · "+r.score+"分":r.score+"分";if([1,2,3].includes(Number(r.rank)))line.dataset.place=r.rank;line.append(a,b,c);return line;
+ a.textContent=String(r.rank).padStart(2,"0");
+ b.textContent=r.nickname+(r.is_me?"（我）":"");b.title=b.textContent;
+ c.textContent=Number(r.score).toLocaleString("en-US");
+ if([1,2,3].includes(Number(r.rank)))line.dataset.place=r.rank;
+ line.append(a,b);
+ if(progress){const n=document.createElement("em");n.textContent=r.cleared+"关";line.appendChild(n)}
+ line.appendChild(c);return line;
 }
 async function load(){
  if(!dialog?.open)return;const id=++seq,m=mode(),isProgress=view==="progress"||view==="chapter";
  for(const v of ["chapter","solo","duo","progress"])q(v).classList.toggle("sr-active",view===v);
  q("region").hidden=view!=="chapter";q("region").value=String(chapter());q("rows").scrollTop=0;
- q("level").hidden=isProgress;q("level").value=String(stage);q("rows").replaceChildren();q("status").textContent="正在读取全服榜单…";q("mine").textContent="正在查询个人排名";q("prev").disabled=q("next").disabled=true;summary();
+ q("level").hidden=isProgress;q("level").value=String(stage);
+ dialog.dataset.progress=String(isProgress);q("clears").hidden=!isProgress;
+ const picker=q(view==="chapter"?"region":"level");
+ q("back").hidden=q("forward").hidden=view==="progress";
+ q("back").disabled=picker.selectedIndex<=0;q("forward").disabled=picker.selectedIndex>=picker.options.length-1;
+ q("scope").textContent=view==="chapter"?"第 "+(chapter()*10-9)+"–"+chapter()*10+" 关":view==="progress"?"百关总榜  ·  第 1–100 关":"";
+ q("page").textContent="第 "+(offset/50+1)+" 页";
+ q("rows").replaceChildren();q("status").textContent="正在读取全服榜单…";q("mine").textContent="正在查询个人排名";q("prev").disabled=q("next").disabled=true;summary();
  try{
   const data=await request("list",m,{offset});if(id!==seq||!dialog?.open)return;
   const rows=Array.isArray(data.rows)?data.rows:[];
-  q("status").textContent=label(m)+(isProgress?" · 全服实时数据":" · 仅计通关成绩");
-  q("mine").textContent=data.me?"我的排名：第 "+data.me.rank+" 名 · "+(isProgress?data.me.cleared+"关 · ":"")+data.me.score+"分":"尚无有效上榜成绩";
+  q("status").textContent=isProgress?"通关数优先 · 每关仅计最高分（含失败）":"单关榜仅计通关成绩";
+  if(rows.length<50)q("page").textContent=(offset/50+1)+" / "+(offset/50+1);
+  const mine=q("mine"),me=data.me;
+  mine.textContent="我的排名";
+  const box=document.createElement("div"),place=document.createElement("b");
+  place.textContent=me?"第 "+me.rank+" 名":"暂无上榜成绩";box.append(place);
+  if(me){const detail=document.createElement("span");detail.textContent=(isProgress?me.cleared+"关 · ":"")+Number(me.score).toLocaleString("en-US")+"分";box.append(detail)}
+  mine.append(box);
   if(!rows.length)q("rows").textContent=offset?"没有更多成绩":"暂无成绩，等你挑战！";
   for(const r of rows)q("rows").appendChild(row(r,isProgress));
   q("prev").disabled=offset===0;q("next").disabled=rows.length<50;
