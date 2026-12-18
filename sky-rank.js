@@ -9,8 +9,10 @@ if(!/^[a-f0-9]{64}$/.test(token||"")){try{token=Array.from(crypto.getRandomValue
 const clean=s=>Array.from(String(s||"").trim()).slice(0,12).join("");
 const valid=s=>!!s&&!/[\x00-\x1f\x7f]/.test(s);
 name=valid(clean(name))?clean(name):"";
-const mode=()=>view==="progress"?"progress":view+"-"+String(stage).padStart(2,"0");
-const label=m=>m==="progress"?"战役总进度榜":(m.startsWith("solo")?"单人榜":"双机 AI 协作榜")+" · 第"+Number(m.split("-")[1])+"关";
+const chapter=()=>Math.ceil(stage/10);
+const board=n=>"chapter-"+String(n).padStart(2,"0");
+const mode=()=>view==="chapter"?board(chapter()):view==="progress"?"overall":view+"-"+String(stage).padStart(2,"0");
+const label=m=>m==="overall"?"百关总榜":m.startsWith("chapter-")?cfg.worlds[chapter()-1]+" · 第 "+(chapter()*10-9)+"–"+chapter()*10+" 关":(m.startsWith("solo")?"单人榜":"双机 AI 协作榜")+" · 第"+Number(m.split("-")[1])+"关";
 const el=id=>document.getElementById(id);
 const q=k=>dialog.querySelector('[data-sr="'+k+'"]');
 const persist=()=>put("pending",JSON.stringify(queue));
@@ -49,10 +51,12 @@ function editName(first=!name){
 }
 function makeDialog(){
  const d=document.createElement("dialog");dialog=d;d.className="sky-rank-modal";d.id="sky-rank-dialog";
- d.innerHTML='<div class="sr-line" style="justify-content:space-between"><b data-sr="title" style="font-size:19px;color:#ffda8f">全服排行榜</b><button data-sr="close">关闭</button></div><section data-sr="summary" hidden><div class="sr-note" data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel">最终关评级</small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div class="sr-note" data-sr="upload"></div></section><div class="sr-line" style="margin:6px 0"><button data-sr="solo">单人榜</button><button data-sr="duo">双机协作榜</button><button data-sr="progress">总进度榜</button><select data-sr="level" aria-label="关卡"></select></div><p class="sr-note" data-sr="status" aria-live="polite"></p><div class="sr-own" data-sr="mine"></div><div data-sr="rows"></div><div class="sr-line" style="justify-content:space-between;margin-top:7px"><button data-sr="prev">上一页</button><button data-sr="refresh">刷新</button><button data-sr="next">下一页</button><button data-sr="retry" hidden>重试上传</button></div><p class="sr-note">仅统计前 10 关 · 单关只计通关成绩，进度榜先比通关数，再比各关最高分（含失败）。</p><button class="sr-gold" data-sr="continue" style="width:100%" hidden>返回结算 · 继续挑战</button>';
+ d.innerHTML='<div class="sr-line" style="justify-content:space-between"><b data-sr="title" style="font-size:19px;color:#ffda8f">全服排行榜</b><button data-sr="close">关闭</button></div><section data-sr="summary" hidden><div class="sr-note" data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel">最终关评级</small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div class="sr-note" data-sr="upload"></div></section><div class="sr-line" style="margin:6px 0"><button data-sr="chapter">章节榜</button><button data-sr="solo">单人</button><button data-sr="duo">双机 AI</button><button data-sr="progress">总榜</button><select data-sr="region" aria-label="选择章节"></select><select data-sr="level" aria-label="关卡"></select></div><p class="sr-note" data-sr="status" aria-live="polite"></p><div class="sr-own" data-sr="mine"></div><div data-sr="rows"></div><div class="sr-line" style="justify-content:space-between;margin-top:7px"><button data-sr="prev">上一页</button><button data-sr="refresh">刷新</button><button data-sr="next">下一页</button><button data-sr="retry" hidden>重试上传</button></div><p class="sr-note">章节与总榜先比通关数，再比各关最高分之和（含失败）。单人和 AI 同关只取最高分。</p><button class="sr-gold" data-sr="continue" style="width:100%" hidden>返回结算 · 继续挑战</button>';
  (document.fullscreenElement||document.body).appendChild(d);
+ cfg.worlds.forEach((name,i)=>q("region").add(new Option(String(i+1).padStart(2,"0")+" "+name,String(i+1))));
+ q("region").onchange=()=>{stage=(Number(q("region").value)-1)*10+1;offset=0;void load()};
  for(const [i,n] of cfg.levels.entries()){const o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" "+n;q("level").appendChild(o)}
- for(const v of ["solo","duo","progress"])q(v).onclick=()=>{view=v;offset=0;void load()};
+ for(const v of ["chapter","solo","duo","progress"])q(v).onclick=()=>{view=v;offset=0;void load()};
  q("level").onchange=()=>{stage=Number(q("level").value);offset=0;void load()};q("close").onclick=()=>closeModal(d);q("continue").onclick=()=>{const retry=settlement?.failed;closeModal(d);if(retry)cfg.retry?.()};
  q("prev").onclick=()=>{offset=Math.max(0,offset-50);void load()};q("next").onclick=()=>{offset+=50;void load()};q("refresh").onclick=()=>void load();q("retry").onclick=()=>void flush();
 }
@@ -60,7 +64,7 @@ function summary(){
  if(!dialog?.open)return;
  const x=settlement;q("summary").hidden=!x;q("continue").hidden=!x;q("title").textContent=x?(x.failed?"挑战结算 · 进度已保留":"战役总通关结算"):"全服排行榜";
  if(x){q("gradeLabel").textContent=x.failed?"挑战结果":"最终关评级";q("continue").textContent=x.failed?"继续挑战第"+x.level+"关":"返回结算 · 继续挑战";q("mission").textContent=x.mission+" · "+label(x.mode);q("grade").textContent=x.grade;q("score").textContent=String(x.score);q("rank").textContent=x.rank==null?"—":"第 "+x.rank+" 名";q("upload").textContent=x.status==="saved"?(x.rank==null?"已提交本次有效成绩 · 正在确认排名":"全服名次按云端已确认总进度计算"):x.status==="failed"?"成绩尚未确认 · 请重试上传":"正在提交全服成绩…"}
- q("retry").hidden=!Object.keys(queue).length;q("retry").disabled=posting;
+ q("retry").hidden=!Object.keys(queue).length;q("retry").textContent=posting?"上传中":"重试上传";q("retry").disabled=posting;
 }
 function row(r,progress){
  const line=document.createElement("div");line.className="sr-row"+(r.is_me?" sr-me":"");
@@ -68,13 +72,14 @@ function row(r,progress){
  a.textContent=String(r.rank);b.textContent=r.nickname+(r.is_me?"（我）":"");c.textContent=progress?r.cleared+"关 · "+r.score+"分":r.score+"分";if([1,2,3].includes(Number(r.rank)))line.dataset.place=r.rank;line.append(a,b,c);return line;
 }
 async function load(){
- if(!dialog?.open)return;const id=++seq,m=mode(),isProgress=m==="progress";
- for(const v of ["solo","duo","progress"])q(v).classList.toggle("sr-active",view===v);
+ if(!dialog?.open)return;const id=++seq,m=mode(),isProgress=view==="progress"||view==="chapter";
+ for(const v of ["chapter","solo","duo","progress"])q(v).classList.toggle("sr-active",view===v);
+ q("region").hidden=view!=="chapter";q("region").value=String(chapter());q("rows").scrollTop=0;
  q("level").hidden=isProgress;q("level").value=String(stage);q("rows").replaceChildren();q("status").textContent="正在读取全服榜单…";q("mine").textContent="正在查询个人排名";q("prev").disabled=q("next").disabled=true;summary();
  try{
   const data=await request("list",m,{offset});if(id!==seq||!dialog?.open)return;
   const rows=Array.isArray(data.rows)?data.rows:[];
-  q("status").textContent=label(m)+" · 全服实时数据";
+  q("status").textContent=label(m)+(isProgress?" · 全服实时数据":" · 仅计通关成绩");
   q("mine").textContent=data.me?"我的排名：第 "+data.me.rank+" 名 · "+(isProgress?data.me.cleared+"关 · ":"")+data.me.score+"分":"尚无有效上榜成绩";
   if(!rows.length)q("rows").textContent=offset?"没有更多成绩":"暂无成绩，等你挑战！";
   for(const r of rows)q("rows").appendChild(row(r,isProgress));
@@ -84,7 +89,7 @@ async function load(){
 }
 function open(m=null,result=null){
  if(!name){editName(true);return}
- if(!dialog)makeDialog();settlement=result;const selected=m||cfg.getMode()+"-"+String(cfg.getLevel()).padStart(2,"0");view=selected==="progress"?"progress":selected.split("-")[0];stage=selected==="progress"?cfg.getLevel():Number(selected.split("-")[1]);offset=0;
+ if(!dialog)makeDialog();settlement=result;if(!posting&&Object.keys(queue).length)void flush();const selected=m||"chapter";view=selected==="overall"?"progress":selected.split("-")[0];stage=view==="chapter"||view==="progress"?cfg.getLevel():Number(selected.split("-")[1]);offset=0;
  const parent=document.fullscreenElement||document.body;if(dialog.parentElement!==parent){closeModal(dialog);parent.appendChild(dialog)}
  openModal(dialog);summary();void load();
 }
@@ -93,9 +98,9 @@ async function flush(){
  try{try{await syncName()}catch{}
   for(const [m,score] of Object.entries(queue)){
    try{await request("submit",m,{nickname:name,score});if(queue[m]===score){delete queue[m];persist()}if(settlement?.mode===m&&score>=settlement.score){settlement.status="saved";try{const d=await request("list",m,{offset:0});settlement.rank=d.me?.rank??null}catch{}}}
-   catch{if(settlement?.mode===m)settlement.status="failed";break}
+   catch{if(settlement?.mode===m)settlement.status="failed";continue}
   }
- }finally{posting=false;if(settlement?.mode==="progress"){settlement.status=Object.keys(queue).length?"failed":"saved";if(settlement.status==="saved")try{const data=await request("list","progress",{offset:0});settlement.rank=data.me?.rank??null}catch{}}summary();if(dialog?.open)void load()}
+ }finally{posting=false;if(settlement?.mode==="overall"){settlement.status=Object.keys(queue).length?"failed":"saved";if(settlement.status==="saved")try{const data=await request("list","overall",{offset:0});settlement.rank=data.me?.rank??null}catch{}}summary();if(dialog?.open)void load()}
 }
 function grade(armor,base){const rate=(armor/4+base/5)/2;return rate>=.9?"S":rate>=.75?"A":rate>=.55?"B":"C"}
 function recordResult(info){
@@ -107,14 +112,14 @@ function recordResult(info){
 function recordWin(info){return recordResult({...info,won:true})}
 function finishStage(info){
  if(!name)return;
- const result={mode:"progress",failed:true,level:info.level,mission:"第"+info.level+"关未通关 · 本局 "+Math.round(info.score)+" 分 · 已通关 "+info.cleared+"/"+cfg.levels.length,score:info.total,grade:"未通关",rank:null,status:Object.keys(queue).length?"uploading":"saved"};
- open("progress",result);void flush();
+ const result={mode:"overall",failed:true,level:info.level,mission:"第"+info.level+"关未通关 · 本局 "+Math.round(info.score)+" 分 · 已通关 "+info.cleared+"/"+cfg.levels.length,score:info.total,grade:"未通关",rank:null,status:Object.keys(queue).length?"uploading":"saved"};
+ open("overall",result);void flush();
 }
 function finishCampaign(info){
  if(!name)return;
  const pending=Object.keys(queue).length;
- const result={mode:"progress",mission:"战役 "+info.cleared+"/"+cfg.levels.length+" 关完成",score:info.total,grade:grade(info.hp,info.base),rank:null,status:pending?"uploading":"saved"};
- open("progress",result);void flush();
+ const result={mode:"overall",mission:"战役 "+info.cleared+"/"+cfg.levels.length+" 关完成",score:info.total,grade:grade(info.hp,info.base),rank:null,status:pending?"uploading":"saved"};
+ open("overall",result);void flush();
 }
 function init(options){cfg=options;updateName();el("skyRankName").onclick=()=>editName(!name);el("skyRankOpen").onclick=()=>open();if(!name)editName(true);else{void syncName().catch(()=>{});void flush()}}
 window.addEventListener("online",()=>{void syncName().catch(()=>{});void flush()});
