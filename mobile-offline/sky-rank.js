@@ -49,7 +49,7 @@ function editName(first=!name){
 }
 function makeDialog(){
  const d=document.createElement("dialog");dialog=d;d.className="sky-rank-modal";d.id="sky-rank-dialog";
- d.innerHTML='<div class="sr-line" style="justify-content:space-between"><b data-sr="title" style="font-size:19px;color:#ffda8f">全服排行榜</b><button data-sr="close">关闭</button></div><section data-sr="summary" hidden><div class="sr-note" data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel">最终关评级</small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div class="sr-note" data-sr="upload"></div></section><div class="sr-line" style="margin:6px 0"><button data-sr="solo">单人榜</button><button data-sr="duo">双机协作榜</button><button data-sr="progress">总进度榜</button><select data-sr="level" aria-label="关卡"></select></div><p class="sr-note" data-sr="status" aria-live="polite"></p><div class="sr-own" data-sr="mine"></div><div data-sr="rows"></div><div class="sr-line" style="justify-content:space-between;margin-top:7px"><button data-sr="prev">上一页</button><button data-sr="refresh">刷新</button><button data-sr="next">下一页</button><button data-sr="retry" hidden>重试上传</button></div><p class="sr-note">测试榜 · 单关榜仅列通关成绩 · 总进度含失败最高分，通关数优先 · 旧版本本机成绩与云端已确认成绩可能不同</p><button class="sr-gold" data-sr="continue" style="width:100%" hidden>返回结算 · 继续挑战</button>';
+ d.innerHTML='<div class="sr-line" style="justify-content:space-between"><b data-sr="title" style="font-size:19px;color:#ffda8f">全服排行榜</b><button data-sr="close">关闭</button></div><section data-sr="summary" hidden><div class="sr-note" data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel">最终关评级</small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div class="sr-note" data-sr="upload"></div></section><div class="sr-line" style="margin:6px 0"><button data-sr="solo">单人榜</button><button data-sr="duo">双机协作榜</button><button data-sr="progress">总进度榜</button><select data-sr="level" aria-label="关卡"></select></div><p class="sr-note" data-sr="status" aria-live="polite"></p><div class="sr-own" data-sr="mine"></div><div data-sr="rows"></div><div class="sr-line" style="justify-content:space-between;margin-top:7px"><button data-sr="prev">上一页</button><button data-sr="refresh">刷新</button><button data-sr="next">下一页</button><button data-sr="retry" hidden>重试上传</button></div><p class="sr-note">仅统计前 10 关 · 单关只计通关成绩，进度榜先比通关数，再比各关最高分（含失败）。</p><button class="sr-gold" data-sr="continue" style="width:100%" hidden>返回结算 · 继续挑战</button>';
  (document.fullscreenElement||document.body).appendChild(d);
  for(const [i,n] of cfg.levels.entries()){const o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" "+n;q("level").appendChild(o)}
  for(const v of ["solo","duo","progress"])q(v).onclick=()=>{view=v;offset=0;void load()};
@@ -65,7 +65,7 @@ function summary(){
 function row(r,progress){
  const line=document.createElement("div");line.className="sr-row"+(r.is_me?" sr-me":"");
  const a=document.createElement("b"),b=document.createElement("span"),c=document.createElement("strong");
- a.textContent=String(r.rank);b.textContent=r.nickname+(r.is_me?"（我）":"");c.textContent=progress?r.cleared+"关 · "+r.score+"分":r.score+"分";line.append(a,b,c);return line;
+ a.textContent=String(r.rank);b.textContent=r.nickname+(r.is_me?"（我）":"");c.textContent=progress?r.cleared+"关 · "+r.score+"分":r.score+"分";if([1,2,3].includes(Number(r.rank)))line.dataset.place=r.rank;line.append(a,b,c);return line;
 }
 async function load(){
  if(!dialog?.open)return;const id=++seq,m=mode(),isProgress=m==="progress";
@@ -120,3 +120,4 @@ function init(options){cfg=options;updateName();el("skyRankName").onclick=()=>ed
 window.addEventListener("online",()=>{void syncName().catch(()=>{});void flush()});
 window.SkyRank={init,recordWin,recordResult,finishStage,finishCampaign,settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(posting||identity?.open||dialog?.open),grade};
 })();
+
