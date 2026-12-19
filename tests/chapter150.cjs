@@ -90,14 +90,57 @@ const sync=JSON.parse(JSON.stringify(linkSnapshot()))
 time=0;link=mock('guest');link.connected=true;applyLinkSnapshot(link,sync);
 assert(city.drop&&city.screen&&stormFree()&&p.tier===3);draw()
 console.log('Ten stage schedules, fire tiers, drops, guard breaks and multiplayer snapshot OK')
+// Combat paths, rewards, missed windows, chain cooldown, guest presentation.
+for(let k=0;k<5;k++){
+ loadCity(k+1);chooseWing();const prev=city.school;
+ loadCity(k+1);chooseWing();assert.notEqual(prev,city.school)
+ city.school=k;p.tier=3;spawn(300);spawn(390);let [a,b]=foes;
+ Object.assign(a,{hp:0,shield:0});Object.assign(b,{hp:3,shield:0});
+ wingHit(a,{team:'player'});resolvePulses();
+ if(k<2)assert.equal(b.hp,2);
+ if(k===2){shoot(p,'player');assert(shots.some(s=>s.turn))}
+ if(k===3)assert(b.frozen>1)
+ if(k===4){shots=[{x:base.x,y:base.y,team:'enemy',life:1,vx:10,vy:100}];catchFire();assert(shots[1].turn&&shots[0].life===0)}
+}
+for(let k=0;k<6;k++){
+ loadCity(3);spawn(468);chooseWing();city.route=k;kills=7;tickWing();
+ const o=city.op;assert(o&&o.kind===k&&navSafe({r:16},o.x,o.y));draw();
+ if([0,3,5].includes(k)){
+  const shot={team:'player',x:o.x,y:o.y,r:3};
+  const count=o.hp;hitSortie(shot,o.x-30,o.y);hitSortie(shot,o.x-30,o.y);
+  assert.equal(o.hp,count-1);
+  for(let j=1;j<count;j++)hitSortie({...shot,tag:null},o.x-30,o.y)
+ }else{
+  p.x=o.x;p.y=o.y;if(k===2)dash();
+  for(let i=0;i<40;i++){time+=.032;tickWing()}
+ }
+ assert(!city.op&&score>=180);
+ assert([p.splitUntil>time,city.fleet>time,p.rapid>0,base.shield>0,stormFree(),foes[0].frozen>0][k])
+}
+loadCity(2,true);spawn(144);kills=7;ally.energy=20;p.energy=10;tickWing();
+assert(ally.driveUntil>time&&ally.energy===8&&p.rapid>0&&p.energy===10)
+assert(city.op);time=12;tickWing();assert(!city.op&&state==='play');
+for(let j=1;j<=3;j++){
+ p.dash=0;dash();shots=[{team:'enemy',x:p.x+30,y:p.y,life:1}];catchFire();catchFire()
+ assert.equal(p.combo,j);assert(p.dash<1&&city.slow>time&&shots.length===j+2);time+=1
+}
+kills=17;tickWing();seeker(ally,1);
+const update160=JSON.parse(JSON.stringify(linkSnapshot()))
+link=mock('guest');link.connected=true;applyLinkSnapshot(link,update160)
+assert(link.started&&city.op&&shots.some(b=>b.turn));draw()
+boss=leader(5);city.breaks=1;boss.left=0;time=boss.runAt;cityBoss(boss,.016)
+assert(boss.returning&&boss.runAt>time);time=boss.runAt;boss.left=0;cityBoss(boss,.016);assert(boss.aceRecover>0)
+boss=leader(10);city.breaks=2;time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.echo&&boss.surgeAt>time)
+time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.aceRecover>2)
+console.log('5 paths, 6 event rewards, timeout, energy, 3 counters, guest, ram and echo passed')
 // Exercise actual wave scheduling, including chapter objectives and final input gating.
 for(let n=1;n<=10;n++){
  loadCity(n);spawnCD=.1;escortArrived=true;
  for(const o of missionObjects)o.done=true;
- assert.equal(N,n===1?25:n<5?30:n===10?40:35)
+ assert.equal(N,[45, 50, 50, 50, 65, 55, 55, 55, 55, 70][n-1])
  assert.equal(attackPlan.length,waveCount())
  let prizes=0;
- for(let i=0;i<4000&&state==='play';i++){
+ for(let i=0;i<8000&&state==='play';i++){
   step(.032)
   for(const e of foes.slice()){
    assert(Number.isFinite(e.kind)&&Number.isFinite(e.x))
