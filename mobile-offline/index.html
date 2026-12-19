@@ -966,6 +966,11 @@ html.sky-installed #sky21 .hud.flightstrip{grid-template-columns:2.6fr 1.25fr 1.
 #padEditor .padBox #dragAimOption{white-space:nowrap;font-size:.93em;padding:0 .42em}
 #padEditor #dragAimOption[aria-pressed=true]{color:#97f6dd;border-color:#57ccb4}
 #padEditor .padTitle{font-size:1.38em;letter-spacing:.025em}
+/* The rotated shell owns clipping. Its ancestors must not trim the last status-bar width. */
+html.sky-installed,html.sky-installed body{inset:0 auto auto 0;width:var(--app-width,100%);height:var(--app-height,100%)}
+html.sky-installed body{overflow:visible}
+html.sky-installed #visibleViewport{position:fixed}
+#sky21 #s21joy{left:13%;top:71%}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-title" content="苍穹行动"></head><body><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash">冲刺</button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久">修复基地<span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret">炮塔 · 4</button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
@@ -1186,7 +1191,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.14.6';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.14.7';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -3291,24 +3296,17 @@ window.addEventListener('pageshow',wakeAudio);
 window.addEventListener('focus',wakeAudio);
 document.addEventListener('visibilitychange',wakeAudio);
 setInterval(audioWatch,1000);
-const codes=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyQ','KeyE','KeyB','KeyR','Escape'];document.addEventListener('keydown',e=>{if(!$('tracePanel').hidden||document.getElementById('gr-dialog')?.open||!root.isConnected||!codes.includes(e.code)||!['play','paused'].includes(state))return;e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')pressTrigger();if(e.code==='KeyQ')toggle();if(e.code==='KeyE')repair();if(e.code==='KeyB')build();if(e.code==='KeyR')healPlane('keyboard');if(e.code.startsWith('Shift'))dash();if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};fire=false;joy=[0,0]});c.onpointerdown=()=>c.focus({preventScroll:true});let jid=null,fid=null,origin=[0,0];const z=$('zone'),j=$('joy'),f=$('fire'),kn=$('knob');
-function clearTouch(){fireOrigin=dragAngle=null;tapUntil=-1;guestPress=0;pursuits=new WeakMap();jid=fid=null;joy=[0,0];fire=false;keys={};j.style.left='13%';j.style.top='71%';kn.style.transform='translate(-50%,-50%)';f.classList.remove('active')}
+const codes=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyQ','KeyE','KeyB','KeyR','Escape'];document.addEventListener('keydown',e=>{if(!$('tracePanel').hidden||document.getElementById('gr-dialog')?.open||!root.isConnected||!codes.includes(e.code)||!['play','paused'].includes(state))return;e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')pressTrigger();if(e.code==='KeyQ')toggle();if(e.code==='KeyE')repair();if(e.code==='KeyB')build();if(e.code==='KeyR')healPlane('keyboard');if(e.code.startsWith('Shift'))dash();if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};fire=false;joy=[0,0]});c.onpointerdown=()=>c.focus({preventScroll:true});let jid=null,fid=null;const z=$('zone'),j=$('joy'),f=$('fire'),kn=$('knob');
+function clearTouch(){fireOrigin=dragAngle=null;tapUntil=-1;guestPress=0;pursuits=new WeakMap();jid=fid=null;joy=[0,0];fire=false;keys={};kn.style.transform='translate(-50%,-50%)';f.classList.remove('active')}
 function localControlPoint(e,stage=document.getElementById('battleStage')){
  const a=stage.getBoundingClientRect();
  return document.getElementById('visibleViewport').dataset.virtualLandscape==='1'?[e.clientY-a.top,a.right-e.clientX]:[e.clientX-a.left,e.clientY-a.top];
 }
-// Move the center only once the stick reaches its rim. Long swipes can turn back immediately.
-function positionStick(){
- const stage=document.getElementById('battleStage'),pad=j.offsetWidth/2;
- j.style.left=clamp(origin[0],pad,stage.clientWidth-pad)+'px';
- j.style.top=clamp(origin[1],pad,stage.clientHeight-pad)+'px'
-}
+// Keep steering aligned with the visible ring even when dragging beyond it.
 function jmove(e){
- const [px,py]=localControlPoint(e),lim=Math.max(1,j.offsetWidth*.32);
- const dx=px-origin[0],dy=py-origin[1],dist=Math.hypot(dx,dy);
- if(dist>lim){
-  origin=[px-dx*lim/dist,py-dy*lim/dist];positionStick()
- }
+ const stage=document.getElementById('battleStage');
+ const [px,py]=localControlPoint(e,stage),lim=Math.max(1,j.offsetWidth*.32);
+ const dx=px-stage.clientWidth*.13,dy=py-stage.clientHeight*.71,dist=Math.hypot(dx,dy);
  const m=Math.min(1,dist/lim);
  if(m<=.12)joy=[0,0];
  else{
@@ -3321,9 +3319,9 @@ function jmove(e){
  }
  kn.style.transform=`translate(calc(-50% + ${joy[0]*lim}px),calc(-50% + ${joy[1]*lim}px))`
 }
-z.onpointerdown=e=>{e.preventDefault();if(state!=='play'||jid!==null)return;jid=e.pointerId;joy=[0,0];origin=localControlPoint(e);positionStick();try{z.setPointerCapture(jid)}catch{}jmove(e)};
+z.onpointerdown=e=>{e.preventDefault();if(state!=='play'||jid!==null)return;jid=e.pointerId;joy=[0,0];try{z.setPointerCapture(jid)}catch{}jmove(e)};
 z.onpointermove=e=>{if(e.pointerId===jid){e.preventDefault();jmove(e)}};
-function je(e){if(e.pointerId!==jid)return;jid=null;joy=[0,0];kn.style.transform='translate(-50%,-50%)';j.style.left='13%';j.style.top='71%'}
+function je(e){if(e.pointerId!==jid)return;jid=null;joy=[0,0];kn.style.transform='translate(-50%,-50%)'}
 z.onpointerup=z.onpointercancel=z.onlostpointercapture=je;
 // Give near misses a small forgiving ring without stealing taps from other skills.
 document.getElementById('battleStage').addEventListener('pointerdown',e=>{
@@ -4008,20 +4006,28 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){
   let lastRotate=null;
   function fit(){
     const fs=document.fullscreenElement||document.webkitFullscreenElement;
-    // In installed mode the status bar can shorten visualViewport even on a full-height page.
     const editing=document.activeElement?.matches('input,textarea,[contenteditable=true]');
-    const edgeToEdge=doc.classList.contains('sky-installed')&&!editing&&(!v||Math.abs(v.scale-1)<.01);
-    const layout=fs||edgeToEdge||!v;
-    const w=layout?Math.max(window.innerWidth,doc.clientWidth):v.width;
+    const installed=doc.classList.contains('sky-installed');
+    const full=installed&&!editing;
+    const layout=fs||full||!v;
+    let w=layout?Math.max(window.innerWidth,doc.clientWidth):v.width;
     let h=layout?Math.max(window.innerHeight,doc.clientHeight):v.height;
-    // Fallback for full-width standalone phones reporting the same stale height in both APIs.
-    if(edgeToEdge&&navigator.standalone&&w<550&&w<h&&Math.abs(screen.width-w)<2&&screen.height>h&&screen.height-h<=Math.min(96,h*.2)){
-      h=screen.height;
-    }
     const x=layout?0:v.offsetLeft,y=layout?0:v.offsetTop;
+    // Installed phones can report a status-bar-shortened long side on either axis.
+    // Match the short side first so windowed tablets and embedded browsers keep their own bounds.
+    if(full&&typeof screen!=='undefined'){
+      const short=Math.min(screen.width,screen.height),long=Math.max(screen.width,screen.height);
+      const gap=long-Math.max(w,h);
+      if(short>0&&short<550&&Math.abs(Math.min(w,h)-short)<=3&&gap>=0&&gap<=Math.min(120,long*.16)){
+        if(h>w)h=long;else w=long
+      }
+    }
+    if(installed){
+      doc.style.setProperty('--app-width',full?w+'px':'100%');
+      doc.style.setProperty('--app-height',full?h+'px':'100%')
+    }
     const mobile=window.matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
-    // Use layout orientation rather than the keyboard-reduced visual viewport.
-    const rotate=mobile&&window.matchMedia('(orientation:portrait)').matches;
+    const rotate=mobile&&(full?h>w:window.matchMedia('(orientation:portrait)').matches);
     const lw=rotate?h:w,lh=rotate?w:h;
     shell.dataset.virtualLandscape=doc.dataset.virtualLandscape=rotate?'1':'0';
     doc.dataset.compactLandscape=lh<=260?'1':'0';
@@ -4058,15 +4064,21 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){
   let pending=0;
   document.addEventListener('focusin',schedule);
   document.addEventListener('focusout',recheck);
-  let settle;
- function recheck(){schedule();clearTimeout(settle);settle=setTimeout(fit,380)}
+  let settle,late;
+ function recheck(){
+  schedule();clearTimeout(settle);clearTimeout(late);
+  settle=setTimeout(fit,380);late=setTimeout(fit,1150)
+ }
+ window.addEventListener('focus',recheck);
+ window.addEventListener('orientationchange',recheck);
+ setTimeout(fit,1150);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
  window.addEventListener('pageshow',recheck);window.addEventListener('load',recheck);
  if(v)v.addEventListener('resize',recheck);
  function schedule(){if(pending)cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{pending=0;fit()})}
-  fit();if(typeof ResizeObserver==='function'){const stageObserver=new ResizeObserver(schedule);stageObserver.observe(document.getElementById('battleStage'))}window.addEventListener('resize',schedule);window.addEventListener('pageshow',schedule);
-  window.addEventListener('orientationchange',()=>{schedule();setTimeout(fit,250);setTimeout(fit,700)});
-  if(v){v.addEventListener('resize',schedule);v.addEventListener('scroll',schedule)}
+  fit();if(typeof ResizeObserver==='function'){const stageObserver=new ResizeObserver(schedule);stageObserver.observe(document.getElementById('battleStage'))}window.addEventListener('resize',recheck);
+
+  if(v)v.addEventListener('scroll',schedule);
   document.addEventListener('fullscreenchange',schedule);document.addEventListener('webkitfullscreenchange',schedule);
 })();
 </script></body></html>
