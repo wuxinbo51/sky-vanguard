@@ -17,7 +17,13 @@ function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false){
  const elements={},noop=()=>{},build=()=>({style:{setProperty(k,v){this[k]=v}},dataset:{},clientWidth:iw,clientHeight:ih,classList:{add:noop,remove:noop,toggle:noop,contains:()=>mode!=='browser'},focus:noop,setAttribute:noop,appendChild:noop,getBoundingClientRect:()=>({x:0,y:0,width:iw,height:ih})})
  const el=id=>elements[id]??=build()
  const ctx={navigator:{standalone:mode==='app',maxTouchPoints:5},screen:{width:sw,height:sh},visualViewport:{height:vh,width:vw,offsetTop:0,offsetLeft:0,scale,addEventListener:noop},localStorage:{getItem:()=>null,setItem:noop},document:{documentElement:build(),activeElement:{matches:()=>editing},getElementById:el,createElement:build,addEventListener:noop},addEventListener:noop,matchMedia:q=>({matches:q.includes('portrait')?iw<ih:q.includes('standalone')?mode!=='browser':true}),innerWidth:iw,innerHeight:ih,getComputedStyle:()=>({paddingTop:0,paddingLeft:0,paddingRight:0,paddingBottom:0}),clearTimeout:noop,setTimeout:noop,requestAnimationFrame:noop}
- ctx.window=ctx;el('battleStage').querySelectorAll=()=>[]
+ ctx.window=ctx
+ // Model the landscape stage after CSS rotation, including the space taken by the HUD.
+ const stage=el('battleStage'),w=Math.max(iw,ih),h=Math.floor(.91*Math.min(iw,ih))
+ stage.clientWidth=w;stage.clientHeight=h;stage.querySelectorAll=()=>[]
+ const targets={}
+ el('padEditor').appendChild=node=>{targets[node.dataset.key]=node}
+
  const hooks={};ctx.addEventListener=ctx.document.addEventListener=(k,fn)=>hooks[k]=fn;
  ctx.requestAnimationFrame=fn=>{fn();return 0};ctx.dispatchEvent=noop;ctx.Event=class {};
  let revealed=false
@@ -31,6 +37,20 @@ function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false){
  vm.runInNewContext(code,ctx)
  assert.equal(ctx.document.scrollingElement.scrollTop,editing||mode==='browser'?54:0)
  assert(revealed)
+ const center=parseFloat(stage.style['--stick-x'])
+ assert.equal(center,stage.skyStickX)
+ assert(center-parseFloat(stage.style['--joy-size'])/2>=.06*w-1e-6)
+ const unit=Math.min(1.3,w/736,h/350)
+ const keys=['fire','dash','height','heal','repair','turret']
+ for(const key of keys){
+  const style=el('s21'+key).style
+  assert(parseFloat(style.right)>=.06*w-1e-6)
+  assert(parseFloat(style.right)+parseFloat(style.width)<w*.61)
+  for(const prop of ['width','height','bottom','right'])assert.equal(style[prop],targets[key].style[prop])
+ }
+ assert.equal(parseFloat(el('s21fire').style.width),100*unit)
+ assert(Math.abs(parseFloat(el('s21repair').style.right)-w*.06)<1e-6)
+
  const st=el('visibleViewport').style
  const before=[parseFloat(st['--vv-w']),parseFloat(st['--vv-h'])];
  if(!editing&&mode!=='browser'){

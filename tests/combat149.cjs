@@ -70,7 +70,7 @@ for(const rotated of [false,true])for(const w of [568,768,852,1024]){
  const h=stageEl.clientHeight=320;stageEl.clientWidth=w;j.offsetWidth=108;
  document.getElementById('visibleViewport').dataset.virtualLandscape=rotated?'1':'0'
  const evt=(x,y,id=8)=>({pointerId:id,button:0,preventDefault(){},clientX:rotated?361-y:5+x,clientY:rotated?18+x:18+y});
- const x=.13*w,y=.71*h;
+ const x=stageEl.skyStickX=Math.max(.136*w,.06*w+j.offsetWidth/2),y=.71*h;
  z.onpointerdown(evt(x,y));assert.equal(pilotInput().throttle,0);
  z.onpointermove(evt(x+120,y));assert.equal(joy[0],1);
  f.onpointerdown(evt(w-90,220,10));f.onpointermove(evt(w-90,180,10));assert.equal(dragAngle,-Math.PI/2);
