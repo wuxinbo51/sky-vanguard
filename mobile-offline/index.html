@@ -1183,7 +1183,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.14.4';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.14.5';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2249,31 +2249,45 @@ function drawMarkers(){
   g.strokeStyle=shield?'#72faff':kill?'#ffc24d':'#fffad8';g.lineWidth=2.25;g.stroke();g.restore()
  }
 }
+// Shared by local input, online simulation and guest prediction.
+function stickSpeed(m){
+ if(m<=.12)return 0;
+ const t=Math.min(1,(m-.12)/.84);
+ return .1+.9*t*(.7+.3*t)
+}
 function pilotInput(){
  const x=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy[0],y=(keys.KeyS||keys.ArrowDown?1:0)-(keys.KeyW||keys.ArrowUp?1:0)+joy[1],m=Math.hypot(x,y);
- return {x,y,m,throttle:m<=.1?0:Math.min(1,.32+.68*(m-.1)/.9)}
+ return {x,y,m,throttle:stickSpeed(m)}
 }
 function leadPoint(o,e){
  const dx=e.x-o.x,dy=e.y-o.y,vx=clamp(e.vx||0,-118,118),vy=clamp(e.vy||0,-118,118),speed=475;
- const aa=vx*vx+vy*vy-speed*speed,bb=2*(dx*vx+dy*vy),cc=dx*dx+dy*dy,disc=bb*bb-4*aa*cc;
- const t=disc>=0?clamp((-bb-Math.sqrt(disc))/(2*aa),0,.50):0;
+ const muzzle=7,aa=vx*vx+vy*vy-speed*speed,bb=2*(dx*vx+dy*vy-muzzle*speed),cc=dx*dx+dy*dy-muzzle*muzzle,disc=bb*bb-4*aa*cc;
+ const t=disc>=0?clamp((-bb-Math.sqrt(disc))/(2*aa),0,.56):0;
  return {x:clamp(e.x+vx*t,15,W-15),y:clamp(e.y+vy*t,15,H-15)}
 }
 function pilotAim(o,dir,moving){
  let best=null,bestScore=Infinity;
  const key=link?.role==='guest'?link:o,last=pursuits.get(key);
  for(const e of foes){
-  const track=last&&time-last.at<.30&&last.id===(e.netId??e);
-  const range=d(o,e);if(range>(track?255:240)||range<3)continue;
-  const cone=((moving?17:13)+(range<80?4:0)+(track?4:0))*Math.PI/180;
+  const track=last&&time-last.at<.36&&last.id===(e.netId??e);
+  const range=d(o,e);if(range>(track?266:248)||range<3)continue;
+  const close=clamp((112-range)/72,0,1);
+  const cone=((moving?22:15)+close*7+(track?6:0))*Math.PI/180;
   const delta=angleDelta(angle(o,e),dir);if(Math.abs(delta)>cone||!clearShot(o,e))continue;
   let point=leadPoint(o,e);if(!clearShot(o,point))point=e;
   let offset=angleDelta(angle(o,point),dir);
-  if(Math.abs(offset)>cone+5*Math.PI/180){point=e;offset=delta}
-  const score=Math.abs(delta)/cone+range/550-(track?.19:0);
+  // Ease into the edge of the lead cone instead of snapping back to the target's center.
+  const limit=Math.min(cone+12*Math.PI/180,39*Math.PI/180);
+  if(Math.abs(offset)>limit){
+   offset=clamp(offset,-limit,limit);
+   const reach=d(o,point);
+   point={x:o.x+Math.cos(dir+offset)*reach,y:o.y+Math.sin(dir+offset)*reach};
+   if(!clearShot(o,point)){point=e;offset=delta}
+  }
+  const score=Math.abs(delta)/cone+range/580-(track?.30:0);
   if(score<bestScore){bestScore=score;best={e,dir:dir+offset,offset,point}}
  }
- if(best&&(fire||keys.Space||time<=tapUntil&&link?.role!=='guest'))pursuits.set(key,{id:best.e.netId??best.e,at:time});
+ if(best&&(fire||keys.Space||(link?.role==='guest'?guestPress&&performance.now()<pressExpiry:time<=tapUntil)))pursuits.set(key,{id:best.e.netId??best.e,at:time});
  else if(!best)pursuits.delete(key);
  return best
 }
@@ -3251,8 +3265,31 @@ function localControlPoint(e,stage=document.getElementById('battleStage')){
  const a=stage.getBoundingClientRect();
  return document.getElementById('visibleViewport').dataset.virtualLandscape==='1'?[e.clientY-a.top,a.right-e.clientX]:[e.clientX-a.left,e.clientY-a.top];
 }
-function jmove(e){const pos=localControlPoint(e);let lim=Math.max(1,j.offsetWidth*.32),x=(pos[0]-origin[0])/lim,y=(pos[1]-origin[1])/lim,m=Math.max(1,Math.hypot(x,y));joy=[x/m,y/m];kn.style.transform=`translate(calc(-50% + ${joy[0]*lim}px),calc(-50% + ${joy[1]*lim}px))`}
-z.onpointerdown=e=>{e.preventDefault();if(state!=='play'||jid!==null)return;jid=e.pointerId;const stage=document.getElementById('battleStage');origin=localControlPoint(e,stage);const pad=j.offsetWidth/2;j.style.left=clamp(origin[0],pad,stage.clientWidth-pad)+'px';j.style.top=clamp(origin[1],pad,stage.clientHeight-pad)+'px';try{z.setPointerCapture(jid)}catch{}jmove(e)};
+// Move the center only once the stick reaches its rim. Long swipes can turn back immediately.
+function positionStick(){
+ const stage=document.getElementById('battleStage'),pad=j.offsetWidth/2;
+ j.style.left=clamp(origin[0],pad,stage.clientWidth-pad)+'px';
+ j.style.top=clamp(origin[1],pad,stage.clientHeight-pad)+'px'
+}
+function jmove(e){
+ const [px,py]=localControlPoint(e),lim=Math.max(1,j.offsetWidth*.32);
+ const dx=px-origin[0],dy=py-origin[1],dist=Math.hypot(dx,dy);
+ if(dist>lim){
+  origin=[px-dx*lim/dist,py-dy*lim/dist];positionStick()
+ }
+ const m=Math.min(1,dist/lim);
+ if(m<=.12)joy=[0,0];
+ else{
+  const desired=Math.atan2(dy,dx),old=Math.atan2(joy[1],joy[0]);
+  const diff=angleDelta(desired,old);
+  // Suppress sub-pixel wobble without delaying a deliberate turn.
+  const slack=Math.min(.095,.95/Math.max(dist,1))*Math.max(0,1-Math.abs(diff)/.45);
+  const dir=joy[0]||joy[1]?desired-clamp(diff,-slack,slack):desired;
+  joy=[Math.cos(dir)*m,Math.sin(dir)*m]
+ }
+ kn.style.transform=`translate(calc(-50% + ${joy[0]*lim}px),calc(-50% + ${joy[1]*lim}px))`
+}
+z.onpointerdown=e=>{e.preventDefault();if(state!=='play'||jid!==null)return;jid=e.pointerId;joy=[0,0];origin=localControlPoint(e);positionStick();try{z.setPointerCapture(jid)}catch{}jmove(e)};
 z.onpointermove=e=>{if(e.pointerId===jid){e.preventDefault();jmove(e)}};
 function je(e){if(e.pointerId!==jid)return;jid=null;joy=[0,0];kn.style.transform='translate(-50%,-50%)';j.style.left='13%';j.style.top='71%'}
 z.onpointerup=z.onpointercancel=z.onlostpointercapture=je;
@@ -3636,7 +3673,7 @@ function guestShift(o,dx,dy,ws,bs){
  if(guestFree(o,o.x+dx,o.y,ws,bs))o.x+=dx;if(guestFree(o,o.x,o.y+dy,ws,bs))o.y+=dy
 }
 function predictedMove(o,input,dt,ws,bs){
- const m=Math.hypot(input.x,input.y),throttle=m<=.1?0:Math.min(1,.32+.68*(m-.1)/.9);
+ const m=Math.hypot(input.x,input.y),throttle=stickSpeed(m);
  if(o.hp<=0||o.frozen>0)return;
  if(throttle)o.dir=Math.atan2(input.y,input.x);
  if(!throttle&&!(o.boost>0))return;
