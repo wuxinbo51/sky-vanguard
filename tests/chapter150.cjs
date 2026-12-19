@@ -1,0 +1,62 @@
+// Run with Node and @napi-rs/canvas. Optional argument: mobile-offline/index.html.
+const checks=String.raw`
+sound=musicOn=false
+function loadCity(n,online=false){
+ level=n;state='play';coopMode=online;link=online?mock('host'):null;
+ if(link)Object.assign(link,{started:true,connected:true,round:1});
+ reset();clearTouch();spawnCD=999
+}
+for(let n=1;n<=10;n++){
+ for(const online of [false,true]){
+  loadCity(n,online);
+  for(const o of [...piloting(),...targets(),...missionObjects,...(n===1?prisms:n===2?arches:[])])assert(!walls.some(w=>rect(o.x,o.y,o.r||14,w)),n+' overlap '+o.x+','+o.y)
+  const sites=n===2?arches:n===1?prisms:missionObjects;
+  let checked=new Set(),pending=[[Math.floor(p.x/36),Math.floor(p.y/36)]];
+  while(pending.length){
+   const [x,y]=pending.shift(),id=y*26+x;
+   if(x<0||x>25||y<0||y>11||checked.has(id)||!navSafe({r:13},x*36+18,y*36+18))continue;
+   checked.add(id);pending.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])
+  }
+  for(const o of sites)assert([...checked].some(i=>Math.hypot(i%26*36+18-o.x,Math.floor(i/26)*36+18-o.y)<34),'unreachable '+n+':'+o.i)
+  draw();
+ }
+}
+loadCity(1);
+shoot(p,'player');for(let i=0;i<15;i++)step(.016);
+assert(city.taken===1&&p.splitUntil>time);shots=[];shoot(p,'player');assert.equal(shots.length,3);time+=5;shots=[];shoot(p,'player');assert.equal(shots.length,1)
+loadCity(2,true);Object.assign(ally,arches[0]);cityTick(.01);assert.equal(ally.x,arches[1].x);time=2;cityTick(.01);assert.equal(ally.x,arches[1].x);ally.y=235;cityTick(.01);ally.y=288;cityTick(.01);assert.equal(ally.x,arches[0].x)
+loadCity(3);spawn(144);foes[0].hp=1;Object.assign(p,skyKeys[0],{alt:1});cityTick(.01);assert.equal(kills,1);assert(p.quickLand);assert.equal(city.taken,1);spawn(144);cityTick(.01);assert.equal(kills,1);
+loadCity(4);walls=[{x:240,y:110,k:'m',hp:2}];spawn(200);Object.assign(foes[0],{y:45,hp:2,shield:0,cd:99});const b={x:233,y:126,team:'player',alt:0,r:4,vx:475,vy:0,bounce:2,life:2};shots=[b];step(.016);assert(b.reflected&&b.vy<0&&b.vx<0);assert(arcLines.length);
+function leader(n){loadCity(n);kills=spawned=N-1;assert(spawn());const e=foes[0];assert(e.ace);time=1;e.nextCity=.1;assert(cityBoss(e,.016));return e}
+let boss=leader(5);assert(boss.runAt);assert.equal(boss.x,468);time=boss.runAt;for(let i=0;i<150&&boss.runAt;i++)cityBoss(boss,.016);assert(boss.aceRecover>2&&navSafe(boss,boss.x,boss.y));assert.equal(p.hp,4);
+loadCity(6);let obj=missionObjects[0];Object.assign(p,{x:obj.x,y:obj.y});updateObjectives(2);assert(obj.done);spawn(270);foes[0].y=145;cityTick(.02);assert(shots.some(b=>b.team==='turret'))
+loadCity(7);for(const o of missionObjects){Object.assign(p,{x:o.x,y:o.y});cityTick(.01);receiveCargo()}assert.equal(city.tow,6);p.x=base.x-52;p.y=base.y;receiveCargo();assert(objectiveDone());assert.equal(city.tow,0);assert.equal(cargo,null)
+loadCity(8);p.x=base.x-62;p.y=base.y;dash();cityTick(.01);advanceConvoy(.1);assert(city.rail>0&&base.y<384&&base.shield>0)
+loadCity(9);obj=missionObjects[0];time=5;Object.assign(p,{x:obj.x,y:obj.y});cityTick(.01);assert(strike);p.alt=1;time+=2;cityTick(.01);assert(obj.done);assert.equal(p.hp,4);
+for(let how of ['hit','safe','fly','dash']){
+ boss=leader(10);obj=missionObjects[0];Object.assign(p,{x:obj.x,y:obj.y,boost:how==='dash'?.1:0,alt:how==='fly'?1:0});obj.done=how==='safe';
+ time=boss.surgeAt+d(p,boss)/boss.surgeSpeed;cityBoss(boss,.016);cityBoss(boss,.016);assert.equal(p.hp,how==='hit'?3:4);time+=4;cityBoss(boss,.016);assert(boss.aceRecover>1)
+}
+for(let n=1;n<=10;n++){
+ loadCity(n,true);if(n===5||n===10){spawned=N-1;spawn(468);time=1;foes[0].nextCity=.2;cityBoss(foes[0],.01)}
+ city.taken=1;city.tow=2;city.rail=1.2;
+ const data=JSON.parse(JSON.stringify(linkSnapshot()));link=mock('guest');link.connected=true;applyLinkSnapshot(link,data);
+ assert(link.started&&city.taken===1&&city.tow===2&&city.rail===1.2);if(n===5)assert(foes[0].runAt);if(n===10)assert(foes[0].surgeAt);draw()
+}
+console.log('Chapter 1: all 10 skills, routes, boss counters and host/guest transfers OK')
+
+`
+const fs=require('fs'),vm=require('vm'),{createCanvas}=require('@napi-rs/canvas'),canvas=createCanvas(1404,648);canvas.getContext('2d').scale(1.5,1.5)
+let noop=()=>{},els={},el=id=>els[id]??=new Proxy({style:{setProperty:noop,removeProperty:noop},dataset:{},getContext:()=>canvas.getContext('2d'),classList:{add:noop,toggle:noop,remove:noop},querySelector:el,querySelectorAll:()=>[],getBoundingClientRect:()=>({width:936,height:432,x:0,y:0}),hidden:true,value:'',innerHTML:''},{get:(a,k)=>a[k]??noop})
+let ctx={console,URL,URLSearchParams,location:new URL('https://local.invalid/'),performance,navigator:{},localStorage:{getItem:()=>null,setItem:noop},document:{body:el('body'),createElement:el,querySelector:el,getElementById:el,addEventListener:noop,querySelectorAll:()=>[]},setTimeout:noop,setInterval:noop,addEventListener:noop,requestAnimationFrame:noop,clearTimeout:noop,clearInterval:noop,innerWidth:936,innerHeight:432,matchMedia:()=>({matches:false,addEventListener:noop})}
+els["#s21horizon"]=createCanvas(1404,648);
+ctx.window=ctx
+const file=process.argv[2]||require('node:path').resolve(__dirname,'../campaign.html'),path=require('path')
+const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0]
+const {Image,loadImage}=require('@napi-rs/canvas')
+ctx.Image=class extends Image{set src(s){super.src=fs.readFileSync(path.join(path.dirname(file),s))}}
+Object.assign(ctx,{fs,canvas,assert:require('assert'),delay:()=>new Promise(r=>setTimeout(r,90)),clearInterval:noop,clearTimeout:noop})
+ctx.document.createElement=(name)=>name==='canvas'?createCanvas(1,1):el(name)
+ctx.matchMedia=()=>({matches:true,addEventListener:noop})
+const session=src.match(/const session=({role,code,token:randomHex.*?});/)[1].replace("randomHex()","'test'")
+vm.runInNewContext(src.slice(0,src.indexOf('reset();cloudInit()'))+'const mock=(role,code="TEST22")=>('+session+');'+checks+'})();',ctx)
