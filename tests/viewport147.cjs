@@ -43,14 +43,25 @@ function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false){
  assert(center-parseFloat(stage.style['--joy-size'])/2>=.06*w-1e-6)
  const unit=Math.min(1.3,w/736,h/350)
  const keys=['fire','dash','height','heal','repair','turret']
- for(const key of keys){
+ // Approved C positions and the unchanged V0.15.6 hit diameters.
+ const expected=[[102,99,100],[191,60,62],[108,191,60],[39,186,58],[-37,211,50],[-37,272,50]]
+ const boxes=[]
+ for(const [i,key] of keys.entries()){
   const style=el('s21'+key).style
-  assert(parseFloat(style.right)>=.06*w-1e-6)
-  assert(parseFloat(style.right)+parseFloat(style.width)<w*.61)
-  for(const prop of ['width','height','bottom','right'])assert.equal(style[prop],targets[key].style[prop])
+  const [x,y,d]=expected[i],left=x<0
+  for(const prop of ['width','height','bottom','left','right'])assert.equal(style[prop],targets[key].style[prop])
+  assert.equal(parseFloat(style.width),d*unit)
+  assert.equal(style.height,style.width)
+  const edge=parseFloat(left?style.left:style.right)
+  const cy=parseFloat(style.bottom)+d*unit/2
+  assert(Math.abs(edge-(w*.06+(Math.abs(x)-18-d/2)*unit))<1e-6)
+  assert(Math.abs(cy-(left?h-(350-y)*unit:y*unit))<1e-6)
+  assert(edge>=w*.049&&cy>=d*unit/2&&cy+d*unit/2<h)
+  if(left)assert(cy-d*unit/2>h*.29+parseFloat(stage.style['--joy-size'])/2+7*unit)
+  const cx=left?edge+d*unit/2:w-edge-d*unit/2
+  for(const [a,b,z] of boxes)assert(Math.max(Math.abs(a-cx),Math.abs(b-cy))>=((d+z)/2+7)*unit-1e-6)
+  boxes.push([cx,cy,d])
  }
- assert.equal(parseFloat(el('s21fire').style.width),100*unit)
- assert(Math.abs(parseFloat(el('s21repair').style.right)-w*.06)<1e-6)
 
  const st=el('visibleViewport').style
  const before=[parseFloat(st['--vv-w']),parseFloat(st['--vv-h'])];
