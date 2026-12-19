@@ -621,7 +621,7 @@ html dialog#sky-rank-dialog{
  font:500 clamp(11px,calc(2.14 * var(--u)),30px)/1.3 'Songti SC','STSong','Noto Serif CJK SC',serif;
  padding-top:calc(var(--sky-logical-h)*.012)}
 #sky-rank-dialog[open]{display:grid;grid-template-rows:11% 13% 8% 43% 14% 11%;grid-template-columns:100%;isolation:isolate}
-#sky-rank-dialog:before{content:"";position:absolute;z-index:-1;left:0;top:0;width:43%;height:83%;background:url("art-v112/skyboard.webp") left top/100% 100% no-repeat;
+#sky-rank-dialog:before{content:"";position:absolute;z-index:-1;left:0;top:0;width:43%;height:83%;background:url("art-v112/skyboard.webp") left top/contain no-repeat;
  -webkit-mask-image:linear-gradient(90deg,#000 78%,transparent),linear-gradient(#000 83%,transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,#000 78%,transparent),linear-gradient(#000 83%,transparent);mask-composite:intersect}
 #sky-rank-dialog[data-progress=false]{--cols:36% minmax(0,1fr) 24%}
 #sky-rank-dialog :is(button,select){border:none;box-shadow:none;background:none;font:inherit;font-weight:700;color:inherit;padding:0 .3em;height:100%;border-radius:0;cursor:pointer}
@@ -644,7 +644,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky-rank-dialog .sr-row :is(strong,em){font:normal 1.06em Georgia,'Songti SC','Noto Serif CJK SC',serif;text-align:right;white-space:nowrap;color:var(--ink);font-variant-numeric:tabular-nums}
 #sky-rank-dialog .sr-row span{font-size:1.02em;font-weight:700;line-height:1.14;word-break:break-all}
 #sky-rank-dialog .sr-row b{font:italic bold 1.42em Georgia,serif;color:#d7d5c9;padding-left:13%}
-#sky-rank-dialog .sr-row[data-place] b{position:relative;display:block;width:98%;aspect-ratio:358/107;padding:0;line-height:1.8;text-align:center;color:transparent;background:url("art-v112/podium134.webp") 0 0/100% 300% no-repeat;clip-path:polygon(0 49%,14% 31%,21% 6%,57% 6%,55% 46%,99% 18%,99% 55%,77% 94%,55% 81%,49% 96%,0 96%)}
+#sky-rank-dialog .sr-row[data-place] b{position:relative;display:block;width:98%;aspect-ratio:358/107;padding:0;line-height:1.8;text-align:center;color:transparent;--emblem:url("art-v112/podium134.webp");background-repeat:no-repeat;clip-path:none}
 #sky-rank-dialog .sr-row[data-place="2"] b{background-position:0 50%}
 #sky-rank-dialog .sr-row[data-place="3"] b{background-position:0 100%}
 #sky-rank-dialog .sr-row.sr-me{color:#89ffdb;outline:none;border-radius:0;background:linear-gradient(90deg,#165e6080,transparent);position:relative}
@@ -664,7 +664,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky-rank-dialog .sr-metrics b{font-size:1.1em}
 #sky-rank-dialog [data-sr=continue]{width:100%;height:auto;min-height:32px;margin-top:.45em;background:var(--amber);color:#321e00;border-radius:5px}
 #sky-rank-dialog .sr-row[data-place] b{max-width:calc(var(--sky-logical-h)*.44);line-height:1.2}
-#sky-rank-dialog .sr-row[data-place="2"] b{clip-path:polygon(0 49%,14% 31%,21% 6%,59% 6%,54% 45%,99% 19%,98% 40%,78% 91%,72% 91%,73% 75%,57% 85%,53% 96%,6% 96%,10% 65%,0 68%)}
+#sky-rank-dialog .sr-row[data-place="2"] b{clip-path:none}
 #sky-rank-dialog:not(.podium) .sr-row[data-place] b{background:none;color:var(--gold);clip-path:none}
 #sky-rank-dialog .sr-row span{font-size:1.05em}
 #sky-rank-dialog [data-sr=rows]{scrollbar-color:#a58e61 transparent;scrollbar-width:thin}
@@ -673,7 +673,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky21 :is(#s21overlay,#s21linkPanel,#s21tracePanel),#sky-rank-identity{font-family:var(--serif)}
 #sky21 #s21overlay[data-home=flight],#sky21 #s21overlay[data-home=maps]{background:#061c30;padding:0}
 #sky21 #s21overlay[data-home=flight]>div{background:linear-gradient(0deg,#031629,#10283b);height:100%;max-width:none;overflow:hidden;isolation:isolate}
-#sky21 #s21overlay[data-home=flight]>div:before{content:'';position:absolute;inset:0 0 19% 24%;background:url('art-v112/skyhall.webp') center/100% 100%;mask-image:linear-gradient(90deg,transparent,#000 13%),linear-gradient(transparent 0%,#000 4% 93%,transparent);mask-composite:intersect;z-index:-1}
+#sky21 #s21overlay[data-home=flight]>div:before{content:'';position:absolute;inset:0 0 19% 24%;background:url('art-v112/skyhall.webp') center 24%/cover;mask-image:linear-gradient(90deg,transparent,#000 13%),linear-gradient(transparent 0%,#000 4% 93%,transparent);mask-composite:intersect;z-index:-1}
 #sky21 #s21overlay[data-home=flight]>div:after{content:'';position:absolute;inset:0 0 auto auto;width:41%;height:19%;background:radial-gradient(ellipse at 72% 0%,#05192d 48%,transparent 73%);z-index:-1}
 #sky21 #s21overlay[data-home=flight] .hangar-intro{inset:6% auto auto 4%;width:31%;height:65%;transform:none;display:block}
 #sky21 #s21overlay[data-home=flight] .wingmark{display:none}
@@ -685,7 +685,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky21 #s21overlay[data-home=flight] .hangar-top{inset:2% 4% auto auto;z-index:2}
 #sky21 #s21overlay[data-home=flight] .hangar-top button{font:700 clamp(11px,1.78cqw,24px) var(--serif);border:none;border-radius:0;background:transparent;box-shadow:none;padding:0 .5em;color:var(--cream);text-shadow:0 1px 5px #00152a}
 #sky21 #s21overlay[data-home=flight] #skyRankName{max-width:18cqw;overflow:hidden;justify-content:flex-start}
-#sky21 #s21overlay[data-home=flight] #s21modeSelect{position:absolute;inset:auto 4% 6%;width:92%;height:18%;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:37% 31% 32%;gap:0;background:url('art-v112/skyactions.webp') center/100% 100% no-repeat;mask-image:linear-gradient(transparent,#000 8% 91%,transparent)}
+#sky21 #s21overlay[data-home=flight] #s21modeSelect{position:absolute;inset:auto 4% 6%;width:92%;height:18%;max-width:none;margin:0;padding:0;display:grid;grid-template-columns:37% 31% 32%;gap:0;background:url('art-v112/skyactions.webp') center/contain no-repeat;mask-image:linear-gradient(transparent,#000 8% 91%,transparent)}
 #sky21 #s21overlay[data-home=flight] #s21modeSelect .mode-card{margin:0;width:100%;height:100%;background:none;border:0;box-shadow:none;border-radius:0}
 #sky21 #s21modeSelect .mode-card>* ,#sky21 #s21modeSelect .mode-card:before{opacity:0}
 #sky21 #s21overlay[data-home=flight] #s21modeSelect .mode-card:active{background:#fff3}
@@ -713,7 +713,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky21 #s21overlay[data-home=maps] #s21pick{display:block;position:absolute;right:4%;bottom:9%;width:21%;height:12%;font:800 2.35cqw var(--serif)}
 #sky21 #s21overlay[data-home=maps] #s21pick,#sky21 #s21overlay[data-result] #s21start:not(:disabled),#sky21 #s21linkPanel #s21linkStart:not(:disabled),#sky-rank-identity button.sr-gold,#sky21 #s21tracePanel #s21tracePlay{background:var(--ingot)!important;color:#101c2a!important;border:1px solid #fff8cc!important;border-radius:0;clip-path:polygon(6% 0,94% 0,100% 25%,100% 75%,94% 100%,6% 100%,0 75%,0 25%);box-shadow:inset 0 0 0 2px #b6804680,inset 0 0 15px #fff6bd;text-shadow:none;letter-spacing:.05em}
 #sky21 #s21overlay[data-result] #s21debrief{background:linear-gradient(135deg,#19344b,#04172b);font:700 min(2cqw,4.7cqh) var(--serif);color:var(--cream)}
-#sky21 #s21overlay[data-result] #s21debrief:before{content:'';position:absolute;inset:0 34% 5% 0;background:var(--scene) center/100% 100% no-repeat;mask-image:linear-gradient(90deg,black 80%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect;z-index:0;backdrop-filter:none}
+#sky21 #s21overlay[data-result] #s21debrief:before{content:'';position:absolute;inset:0 34% 5% 0;background:var(--scene) 43% 50%/cover no-repeat;mask-image:linear-gradient(90deg,black 80%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect;z-index:0;backdrop-filter:none}
 #s21overlay[data-result=win]{--scene:url('art-v112/skywin.webp');--headline:url('art-v112/skyvictory.webp')}
 #s21overlay[data-result=lost]{--scene:url('art-v112/skylost.webp');--headline:url('art-v112/skyreturn.webp')}
 #sky21 #s21overlay[data-result=pause]{--headline:url('art-v112/skypause.webp');background:#03142955;backdrop-filter:blur(1.8px)}
@@ -747,14 +747,14 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky21 #s21overlay[data-result] :is(#s21campaignMenu,#s21debrief nav button){font:700 clamp(10px,1.78cqw,23px) var(--serif);color:var(--cream);border:0;background:#04192b80;padding:0 .55em;box-shadow:none;text-shadow:0 1px 4px #001221}
 #sky21 #s21overlay[data-result=pause] #s21rMedals{height:auto;font-size:.83em}
 #sky21 #s21overlay[data-result=pause] #s21rNext{display:none}
-#sky21 #s21overlay:is([data-home=prefs],[data-tools])>div{background:linear-gradient(90deg,transparent 37%,#04192f 62%),url('art-v112/skysetting.webp') left center/61% 100% no-repeat,#04192f}
+#sky21 #s21overlay:is([data-home=prefs],[data-tools])>div{background:linear-gradient(90deg,transparent 37%,#04192f 62%),url('art-v112/skysetting.webp') left top/max(61cqw,127.5cqh) auto no-repeat,#04192f}
 #sky21 #s21overlay[data-home=prefs] #s21pageTitle,#sky21 #s21overlay[data-home=prefs] .lobby-scroll{visibility:hidden}
 #sky21 #s21overlay:is([data-home=prefs],[data-tools]) .lobby-actions{width:39%;grid-template-columns:1fr;gap:0}
 #sky21 #s21overlay:is([data-home=prefs],[data-tools]) .lobby-actions button:not([hidden]){font:700 min(2.34cqw,4.8cqh) var(--serif);height:11cqh;min-height:26px;border:none;border-bottom:var(--hair);border-radius:0;background:none;box-shadow:none;color:var(--cream)}
 #sky21 #s21overlay:is([data-home=prefs],[data-tools]) .lobby-actions button:before{width:2.6cqw;height:2.6cqw}
 #sky21 #s21overlay:is([data-home=prefs],[data-tools]) :is(#s21cloudStatus,#s21buildStatus){width:40%;font-family:var(--serif)}
-#sky21 #s21linkPanel{background:#061a30;--squad:url('art-v112/skyduo.webp');isolation:isolate}
-#sky21 #s21linkPanel:before{content:'';position:absolute;inset:12% 26% 27% 0;background:var(--squad) center/100% 100%;mask-image:linear-gradient(90deg,black 78%,transparent),linear-gradient(transparent,black 24% 81%,transparent);mask-composite:intersect;z-index:-1}
+#sky21 #s21linkPanel{background:#061a30;--squad:url('art-v112/skyapron.webp');isolation:isolate}
+
 #sky21 #s21linkPanel[data-pair="1"]{--squad:url('art-v112/skyteam.webp')}
 #sky21 #s21linkPanel .link-main{grid-template-columns:1.85fr 1fr}
 #sky21 #s21linkPanel .link-main>section{border:none;background:none;box-shadow:none;padding:1cqh 1cqw}
@@ -771,7 +771,7 @@ html #sky-rank-dialog [data-sr=rows]{max-height:none;min-height:0;overflow:auto;
 #sky21 #s21linkPanel #s21linkCode{border:0;border-bottom:1px solid var(--champ);border-radius:0}
 #sky21 #s21linkPanel #s21linkJoin{background:var(--ingot);color:var(--ink);border:0}
 #sky21 #s21linkPanel #s21linkStart{font-size:min(3.3cqw,6cqh)}
-html dialog#sky-rank-identity{font-family:var(--serif);background:linear-gradient(90deg,#031b30 30%,transparent 57%),url('art-v112/skypilot.webp') right center/63% 100% no-repeat,#071f36}
+html dialog#sky-rank-identity{font-family:var(--serif);background:linear-gradient(90deg,#031b30 30%,transparent 57%),url('art-v112/skypilot.webp') right center/max(calc(.63 * var(--sky-logical-w)),calc(1.323 * var(--sky-logical-h))) auto no-repeat,#071f36}
 #sky-rank-identity h2{font-family:var(--serif);font-style:italic;color:var(--cream)}
 #sky-rank-identity form input{border-radius:0;border:0;border-bottom:var(--hair);background:transparent;padding:.55em}
 #sky-rank-identity button:not(.sr-gold){background:none;border:0;color:var(--champ)}
@@ -806,6 +806,39 @@ html dialog#sky-rank-dialog{padding:calc(.02 * var(--sky-logical-h)) calc(.05 * 
 #sky21 #s21overlay[data-home=flight] #s21modeSelect{mask-image:linear-gradient(90deg,transparent,#000 1% 93%,transparent),linear-gradient(transparent,#000 8% 91%,transparent);mask-composite:intersect}
 html dialog:is(#sky-rank-dialog,#sky-rank-identity){position:fixed;inset:auto;left:var(--sky-center-x);top:var(--sky-center-y);margin:0;transform:translate(-50%,-50%)}
 html[data-virtual-landscape="1"] dialog:is(#sky-rank-dialog,#sky-rank-identity){transform:translate(-50%,-50%) rotate(90deg)}
+ #sky-rank-dialog.podium .sr-row[data-place="1"] b{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20358%20107%22%3E%3Cpath%20transform%3D%22translate%280%200%29%22%20stroke%3D%22%23ffe6a1%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3Cpath%20transform%3D%22translate%280%200%29%22%20stroke%3D%22%23ffe6a1%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E"),var(--emblem);background-size:100% 100%,100% 300%;background-position:center,0 0%;--shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20358%20107%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M44%2079Q45%2070%2069%2034Q83%2016%20114%2017Q152%2015%20136%2040L118%2070Q105%2090%2068%2090Q39%2091%2044%2079Z%20M67%2077Q63%2089%2077%2087Q87%2087%2094%2075L116%2036Q124%2019%20111%2020Q101%2020%2094%2032L71%2067Z%20M143%2036Q148%2027%20195%2014L156%2081Q153%2088%20166%2087L165%2090H116L117%2088Q130%2088%20134%2080L160%2036Q162%2030%20143%2036Z%22%2F%3E%3Cg%20transform%3D%22translate%280%200%29%22%3E%3Cpath%20d%3D%22M343%2030Q325%2033%20308%2040L294%2047L250%2043L233%2047L265%2054L250%2064L263%2061L255%2068L272%2062L263%2088L275%2080L290%2065L308%2052L312%2046Q339%2037%20343%2030Z%20M290%2055L318%2044L303%2054Z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3C%2Fg%3E%3Cpath%20transform%3D%22translate%280%200%29%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E");clip-path:none;-webkit-mask:var(--shape) center/100% 100% no-repeat;mask:var(--shape) center/100% 100% no-repeat}
+ #sky-rank-dialog.podium .sr-row[data-place="2"] b{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20107%20358%20107%22%3E%3Cpath%20transform%3D%22translate%280%20107%29%22%20stroke%3D%22%23d4f5ff%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3Cpath%20transform%3D%22translate%288%20107%29%22%20stroke%3D%22%23d4f5ff%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E"),var(--emblem);background-size:100% 100%,100% 300%;background-position:center,0 50%;--shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20107%20358%20107%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M52%20184Q55%20174%2080%20140Q90%20124%20121%20125Q156%20123%20140%20148L122%20178Q109%20198%2075%20198Q48%20198%2052%20184Z%20M74%20182Q69%20197%2083%20195Q93%20195%20100%20181L122%20142Q129%20128%20118%20128Q108%20127%20100%20140L78%20175Z%20M147%20147Q157%20124%20186%20124Q216%20124%20201%20144Q193%20155%20157%20173L141%20183L169%20182Q179%20182%20191%20174L173%20197H115Q124%20185%20160%20164Q179%20153%20181%20140Q182%20133%20172%20133Q160%20133%20150%20147Z%22%2F%3E%3Cg%20transform%3D%22translate%280%20107%29%22%3E%3Cpath%20d%3D%22M343%2030Q325%2033%20308%2040L294%2047L250%2043L233%2047L265%2054L250%2064L263%2061L255%2068L272%2062L263%2088L275%2080L290%2065L308%2052L312%2046Q339%2037%20343%2030Z%20M290%2055L318%2044L303%2054Z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3C%2Fg%3E%3Cpath%20transform%3D%22translate%288%20107%29%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E");clip-path:none;-webkit-mask:var(--shape) center/100% 100% no-repeat;mask:var(--shape) center/100% 100% no-repeat}
+ #sky-rank-dialog.podium .sr-row[data-place="3"] b{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20214%20358%20107%22%3E%3Cpath%20transform%3D%22translate%280%20210%29%22%20stroke%3D%22%23ffb983%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3Cpath%20transform%3D%22translate%280%20214%29%22%20stroke%3D%22%23ffb983%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E"),var(--emblem);background-size:100% 100%,100% 300%;background-position:center,0 100%;--shape:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%20214%20358%20107%22%3E%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M44%20289Q48%20277%2072%20242Q84%20227%20116%20228Q152%20227%20136%20251L118%20282Q105%20301%2068%20301Q40%20302%2044%20289Z%20M67%20286Q63%20299%2076%20298Q88%20298%2095%20283L117%20244Q124%20230%20112%20231Q101%20231%2094%20243L71%20280Z%20M145%20248L159%20228H211Q207%20249%20174%20257Q204%20258%20191%20280Q173%20308%20114%20299L134%20280Q130%20297%20150%20295Q166%20293%20170%20273Q172%20260%20154%20264L157%20261Q181%20256%20183%20242Q182%20231%20169%20234Q157%20236%20147%20248Z%22%2F%3E%3Cg%20transform%3D%22translate%280%20210%29%22%3E%3Cpath%20d%3D%22M343%2030Q325%2033%20308%2040L294%2047L250%2043L233%2047L265%2054L250%2064L263%2061L255%2068L272%2062L263%2088L275%2080L290%2065L308%2052L312%2046Q339%2037%20343%2030Z%20M290%2055L318%2044L303%2054Z%22%2F%3E%3Cpath%20stroke%3D%22black%22%20stroke-width%3D%222%22%20d%3D%22M214%2076L262%2061M232%2083L273%2066%22%2F%3E%3C%2Fg%3E%3Cpath%20transform%3D%22translate%280%20214%29%22%20stroke%3D%22black%22%20stroke-width%3D%221.8%22%20d%3D%22M0%2065L70%2042M0%2077L62%2056%22%2F%3E%3C%2Fsvg%3E");clip-path:none;-webkit-mask:var(--shape) center/100% 100% no-repeat;mask:var(--shape) center/100% 100% no-repeat}
+#sky21 #s21linkPanel{background:linear-gradient(105deg,#102d46,#06192e 66%)}
+#sky21 #s21linkPanel:before{content:'';position:absolute;inset:11% 30% 30% 0;z-index:-1;background:var(--squad) center/cover;opacity:.42;filter:blur(14px);mask-image:radial-gradient(ellipse,#000 25%,transparent 72%)}
+#sky21 #s21linkPanel .link-team .online-head{position:relative;align-self:stretch;align-items:start;isolation:isolate;min-height:0}
+#sky21 #s21linkPanel .link-team .online-head:before{content:'';position:absolute;inset:0 -1% -3%;z-index:-1;background:var(--squad) center bottom/contain no-repeat;mask-image:linear-gradient(90deg,transparent,#000 7% 91%,transparent),linear-gradient(transparent,#000 14% 94%,transparent);mask-composite:intersect}
+#sky21 #s21linkPanel .link-team .online-head strong{color:#ffeaaf;text-shadow:0 1px 4px #001020,0 0 10px #001020}
+#sky21 #s21linkPanel .team-slot{background:linear-gradient(90deg,#05182eee,#0e3046aa)}
+#sky-rank-dialog:before{height:auto;width:min(calc(var(--sky-logical-w)*.425),calc(var(--sky-logical-h)*.92));aspect-ratio:775/672}
+#sky-rank-dialog .sr-row[data-place] b{height:auto;min-height:0;font-size:0}
+#sky-rank-dialog:not(.podium) .sr-row[data-place] b{font-size:1.42em}
+#sky21 #s21linkPanel .link-team .online-head{container-type:size}
+#sky21 #s21linkPanel .link-team .online-head:before{inset:auto auto 0 50%;transform:translateX(-50%);width:min(100cqw,319cqh);aspect-ratio:1360/426;background-size:contain;mask-image:linear-gradient(90deg,transparent,#000 6% 91%,transparent),linear-gradient(transparent 11%,#000 25% 91%,transparent),linear-gradient(90deg,transparent 26.5%,black 31%),linear-gradient(transparent 39%,black 52%);mask-composite:intersect,intersect,add}
+#sky21 #s21linkPanel[data-pair="1"] .link-team .online-head:before{aspect-ratio:1290/465;width:min(100cqw,277cqh);mask-image:linear-gradient(90deg,transparent,#000 7% 92%,transparent),linear-gradient(transparent,#000 17% 92%,transparent);mask-composite:intersect}
+#sky21 #s21linkPanel .link-team .online-head strong{font-size:1.08em}
+#sky21 #s21linkPanel .link-team .online-head:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse 38% 39% at 12% 0%,#0c253c 14%,transparent)}
+#sky21 #s21linkPanel .link-team #s21teamHint{display:none}
+#sky21 #s21linkPanel .link-team{grid-template-rows:1fr repeat(2,minmax(0,10cqh))}
+/* Extend scenery to the glass. Keep controls inside the measured safe rect. */
+#sky21:has(#s21linkPanel:not([hidden])){overflow:visible}
+#sky21 #s21linkPanel{inset:calc(-1 * var(--rimT)) calc(-1 * var(--rimR)) calc(-1 * var(--rimB)) calc(-1 * var(--rimL));padding:calc(var(--rimT) + 1.3cqw) calc(var(--rimR) + 2.4cqw) calc(var(--rimB) + 1.3cqw) calc(var(--rimL) + 2.4cqw);gap:1.15cqh}
+#sky21 #s21linkPanel .link-main .link-team{padding:0;gap:1cqh}
+#sky21 #s21linkPanel .link-team .online-head{overflow:visible}
+#sky21 #s21linkPanel .link-team .online-head:before{width:min(105cqw,319cqh)}
+#sky21 #s21linkPanel .link-team .online-head strong{position:relative}
+#sky21 #s21linkPanel .link-team .online-head:after{background:radial-gradient(ellipse 27% 27% at 10% 0%,#0c253c,transparent)}
+#sky21 #s21linkPanel .link-team #s21teamHint{display:block;position:absolute;right:calc(var(--rimR) + 3cqw);bottom:calc(var(--rimB) + 24cqh);max-width:28cqw;text-align:right}
+#sky21 #s21linkPanel:has(#s21brief[hidden]) #s21teamHint{display:none}
+html dialog#sky-rank-dialog{padding-inline:calc(.427 * var(--sky-logical-w)) calc(.028 * var(--sky-logical-w));overflow:visible}
+html dialog#sky-rank-dialog:after{content:'';position:absolute;inset:calc(-1 * var(--rimT)) calc(-1 * var(--rimR)) calc(-1 * var(--rimB)) calc(-1 * var(--rimL));z-index:-2;background:linear-gradient(110deg,#122b39,#041b29 49%,#041523);pointer-events:none}
+html dialog#sky-rank-dialog:before{mask-image:linear-gradient(90deg,transparent,#000 7% 78%,transparent),linear-gradient(transparent,#000 6% 83%,transparent);mask-composite:intersect}
+#visibleViewport:has(#s21overlay[data-home]:not([style*="display: none"])){background:linear-gradient(95deg,#10283b,#061b30)}
 </style></head><body><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash">冲刺</button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair instrument" data-cap="修复 3" id="s21repair">修复 · 3</button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret">炮塔 · 4</button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay"><div><section id="s21debrief" aria-label="任务结算">
  <div class="r-scene"><div id="s21rZone"></div><strong id="s21rMission"></strong><div id="s21rProgress"><i></i></div><small id="s21rSave"></small></div>
  <section class="r-sheet">
@@ -1022,7 +1055,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.13.5';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.13.6';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -3403,6 +3436,7 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();if(window.SkyRank){
     const p=getComputedStyle(shell),aw=shell.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),ah=shell.clientHeight-parseFloat(p.paddingTop)-parseFloat(p.paddingBottom);
     game.style.width=Math.max(1,Math.floor(aw))+'px';
     game.style.height=Math.max(1,Math.floor(ah))+'px';
+    for(const [edge,v] of Object.entries({L:p.paddingLeft,R:p.paddingRight,T:p.paddingTop,B:p.paddingBottom}))doc.style.setProperty('--rim'+edge,v);
     const frame=game.getBoundingClientRect();
     doc.style.setProperty('--sky-logical-w',game.style.width);doc.style.setProperty('--sky-logical-h',game.style.height);
     doc.style.setProperty('--sky-center-x',frame.left+frame.width/2+'px');doc.style.setProperty('--sky-center-y',frame.top+frame.height/2+'px');
