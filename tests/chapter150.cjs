@@ -43,14 +43,44 @@ for(let n=1;n<=10;n++){
  const data=JSON.parse(JSON.stringify(linkSnapshot()));link=mock('guest');link.connected=true;applyLinkSnapshot(link,data);
  assert(link.started&&city.taken===1&&city.tow===2&&city.rail===1.2);if(n===5)assert(foes[0].runAt);if(n===10)assert(foes[0].surgeAt);draw()
 }
+// Exercise actual wave scheduling, including chapter objectives and final input gating.
+for(let n=1;n<=10;n++){
+ loadCity(n);spawnCD=.1;escortArrived=true;
+ for(const o of missionObjects)o.done=true;
+ assert.equal(N,n<5?20:n===10?30:25)
+ assert.equal(attackPlan.length,waveCount())
+ let prizes=0;
+ for(let i=0;i<4000&&state==='play';i++){
+  step(.032)
+  for(const e of foes.slice()){
+   assert(Number.isFinite(e.kind)&&Number.isFinite(e.x))
+   if(e.bounty)prizes++;
+   kill(e,'player')
+   if(e.prize==='split')assert(p.splitUntil>time)
+  }
+ }
+ console.log(n,time.toFixed(1),kills,state)
+ assert.equal(state,'win');assert.equal(kills,N);assert(prizes>=1)
+ assert($('overlay').dataset.wrap);assert(resultLocked())
+ const key=$('start');key.contains=t=>t===key
+ let blocked=0
+ const event={button:0,detail:1,target:key,stopImmediatePropagation(){blocked++},preventDefault(){}}
+ inputHooks.pointerdown(event);inputHooks.click(event);assert.equal(blocked,1)
+ resultReadyAt=0;delete $('overlay').dataset.wrap
+ inputHooks.click(event);assert.equal(blocked,2)
+ inputHooks.pointerdown(event);inputHooks.click(event);assert.equal(blocked,2)
+ clearDebrief()
+}
 console.log('Chapter 1: all 10 skills, routes, boss counters and host/guest transfers OK')
 
 `
 const fs=require('fs'),vm=require('vm'),{createCanvas}=require('@napi-rs/canvas'),canvas=createCanvas(1404,648);canvas.getContext('2d').scale(1.5,1.5)
 let noop=()=>{},els={},el=id=>els[id]??=new Proxy({style:{setProperty:noop,removeProperty:noop},dataset:{},getContext:()=>canvas.getContext('2d'),classList:{add:noop,toggle:noop,remove:noop},querySelector:el,querySelectorAll:()=>[],getBoundingClientRect:()=>({width:936,height:432,x:0,y:0}),hidden:true,value:'',innerHTML:''},{get:(a,k)=>a[k]??noop})
-let ctx={console,URL,URLSearchParams,location:new URL('https://local.invalid/'),performance,navigator:{},localStorage:{getItem:()=>null,setItem:noop},document:{body:el('body'),createElement:el,querySelector:el,getElementById:el,addEventListener:noop,querySelectorAll:()=>[]},setTimeout:noop,setInterval:noop,addEventListener:noop,requestAnimationFrame:noop,clearTimeout:noop,clearInterval:noop,innerWidth:936,innerHeight:432,matchMedia:()=>({matches:false,addEventListener:noop})}
+let inputHooks={}
+let ctx={inputHooks,console,URL,URLSearchParams,location:new URL('https://local.invalid/'),performance,navigator:{},localStorage:{getItem:()=>null,setItem:noop},document:{body:el('body'),createElement:el,querySelector:el,getElementById:el,addEventListener:noop,querySelectorAll:()=>[]},setTimeout:noop,setInterval:noop,addEventListener:noop,requestAnimationFrame:noop,clearTimeout:noop,clearInterval:noop,innerWidth:936,innerHeight:432,matchMedia:()=>({matches:false,addEventListener:noop})}
 els["#s21horizon"]=createCanvas(1404,648);
 ctx.window=ctx
+ctx.document.addEventListener=(name,fn,capture)=>{if(capture&&String(fn).includes('freshPress'))inputHooks[name]=fn}
 const file=process.argv[2]||require('node:path').resolve(__dirname,'../campaign.html'),path=require('path')
 const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0]
 const {Image,loadImage}=require('@napi-rs/canvas')
