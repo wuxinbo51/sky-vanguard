@@ -41,7 +41,7 @@ const css=document.createElement("style");css.textContent=`
 function editName(first=!name){
  if(identity?.open)return;
  const d=document.createElement("dialog");identity=d;d.className="sky-rank-modal sr-identity";d.id="sky-rank-identity";
- d.innerHTML='<h2>'+(first?'创建飞行员昵称':'修改飞行员昵称')+'</h2><p>1–12 字 · 昵称将在全服排行榜公开</p><form><input aria-label="飞行员昵称" maxlength="12" placeholder="输入你的昵称" autocomplete="off"><button type="button" data-act="random">随机昵称</button><button type="submit" class="sr-gold">'+(first?'确认昵称 · 进入大厅':'保存昵称')+'</button><button type="button" data-act="cancel" '+(first?'hidden':'')+'>取消</button></form><p>无需注册 · 昵称确认后公开；同一浏览器入口保留身份与成绩</p>';
+ d.innerHTML='<h2>'+(first?'飞行员登记':'修改飞行员昵称')+'</h2><p>1–12 字 · 昵称将在全服排行榜公开</p><form><input aria-label="飞行员昵称" maxlength="12" placeholder="输入你的昵称" autocomplete="off"><button type="button" data-act="random">随机昵称</button><button type="submit" class="sr-gold">'+(first?'进入大厅 ›':'保存昵称')+'</button><button type="button" data-act="cancel" '+(first?'hidden':'')+'>取消</button></form><p>无需注册 · 昵称确认后公开；同一浏览器入口保留身份与成绩</p>';
  const f=d.querySelector("input");f.value=name; if(first&&!name)try{f.value=clean(localStorage.getItem("sky-vanguard.offline.nickname")||"")}catch{}
  d.querySelector('[data-act="random"]').onclick=()=>{const names=["苍穹先锋","星际飞鹰","疾风队长","雷霆飞行员","银河猎手","破晓之翼"];f.value=names[Math.floor(Math.random()*names.length)]+Math.floor(10+Math.random()*90)};
  d.querySelector('[data-act="cancel"]').onclick=()=>closeModal(d);
