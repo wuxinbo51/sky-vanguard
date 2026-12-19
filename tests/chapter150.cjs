@@ -30,7 +30,7 @@ loadCity(4);walls=[{x:240,y:110,k:'m',hp:2}];spawn(200);Object.assign(foes[0],{y
 function leader(n){loadCity(n);kills=spawned=N-1;assert(spawn());const e=foes[0];assert(e.ace);time=1;e.nextCity=.1;assert(cityBoss(e,.016));return e}
 let boss=leader(5);assert(boss.runAt);assert.equal(boss.x,468);time=boss.runAt;for(let i=0;i<150&&boss.runAt;i++)cityBoss(boss,.016);assert(boss.aceRecover>2&&navSafe(boss,boss.x,boss.y));assert.equal(p.hp,4);
 loadCity(6);let obj=missionObjects[0];Object.assign(p,{x:obj.x,y:obj.y});updateObjectives(2);assert(obj.done);spawn(270);foes[0].y=145;cityTick(.02);assert(shots.some(b=>b.team==='turret'))
-loadCity(7);for(const o of missionObjects){Object.assign(p,{x:o.x,y:o.y});cityTick(.01);receiveCargo()}assert.equal(city.tow,6);p.x=base.x-52;p.y=base.y;receiveCargo();assert(objectiveDone());assert.equal(city.tow,0);assert.equal(cargo,null)
+loadCity(7);assert(!taskReady(missionObjects[1]));kills=15;for(const o of missionObjects){Object.assign(p,{x:o.x,y:o.y});cityTick(.01);receiveCargo()}assert.equal(city.tow,6);p.x=base.x-52;p.y=base.y;receiveCargo();assert(objectiveDone());assert.equal(city.tow,0);assert.equal(cargo,null)
 loadCity(8);p.x=base.x-62;p.y=base.y;dash();cityTick(.01);advanceConvoy(.1);assert(city.rail>0&&base.y<384&&base.shield>0)
 loadCity(9);obj=missionObjects[0];time=5;Object.assign(p,{x:obj.x,y:obj.y});cityTick(.01);assert(strike);p.alt=1;time+=2;cityTick(.01);assert(obj.done);assert.equal(p.hp,4);
 for(let how of ['hit','safe','fly','dash']){
@@ -43,11 +43,58 @@ for(let n=1;n<=10;n++){
  const data=JSON.parse(JSON.stringify(linkSnapshot()));link=mock('guest');link.connected=true;applyLinkSnapshot(link,data);
  assert(link.started&&city.taken===1&&city.tow===2&&city.rail===1.2);if(n===5)assert(foes[0].runAt);if(n===10)assert(foes[0].surgeAt);draw()
 }
+// Chapter pacing and supplies. Test each reward without changing a saved campaign.
+for(let n=1;n<=10;n++){
+ loadCity(n);
+ assert.equal(cityOrders[n].length,waveCount())
+ for(const [step,k] of [4,11,18].entries()){
+  kills=k;rankUp();assert.equal(p.tier,step+1)
+  shots=[];for(let i=0;i<3;i++)shoot(p,'player')
+  assert.equal(shots.length,step+3)
+ }
+ for(const k of [6,13,21,26,32].filter(k=>k<N-1)){
+  city.drop=null;kills=k;rankUp();assert(city.drop,'pickup '+n+' '+k)
+  assert(navSafe(p,city.drop.x,city.drop.y))
+  draw()
+ }
+}
+loadCity(2);assert(!p.tier)
+for(let i=0;i<5;i++){
+ placeReward(i,false);const o=city.drop
+ Object.assign(p,{x:o.x,y:o.y});tickGrowth();assert(!city.drop)
+ if(i===0)assert(p.rapid>0)
+ if(i===1)assert(city.slow>time)
+ if(i===2){assert(city.fleet>time);drawGrowth()}
+ if(i===3){p.hp=2;p.energy=0;healPlane('keyboard');assert.equal(p.hp,4);assert.equal(p.energy,0)}
+ if(i===4)assert(targets().every(o=>o.shield>=8))
+}
+time+=9;assert(!stormFree())
+loadCity(3);Object.assign(p,skyKeys[0],{alt:1});cityTick(.01);Object.assign(p,skyKeys[1]);cityTick(.01);assert(p.splitUntil>time)
+loadCity(6);assert(!cityActive(missionObjects[1]));kills=15;assert(cityActive(missionObjects[1]))
+loadCity(8);base.y=303;p.x=base.x-52;p.y=303;spawn(144);foes[0].hp=1;dash();cityTick(.01);assert.equal(kills,1)
+loadCity(9)
+for(const [i,k] of [0,15,30].entries()){
+ const o=missionObjects[i]
+ if(k){kills=k-1;assert(!taskReady(o));kills=k}
+ assert(taskReady(o));assert.equal(missionObjects.filter(taskReady).length,1)
+ completeObject(o)
+}
+assert(objectiveDone()&&p.splitUntil>time)
+loadCity(10,true);spawned=kills=N-1;spawn();for(const o of missionObjects)o.done=true
+const mainBoss=foes[0];mainBoss.hp=16;scrambleGuard(mainBoss);assert.equal(city.screen.units.length,2)
+for(const u of city.screen.units)damageGuard(u,3)
+assert(!city.screen&&mainBoss.aceRecover>0)
+mainBoss.hp=8;scrambleGuard(mainBoss);assert(city.screen);draw()
+placeReward(3,true);ally.tier=3;city.storm=7
+const sync=JSON.parse(JSON.stringify(linkSnapshot()))
+time=0;link=mock('guest');link.connected=true;applyLinkSnapshot(link,sync);
+assert(city.drop&&city.screen&&stormFree()&&p.tier===3);draw()
+console.log('Ten stage schedules, fire tiers, drops, guard breaks and multiplayer snapshot OK')
 // Exercise actual wave scheduling, including chapter objectives and final input gating.
 for(let n=1;n<=10;n++){
  loadCity(n);spawnCD=.1;escortArrived=true;
  for(const o of missionObjects)o.done=true;
- assert.equal(N,n<5?20:n===10?30:25)
+ assert.equal(N,n===1?25:n<5?30:n===10?40:35)
  assert.equal(attackPlan.length,waveCount())
  let prizes=0;
  for(let i=0;i<4000&&state==='play';i++){
