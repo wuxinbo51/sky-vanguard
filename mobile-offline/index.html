@@ -1144,6 +1144,13 @@ html dialog#sky-rank-dialog .sr-row{font-variant-numeric:tabular-nums}
 #s21overlay[data-home=prefs] #s21settingsList[data-more="1"]{mask-image:linear-gradient(#000 calc(100% - 24px),transparent);-webkit-mask-image:linear-gradient(#000 calc(100% - 24px),transparent)}
 #sky21 #s21overlay[data-home=prefs] :is(#s21cloudStatus,#s21buildStatus){position:absolute;right:var(--ui-side);bottom:2%;width:36%;font-size:clamp(10px,1.42cqw,16px)!important;text-align:left;line-height:1.25}
 #sky21 #s21overlay[data-home=prefs] #s21buildStatus:not([hidden]) + #s21cloudStatus{display:none}
+
+#sky21 #s21debrief .r-scene #s21rZone[data-feat],#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission{display:block;font:700 min(1.72cqw,3.85cqh)/1.5 system-ui;letter-spacing:0;color:#ffdf9a;white-space:nowrap}
+#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission{color:#fff7dc;animation:sortieIn .5s 1.4s both}
+#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission:before{content:'✦';display:inline-block;color:#ffe697;margin-right:.5em;animation:sortieBlink 1.6s ease-in-out infinite alternate}
+@keyframes sortieIn{from{opacity:0;transform:translateX(-.9em)}to{opacity:1;transform:none}}
+@keyframes sortieBlink{to{transform:scale(1.2);text-shadow:0 0 .6em #ffe89c}}
+@media(prefers-reduced-motion:reduce){#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission,#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission:before{animation:none}}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-title" content="苍穹行动"></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash">冲刺</button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久">修复基地<span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret">炮塔 · 4</button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
@@ -1369,7 +1376,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -1386,7 +1393,7 @@ function cloudSample(list,max){
  if(max===1)return list.slice(-1);
  return Array.from({length:max},(_,i)=>list[Math.round(i*(list.length-1)/(max-1))])
 }
-const CLOUD_KEY_EVENTS=new Set(['arc_burst','arc_catch','start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','freeze_release','freeze_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_error','heal_prompt','flank_warning','ally_down','ally_respawn','turret','strike_warn','strike_impact','strike_dodge','strike_enemy','sky_ring','support_spawn','support_down','support_block']);
+const CLOUD_KEY_EVENTS=new Set(['sky_feat','apex','rival_enter','rival_down','counter_salvo','last_stand','mirror_chain','iron_breach','dash_parry','arc_burst','arc_catch','start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','freeze_release','freeze_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_error','heal_prompt','flank_warning','ally_down','ally_respawn','turret','strike_warn','strike_impact','strike_dodge','strike_enemy','sky_ring','support_spawn','support_down','support_block']);
 function cloudEvents(list,max){
  const mandatory=list.filter(e=>['start','mission_start','finish'].includes(e.type));
  const rest=list.filter(e=>!['start','mission_start','finish'].includes(e.type));
@@ -1574,7 +1581,7 @@ const CAMPAIGN_KEY='sky-vanguard.campaign.v1';
 const LEVELS=[
  {name:'破晓齐射',tip:'击中金星或飞近拾取 · 手动开火变三向齐射',n:45,theme:['#36586b','#203b4d'],kind:'defense'},
  {name:'双城跃迁',tip:'低空进蓝门 · 瞬移并为对岸基地开盾',n:50,theme:['#3f6268','#27454e'],kind:'dual'},
- {name:'云门突袭',tip:'飞越蓝环 · 放电打击两架敌机',n:50,theme:['#466478','#253747'],kind:'blockade'},
+ {name:'云门突袭',tip:'飞越第一环续航 · 连穿双环引发雷暴',n:50,theme:['#466478','#253747'],kind:'blockade'},
  {name:'棱镜猎场',tip:'射击蓝色镜墙 · 反弹锁定附近敌机',n:50,theme:['#425b77','#252f50'],kind:'mirror'},
  {name:'铁翼冲锋',tip:'引首领撞墙 · 趁它停顿时集火',n:65,theme:['#61516b','#342b49'],kind:'ace'},
  {name:'双塔反攻',tip:'低空占领两座信标 · 炮台会支援你',n:55,theme:['#3d6674','#284553'],kind:'capture'},
@@ -2016,6 +2023,7 @@ function placeReward(type,side){
 }
 function rankUp(){
  if(level>10)return;
+ if(level<=5&&kills===23&&!city.apex){chooseWing();awaken()}
  const step=[4,11,18].indexOf(kills);
  if(step>=0){
   for(const v of piloting()){
@@ -2130,6 +2138,176 @@ function wingFire(o,a){
 const wings=['连锁雷霆','烈焰爆破','追踪导弹','寒冰封锁','守护反射'];
 const wingTint=['#8dfaff','#ff9861','#ffda79','#b4dcff','#71ffd4'];
 const flights=[],sorties=['射击金机','救援僚机','冲刺穿环','截击母舰','抢占风眼','击破封锁'];
+// First five sorties. Optional team feats never add mandatory targets.
+const feats=[null,['夺取金星',3],['穿门开盾',2],['连穿双环',1],['反弹命中',3],['拦截敌弹',3]];
+const forecasts=['','穿门驰援，两城互保','连续飞越双环，引爆雷暴','借镜墙折射，贯穿机群','引铁翼撞阵，击破重甲','占领双塔，召唤交叉火力'];
+const apexNames=['天穹雷网','烈焰殉爆','蜂群导弹','冰晶碎裂','镜翼阵列'];
+const badgeKey='sky-vanguard.first-wings.v1';
+let badges=0;
+try{badges=(Number(localStorage.getItem(badgeKey))||0)&31}catch{}
+function featStep(){
+ if(level>5||city.feat>=feats[level][1])return;
+ city.feat++;
+ traceEvent('sky_feat',{level,n:city.feat});
+ if(city.feat===feats[level][1]){
+  city.hunt=1;beep(610,.17,.048,1190);
+  say('挑战达成 · 追猎金翼王牌')
+ }else floatText(p,feats[level][0]+' '+city.feat+'/'+feats[level][1],'#ffda8b')
+}
+function markRival(){
+ if(city.hunt!==1||city.screen)return;
+ const q=foes.find(e=>e.hp>0&&!e.ace&&!(e.bounty>time));
+ if(!q)return;
+ q.rival=true;city.hunt=2;q.hp+=2;q.shield=Math.max(1,q.shield||0);
+ burst(q.x,q.y,'#ffda87',12);traceEvent('rival_enter')
+}
+function rivalDown(e){
+ city.hunt=3;score+=360;traceEvent('rival_down');
+ for(const v of piloting()){speedBurst(v,4);v.dash=0;v.splitUntil=Math.max(v.splitUntil||0,time+4)}
+ floatText(e,'金翼击破 +360','#ffdf99');beep(790,.18,.05,1340)
+}
+function firstReport(won,paused){
+ const detail=$('rZone');delete detail.dataset.feat;
+ if(level>5||!won&&!paused)return;
+ const f=feats[level],bit=1<<(level-1),done=city.feat>=f[1];
+ if(won&&done){badges|=bit;try{localStorage.setItem(badgeKey,String(badges))}catch{}}
+ const label=city.hunt===3?'金翼王牌已击破':done?'挑战达成':f[0]+' '+city.feat+'/'+f[1];
+ const count=badges.toString(2).split('1').length-1;
+ detail.dataset.feat=String(level);
+ detail.textContent=label+'  ·  '+(won&&level===5?'金翼战机已解锁':count===5?'星紫尾焰已解锁':count===1&&done?'冰蓝尾焰  1/5':'勋章 '+count+'/5');
+ $('rMission').textContent=paused?'达成挑战，召来隐藏王牌':'下关  '+forecasts[level]
+}
+function firstKit(){
+ // Cosmetic only. Honor old clears as well as new ones.
+ return clearedAt(5)||!!duoProgress.wins[5]?2:badges?1:0
+}
+function wingPaint(){
+ const kit=firstKit();if(!kit||!p.hp)return;
+ g.save();g.translate(p.x,p.y);g.rotate((fire&&dragAngle!==null&&!p.alt&&!p.frozen?aimGuide?.dir??dragAngle:p.dir)+Math.PI/2);
+ const glow=badges===31?'#b391ff':kit===2?'#ffcc61':'#72f6ff';
+ for(const side of [-1,1]){
+  g.save();g.scale(side,1);
+  const len=(p.boost?38:19)+3*Math.sin(time*28);
+  const flame=g.createLinearGradient(0,9,0,len+12);flame.addColorStop(0,'#fffde1');flame.addColorStop(.35,glow);flame.addColorStop(1,'transparent');
+  poly([[4,9],[10,9],[7,len+12]],flame);
+  if(kit===2){
+   poly([[8,7],[11,-6],[23,13],[16,10],[13,15]],'#244366','#ffd889');
+   poly([[10,0],[21,12],[14,8]],'#ffe5a3')
+  }
+  g.restore()
+ }
+ g.restore()
+}
+function firstFX(q,r,c){
+ (city.fx??=[]).push([q.x,q.y,time,r,c]);city.fx=city.fx.slice(-6)
+}
+function drawFirst(){
+ for(const [x,y,start,r,i] of city.fx||[]){
+  const t=(time-start)/.43;if(t<0||t>=1)continue;
+  g.save();g.globalAlpha=(1-t)*.86;g.lineWidth=3-t*2;
+  circ(x,y,Math.max(2,r*(1-(1-t)**3)),null,wingTint[i]);g.restore()
+ }
+ for(const e of foes)if(e.rival){
+  const y=Math.min(H-14,e.y+32);
+  circ(e.x,e.y,e.r+7,null,'#ffdd7c');
+  if(e.aim>0&&e.aimPlayer){
+   g.save();g.translate(e.x,e.y);g.rotate(e.aimDir);g.strokeStyle='#ffc370';g.setLineDash([5,5]);
+   for(const side of [-.23,.23]){g.beginPath();g.moveTo(0,0);g.lineTo(142,142*Math.tan(side));g.stroke()}
+   g.restore()
+  }
+  worldArt.textAt('金翼',e.x,y,'#ffe59c',12);
+ }
+ if(level===5&&foes.some(e=>e.ace&&e.runAt))for(const w of walls)if(w.k==='b'){
+  g.save();g.strokeStyle='#ffb454';g.lineWidth=2;g.strokeRect(w.x+2,w.y+2,T-4,T-4);g.restore()
+ }
+}
+function awaken(){
+ city.apex=true;
+ for(const v of piloting()){v.tier=3;v.procAt=v.missileAt=v.mirrorAt=0;speedBurst(v,2.4);firstFX(v,67,city.school)}
+ traceEvent('apex',{school:city.school});say('终阶觉醒 · '+apexNames[city.school]);beep(320,.32,.07,1600)
+}
+// Deferred area damage keeps active projectile and enemy loops stable.
+function cascade(q,kind,skip=null){
+ if(!city.apex||q.ace||city.burstAt>time)return;
+ city.burstAt=time+.55;
+ (city.waves??=[]).push({x:q.x,y:q.y,kind,skip})
+}
+function resolveWaves(){
+ const pending=city.waves;city.waves=[];
+ for(const z of pending||[]){
+  const seen=new Set([z.skip]),sources=[z];
+  for(let i=0;i<sources.length&&i<5;i++){
+   const src=sources[i],r=z.kind===0?1100:z.kind===1?202:z.kind===3?180:265;
+   firstFX(src,Math.min(r,98),z.kind);
+   for(const e of foes.slice()){
+    if(state!=='play')return;
+    if(e.ace||e.hp<=0||seen.has(e)||d(e,src)>r)continue;
+    seen.add(e);
+    arcLines.push([src.x,src.y,e.x,e.y,time]);arcLines=arcLines.slice(-8);
+    if(z.kind===3){e.frozen=1.7;e.aim=0;e.lock=null}
+    if(e.shield>0){if(--e.shield===0)shieldBreaks++}
+    else if(--e.hp<=0){
+     if(z.kind===1||z.kind===3)sources.push({x:e.x,y:e.y});
+     kill(e,'pulse')
+    }
+    burst(e.x,e.y,wingTint[z.kind],9)
+   }
+   if(z.kind===1||z.kind===3)discharge(src,r,.7)
+  }
+ }
+}
+function signatureTick(){
+ if(!city.hunt&&time>2&&!city.intro&&!city.op&&(noteT<=0||time>6)){
+  city.intro=true;say('挑战 · '+feats[level][0]+' ×'+feats[level][1]+'  召来金翼王牌')
+ }
+ markRival();
+ if(level===3&&city.taken!==3&&city.ringUntil&&city.ringUntil<=time){city.taken=0;city.ringUntil=0}
+ if(city.stormEnd>time&&time>=city.nextBolt&&foes.length){
+  city.nextBolt=time+1.25;arcBurst({x:W/2,y:18},2,'tempest')
+ }
+ if(state!=='play')return;
+ resolveWaves();
+ if(city.fx)city.fx=city.fx.filter(a=>time-a[2]<.45)
+}
+function returnFire(v){
+ let n=0;
+ for(const b of shots.slice()){
+  if(n===4||b.team!=='enemy'||b.life<=0||b.alt||d(b,v)>105||!clearShot(v,b))continue;
+  b.life=0;n++;seeker(v,Math.atan2(-b.vy,-b.vx),10)
+ }
+ if(n)traceEvent('counter_salvo',{n})
+}
+function dashWindow(v){
+ // Include grazing approaches and the instant before the first dash movement.
+ if(v.alt||!v.boost||v.parried||v.hp<=0)return;
+ const b=shots.find(b=>{
+  if(b.team!=='enemy'||b.alt||b.life<=0)return false;
+  const r=d(b,v);
+  if(r<=(v.r||13)+(b.r||3))return true;
+  if(r>83||!clearShot(v,b)||(b.x-v.x)*b.vx+(b.y-v.y)*b.vy>=0)return false;
+  const x=b.x-v.x,y=b.y-v.y,t=clamp(-(b.vx*x+b.vy*y)/(b.vx*b.vx+b.vy*b.vy||1),0,.19);
+  return Math.hypot(x+t*b.vx,y+t*b.vy)<52
+ });
+ if(b){b.life=0;perfectTurn(v);if(level===5)chargeArc(v.x,v.y,2)}
+}
+function lastStand(x,y){
+ const site=targets().find(o=>o.hp<=2&&d(o,{x,y})<156);
+ if(!site||city.saveAt>time)return;
+ city.saveAt=time+14;site.shield=Math.max(site.shield||0,3);
+ for(const v of piloting()){v.dash=0;speedBurst(v,4);v.splitUntil=Math.max(v.splitUntil||0,time+4)}
+ firstFX(site,90,4);floatText(site,'极限拦截 · 反攻','#99ffe4');traceEvent('last_stand')
+}
+function breach(e,x,y){
+ const impactWall=walls.find(w=>rect(x,y,e.r,w));
+ if(!impactWall)return;
+ const group=walls.filter(w=>w.k==='b'&&d(w,impactWall)<T*1.6);
+ for(const w of group){walls.splice(walls.indexOf(w),1);burst(w.x+18,w.y+18,'#ffbc67',10)}
+ if(group.length)navCache=null;
+ const damage=Math.min(2,Math.max(0,e.hp-1));
+ firstFX(e,104,1);e.hp-=damage;
+ traceEvent('iron_breach',{walls:group.length});if(damage)floatText(e,'撞阵 −'+damage,'#ffda89')
+}
+
 function chooseWing(){
  if(city.school!=null)return;
  const last=flights[level];
@@ -2149,6 +2327,11 @@ function trackShot(b,dt){
 }
 function wingShot(v,a){
  if(!v.tier||!foes.length)return;
+ if(city.apex&&city.school===2&&!(v.missileAt>time)){
+  v.missileAt=time+1.38;
+  for(const off of [-.65,-.23,.23,.65])seeker(v,a+off,8);
+  firstFX(v,42,2);traceEvent('swarm')
+ }
  if(city.school===0&&v.staticReady){
   v.staticReady=false;
   const q=shots[shots.length-1];q.turn=5;
@@ -2165,6 +2348,28 @@ function wingHit(e,b){
  if(b.team!=='player')return;
  const v=b.remote&&ally?ally:p,t=v.tier,k=city.school;
  if(!t||k==null||k===2||k===4||v.procAt>time)return;
+ if(city.apex){
+  if(k===0){
+   cascade(e,0,e);v.procAt=time+.95;
+   if(!foes.some(q=>q!==e&&q.hp>0)){
+    v.staticReady=true;
+    arcLines.push([v.x,v.y,e.x,e.y,time]);arcLines=arcLines.slice(-8);
+    if(!e.ace&&e.hp>0)e.hp--
+   }
+   return
+  }
+  if(k===1){
+   if(e.hp<=0)cascade(e,1,e);
+   else{firstFX(e,49,1);discharge(e,82,.26);if(!e.ace&&!(e.scorched>time)){e.scorched=time+1.2;e.hp--;if(e.hp<=0)cascade(e,1,e)}}
+   return
+  }
+  if(k===3&&e.ace){discharge(e,130,.2);firstFX(e,70,3);v.procAt=time+1.35;return}
+  if(k===3&&!e.ace){
+   if(e.hp<=0||e.frozen>0){cascade(e,3,e);if(e.hp>0)e.hp--;firstFX(e,70,3)}
+   else{e.frozen=1.7;e.aim=0;e.lock=null;burst(e.x,e.y,wingTint[k],12)}
+   return
+  }
+ }
  if(k===3){
   if(e.hp<=0||e.ace){
    const other=foes.find(q=>q!==e&&q.hp>0&&!q.ace&&d(e,q)<145+t*30);
@@ -2205,6 +2410,7 @@ function resolvePulses(){
 function perfectTurn(v){
  if(v.parried)return;
  v.parried=true;v.riposteAt=time;v.dash=Math.min(v.dash,.85);
+ if(level<=5){v.dash=0;firstFX(v,90,2);returnFire(v)}
  v.combo=v.chainUntil>time?Math.min(3,v.combo+1):1;v.chainUntil=time+4;
  city.slow=Math.max(city.slow||0,time+.56);speedBurst(v,2);
  for(let i=0;i<v.combo+1;i++)seeker(v,v.dir+.38*(i-v.combo/2),10);
@@ -2215,13 +2421,21 @@ function perfectTurn(v){
 function catchFire(){
  for(const v of piloting()){
   if(v.alt)continue;
-  if(v.boost>0&&!v.parried){
+  if(level<=5)dashWindow(v);
+  else if(v.boost>0&&!v.parried){
    const b=shots.find(b=>b.team==='enemy'&&b.life>0&&!b.alt&&d(v,b)<39);
    if(b){b.life=0;perfectTurn(v);if(arcStage())chargeArc(v.x,v.y,2)}
   }
   if(city.school!==4||!v.tier||v.mirrorAt>time)continue;
   const s=shots.find(b=>b.team==='enemy'&&!b.alt&&b.life>0&&(d(v,b)<44||targets().some(o=>d(o,b)<47)));
-  if(s){v.mirrorAt=time+4-.75*v.tier;s.life=0;seeker({...s,role:v.role},Math.atan2(-s.vy,-s.vx),9);burst(s.x,s.y,wingTint[4],8)}
+  if(s){
+   if(city.apex){
+    for(const b of shots.slice())if(b!==s&&b.team==='enemy'&&!b.alt&&b.life>0&&d(s,b)<122){
+     b.life=0;seeker({...b,role:v.role},Math.atan2(-b.vy,-b.vx),9)
+    }
+    firstFX(s,108,4);for(const site of targets())site.shield=Math.max(site.shield||0,.8)
+   }
+   v.mirrorAt=time+(city.apex?1.25:4-.75*v.tier);s.life=0;seeker({...s,role:v.role},Math.atan2(-s.vy,-s.vx),9);burst(s.x,s.y,wingTint[4],8)}
  }
 }
 function eventSpot(){
@@ -2333,7 +2547,7 @@ function drawWing(){
 }
 
 function cityReset(){
- city={taken:0,tow:0,rail:0,next:0};
+ city={taken:0,tow:0,rail:0,next:0,feat:0,hunt:0,apex:false,fx:[]};
  // Each entry is a group of five. Alternate flanks, then converge at the center.
  const left=level%2?144:792,right=W-left;
  attackPlan[2]=[468,right,left];
@@ -2355,11 +2569,16 @@ function unleash(o){
  city.taken|=1<<Math.floor(kills/5);
  for(const v of piloting()){v.splitUntil=Math.max(v.splitUntil||0,time+4.2);v.cd=0}
  burst(o.x,o.y,'#ffe58a',20);beep(530,.16,.06,1320);floatText(o,'三向火力！','#ffe79b');
+ featStep();
+ if(city.feat===3&&!city.nova){city.nova=true;floatText(p,'五向齐射','#ffe9a8');
+  for(const v of piloting()){v.novaUntil=time+7;speedBurst(v,4)}
+  firstFX(o,85,2)
+ }
  traceEvent('prism')
 }
 function splitFire(v,a){
  if(!(v.splitUntil>time))return;
- for(const delta of [-.20,.20]){
+ for(const delta of v.novaUntil>time?[-.38,-.20,.20,.38]:[-.20,.20]){
   const dir=a+delta;
   shots.push({x:v.x+Math.cos(dir)*7,y:v.y+Math.sin(dir)*7,vx:Math.cos(dir)*475,vy:Math.sin(dir)*475,
    team:'player',alt:0,r:3,life:1.05,bounce:0,remote:!!link&&v.role==='ally'})
@@ -2378,21 +2597,28 @@ function cityPort(v){
  if(!(b.gateReady>time)){
   b.shield=Math.max(b.shield,2.3);b.gateReady=time+8;
   if(kills>=10){discharge(out,200,1.9);v.splitUntil=Math.max(v.splitUntil||0,time+2.6);traceEvent('gate_ambush')}
-  floatText(b,'救援盾','#83f6ff');traceEvent('relay_guard')
+  floatText(b,'救援盾','#83f6ff');featStep();
+  if(city.feat===2&&!city.bridge){
+   city.bridge=true;
+   for(const site of targets()){site.shield=Math.max(site.shield||0,6);firstFX(site,60,4)}
+   arcLines.push([base.x,base.y,secondary.x,secondary.y,time]);arcLines=arcLines.slice(-8)
+  }
+  traceEvent('relay_guard')
  }
  burst(v.x,v.y,'#ffe699',14);traceEvent('gate_shift');beep(270,.15,.055,1050)
 }
 function cityTick(dt){
  tickGrowth();if(state!=='play')return;
+ if(level<=5){signatureTick();if(state!=='play')return}
  if(level===1){const o=prism();if(o&&piloting().some(v=>!v.alt&&d(v,o)<33))unleash(o)}
  if(level===2)for(const v of piloting())cityPort(v);
- if(level===3&&waveWait<=0)for(const v of piloting()){
+ if(level===3&&(waveWait<=0||city.ringUntil>time))for(const v of piloting()){
   const i=skyKeys.findIndex(o=>d(o,v)<40);
   if(i<0||!v.alt||city.taken&(1<<i))continue;
   city.taken|=1<<i;v.quickLand=true;v.flight=Math.max(v.flight,.58);v.dash=0;
   const tandem=city.taken===3&&time<city.ringUntil;
-  if(!tandem)city.ringUntil=time+5;
-  else{v.splitUntil=Math.max(v.splitUntil||0,time+4);floatText(v,'双环齐射','#ffdf81')}
+  if(!tandem){city.ringUntil=time+5;v.flightSpan=v.flight=2.85;floatText(v,'续航 · 飞往另一环','#abfcff')}
+  else{v.splitUntil=Math.max(v.splitUntil||0,time+5);city.stormEnd=time+4;city.nextBolt=time+1;featStep();v.flightSpan=v.flight=.35;floatText(v,'双环雷暴','#ffdf81')}
   traceEvent('sky_dive');arcBurst(skyKeys[i],tandem?4:2,'dive');if(state!=='play')return
  }
  if(level===6&&time>=city.next){
@@ -2517,9 +2743,10 @@ function cityBoss(e,dt){
    const ds=Math.min(4,step-i),x=e.x+dx*ds,y=e.y+dy*ds;
    if(!navSafe(e,x,y)){
     const w=walls.find(w=>w.k==='b'&&rect(x,y,e.r,w));
-    if(w){walls.splice(walls.indexOf(w),1);navCache=null}
+    if(level===5)breach(e,x,y);
+    else if(w){walls.splice(walls.indexOf(w),1);navCache=null}
     impact(e.x,e.y,1);shake=4;beep(160,.2,.08,48);
-    traceEvent('ram_crash');cityOpen(e,city.breaks?3:2.5);
+    traceEvent('ram_crash');cityOpen(e,city.breaks?3:2.5);if(level===5&&e.hp<=9){e.acePhase=2;scrambleGuard(e)}
     if(city.breaks)for(const v of piloting()){v.dash=0;speedBurst(v,2)}return true
    }
    e.x=x;e.y=y;e.left-=ds;
@@ -2594,7 +2821,7 @@ function cityHalo(o,color,r,label,sign){
 }
 function drawCity(){
  if(level>10)return;
- drawGrowth();drawWing();
+ drawGrowth();drawWing();if(level<=5)drawFirst();
  g.save();
  for(const e of foes)if(e.bounty>time){
   const r=e.r+10;
@@ -2604,10 +2831,10 @@ function drawCity(){
  if(level===1){
   const o=prism();
   if(o)cityHalo(o,'#ffe48c',23,'三向火力','✦');
-  if(p.splitUntil>time)worldArt.textAt('三向 '+(p.splitUntil-time).toFixed(1),p.x,Math.max(16,p.y-34),'#ffdf86',13)
+  if(p.splitUntil>time)worldArt.textAt((p.novaUntil>time?'五向 ':'三向 ')+(p.splitUntil-time).toFixed(1),p.x,Math.max(16,p.y-34),'#ffdf86',13)
  }
  if(level===2)for(const o of arches)cityHalo(o,'#7ff4ff',30,'传送',o.x<W/2?'»':'«');
- if(level===3&&waveWait<=0)skyKeys.forEach((o,i)=>{if(!(city.taken&(1<<i)))cityHalo(o,'#8defff',29,'穿环放电','↑')});
+ if(level===3&&(waveWait<=0||city.ringUntil>time))skyKeys.forEach((o,i)=>{if(!(city.taken&(1<<i)))cityHalo(o,'#8defff',29,city.ringUntil>time?'雷暴 '+Math.ceil(city.ringUntil-time)+'s':'穿环放电','↑')});
  if(level===4&&!p.alt&&p.hp>0){
   const dir=aimGuide?.dir??firingAngle(p.dir),dx=Math.cos(dir),dy=Math.sin(dir);
   const len=laneDistance(p.x,p.y,dx,dy,4,360);
@@ -2795,11 +3022,11 @@ function battleOver(won,reason){
 // A tap begun before the report became visible must never activate it on release.
 document.addEventListener('pointerdown',e=>{
  if(state!=='win'&&state!=='lost')return;
- freshPress=!resultLocked()&&!$('overlay').dataset.wrap&&$('start').contains(e.target)&&e.button===0;
+ freshPress=!resultLocked()&&!$('overlay').dataset.wrap&&e.button===0?($('start').contains(e.target)?'next':$('rReplay').contains(e.target)?'again':false):false;
 },true);
 document.addEventListener('click',e=>{
  if(state!=='win'&&state!=='lost')return;
- if(resultLocked()||$('overlay').dataset.wrap||($('start').contains(e.target)&&e.detail>0&&!freshPress)){
+ if(resultLocked()||$('overlay').dataset.wrap||(e.detail>0&&($('start').contains(e.target)&&freshPress!=='next'||$('rReplay').contains(e.target)&&freshPress!=='again'))){
   e.preventDefault();e.stopImmediatePropagation()
  }
  freshPress=false
@@ -2816,7 +3043,8 @@ function debrief(kind,reason=''){
  txt('Level','第 '+level+' 关 · '+mission().name);
  txt('Grade',won?(window.SkyRank?.grade?.(p.hp,baseMin())||''):'');
  txt('Points',paused?'装甲':'本局得分');txt('Enemy',paused?'基地':'击落敌机');
- $('rReplay').hidden=duo||won;
+ $('rReplay').hidden=duo||won&&level>5;
+ $('rReplay').textContent=won&&level<=5?'再战':'战斗回放';
  $('rNext').style.setProperty('--done',Math.min(100,100*kills/Math.max(N,1))+'%');
  txt('Kind',paused?'PAUSED':won?'VICTORY':'MISSION FAILED');
  txt('Title',paused?'战斗暂停':won?final?'全境通关':duo?'协作胜利':level%10?'任务达成':'章节完成':'任务失败');
@@ -2839,13 +3067,17 @@ function debrief(kind,reason=''){
  }
  if(!earned.length)medals.textContent=paused?'本局已击落 '+kills+' / '+N+'　·　'+Math.floor(time)+' 秒':won?'基地耐久　'+baseMin()+' / 5　　战斗用时　'+Math.floor(time)+' 秒':reason||'战机受损，重新集结';
  txt('Next',paused?'继续本局，或返回大厅':won?(final?'百关战役完成':('下一关　'+String(level+1).padStart(2,'0')+'　'+LEVELS[level].name)):(kills<N?'还差 '+(N-kills)+' 架 · 已击落 '+kills+' 架':'任务目标未完成'));
+ firstReport(won,paused);
  $('rRank').hidden=duo||!window.SkyRank;
  $('rRank').onclick=()=>document.getElementById('skyRankOpen')?.click();
  $('campaignMenu').textContent='‹　返回大厅';
  if(!duo)$('start').textContent=paused?'继续战斗':!won?'↻  重试本关':final?'返回选关':'进入第 '+(level+1)+' 关';
  $('start').setAttribute('aria-label',$('start').textContent);
 }
-$('rReplay').onclick=traceOpen;
+$('rReplay').onclick=()=>{
+ if(state==='win'&&!link&&level<=5){start(true);return}
+ traceOpen()
+};
 $('rMore').onclick=()=>{$('overlay').dataset.tools='1';$('rBack').textContent=state==='paused'?'‹ 返回暂停页':'‹ 返回战报';$('rBack').focus?.()};
 $('rBack').onclick=()=>{delete $('overlay').dataset.tools;$('rMore').focus?.()};
 $('rRank').onclick=()=>document.getElementById('skyRankOpen')?.click();
@@ -2967,9 +3199,10 @@ function renderLevels(page=worldOf(level)){
   const done=clearedAt(n),available=done||n===progress.unlocked;
   const no=document.createElement('b'),label=document.createElement('span');
   no.textContent=String(n).padStart(2,'0');label.textContent=m.name;b.append(no,label);
+  if(n<=5&&badges&(1<<(n-1))){b.dataset.medal='1';label.textContent='✦ '+m.name}
   b.setAttribute('aria-label','第'+n+'关 '+m.name+(done?' 已通过':available?' 可挑战':' 未解锁'));
   if(i===9){const badge=document.createElement('i');badge.className='ace-badge';badge.style.backgroundPosition=page%5*25+'% '+Math.floor(page/5)*100+'%';b.appendChild(badge)}
-  b.title=m.tip;b.disabled=!available;b.className=(n===level?'current ':'')+(done?'cleared':'');
+  b.title=m.tip+(n<=5?' · 挑战 '+feats[n][0]+' ×'+feats[n][1]:'');b.disabled=!available;b.className=(n===level?'current ':'')+(done?'cleared':'');
   b.dataset.num=n;if(available&&(n===level||candidate===null||n===progress.unlocked&&worldOf(level)!==page))candidate=n;b.onclick=()=>{if(available)choose(n)};box.appendChild(b)
  });
  const done=LEVELS.slice(page*10,page*10+10).filter((_,i)=>clearedAt(page*10+i+1)).length;
@@ -3097,7 +3330,7 @@ instrument('dash',catchHint?'吸弹':'冲刺',p.dash,3.5);
   $('repair').setAttribute('aria-label',stormFree()?'免费修复基地':'修复基地，消耗3点能量，恢复1点耐久')
  }
  instrument('heal',stormFree()?'免费回血':urgentHeal?'回血 +2':'回血 4');
- $('dash').style.opacity=p.dash>0?'.65':'1'}function start(){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+ $('dash').style.opacity=p.dash>0?'.65':'1'}function start(retryStage=false){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'&&retryStage!==true){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
  if(link?.role==='host'){traceFinish(win?'win':'lost',reason||'真人协作通关');showLinkResult(win?'win':'lost',reason);return}
  const medalNote=awardMedals(win);$('upgrade').hidden=true;traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true);keys={};joy=[0,0];fire=false;
@@ -3123,8 +3356,8 @@ function land(){
  p.alt=0;p.flight=0;p.flightCD=p.quickLand?0:FLIGHT_COOLDOWN;p.quickLand=false;traceEvent('land',{p:coord(p)});floatText(p,'降落','#a9eaff');burst(p.x,p.y,'#8adfff',8);beep(380,.1,.04,200);if(crossed){p.blockadeCrosses++;const wave=Math.floor(kills/5);const reward=p.blockadeRewardWave!==wave;if(reward){p.rapid=3;floatText(p,'穿墙速射 3 秒','#95edff');p.blockadeRewardWave=wave;p.energy++;score+=60;if(recording)recording.metrics.energyCollected++;}traceEvent('blockade_cross',{p:coord(p),wave:wave+1,reward,crosses:p.blockadeCrosses});floatText(p,reward?'突破封锁 +1 能量':'突破封锁','#a7ffbe');say(reward?'战术突破！能量 +1 · 奖励每波一次':'突破成功！可立即攻击');beep(780,.15,.045,1100)}hud();
 }
 function toggle(){if(link?.role==='guest'){sendLinkAction('flight');return}if(state!=='play'||p.hp<=0||p.frozen>0)return;traceEvent('skill_attempt',{skill:'flyover',p:coord(p),cooldown:q(p.flightCD)});if(p.alt){land();return}if(p.flightCD>0){traceEvent('flight_denied',{reason:'cooldown',remaining:q(p.flightCD)});floatText(p,'冷却 '+p.flightCD.toFixed(1)+'s','#d4e5f2');say('飞越冷却 · '+p.flightCD.toFixed(1)+'秒 · 不消耗能量');beep(220,.07,.025,160);return}
- p.groundX=p.x;p.groundY=p.y;if(level===3){p.blockadeStartY=p.y;p.blockadeTouched=false}p.alt=1;p.flight=FLIGHT_TIME;traceEvent('flyover',{p:coord(p),energy:p.energy});burst(p.x,p.y,'#a5ecff',20);floatText(p,'升空 · 免费','#b9efff');beep(440,.13,.05,820);say('已升空！继续拖动摇杆 · 可穿墙、躲炮弹');hud()
-}function dash(){if(link?.role==='guest'){sendLinkAction('dash');return}if(p.hp<=0||p.frozen>0)return;if(state==='play')traceEvent('skill_attempt',{skill:'dash',p:coord(p),cooldown:q(p.dash)});if(state==='play'&&p.dash<=0){traceEvent('dash',{p:coord(p)});p.dash=3.5;p.boost=.26;p.parried=false;p.railUsed=false;burst(p.x,p.y,'#b9ecff',12);floatText(p,'冲刺脱险','#b9ecff');beep(180,.15,.05,700)}}function repairFeedback(msg,mode){repairMsg=msg;repairMsgT=3;repairMode=mode;say(msg);hud()}function repair(){if(link?.role==='guest'){sendLinkAction('repair');return}if(state!=='play'||p.hp<=0)return;const base=selectedBase();traceEvent('skill_attempt',{skill:'repair',p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(base.hp>=5){repairFeedback('基地已满血（5/5），不消耗能量','warn');return}if((!stormFree()&&p.energy<REPAIR_COST)){repairFeedback('能量不足：已有 '+p.energy+'/'+REPAIR_COST+'，还差 '+(REPAIR_COST-p.energy)+' 点','warn');return}if(d(p,base)>REPAIR_RADIUS){repairFeedback('请飞进基地绿色修复圈，再按 E','warn');return}let old=base.hp;if(!stormFree())p.energy-=REPAIR_COST;base.hp++;traceEvent('repair',{p:coord(p),hp:base.hp,cost:stormFree()?0:REPAIR_COST});if(recording&&!stormFree())recording.metrics.energySpent+=REPAIR_COST;repairPulse=1.8;burst(base.x,base.y,'#80ffbb',30);repairFeedback('修复成功！基地 '+old+'/5 → '+base.hp+'/5'+(stormFree()?' · 免费':' · 能量 -'+REPAIR_COST),'ready');beep(523,.12,.06,780);setTimeout(()=>beep(880,.17,.055,1200),110)}function healPlane(source='button'){if(link?.role==='guest'){sendLinkAction('heal');return}if(state!=='play'||p.hp<=0)return;traceEvent('skill_attempt',{skill:'heal',source,p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(p.hp>=4){repairFeedback('战机装甲已满，不消耗能量','warn');return}if((!stormFree()&&p.energy<4)){repairFeedback('战机回血还缺 '+(4-p.energy)+' 点能量','warn');return}const old=p.hp;if(!stormFree())p.energy-=4;p.hp=Math.min(4,p.hp+2);traceEvent('heal',{p:coord(p),hp:p.hp,amount:p.hp-old,cost:stormFree()?0:4});if(recording&&!stormFree())recording.metrics.energySpent+=4;floatText(p,'+'+(p.hp-old)+' 装甲','#a8ffbf');burst(p.x,p.y,'#8affb4',26);repairFeedback('战机回血 +'+(p.hp-old)+' · 装甲 '+p.hp+'/4'+(stormFree()?' · 免费':' · 能量 -4'),'ready');beep(660,.18,.06,1100)}function build(){if(link?.role==='guest'){sendLinkAction('turret');return}if(state!=='play'||p.hp<=0)return;const base=selectedBase();traceEvent('skill_attempt',{skill:'turret',p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(d(p,base)>REPAIR_RADIUS){say('飞入绿色修复圈才能部署炮塔');return}if((!stormFree()&&p.energy<TURRET_COST)){say('炮塔还缺 '+(TURRET_COST-p.energy)+' 点能量');return}if(turrets.length>=2){say('最多部署两座炮塔');return}if((stormFree()||p.energy>=TURRET_COST)&&turrets.length<2){let spot=[{x:clamp(base.x-52,22,W-22),y:base.y},{x:clamp(base.x+52,22,W-22),y:base.y}].filter(v=>!turrets.some(t=>d(t,v)<20)).sort((a,b)=>d(a,p)-d(b,p))[0];if(!spot)return;if(!stormFree())p.energy-=TURRET_COST;traceEvent('turret',{p:coord(p),cost:stormFree()?0:TURRET_COST});if(recording&&!stormFree())recording.metrics.energySpent+=TURRET_COST;turrets.push({...spot,dir:-Math.PI/2,cd:0,life:30});say('防空炮塔已部署 · 自动拦截来袭炮弹 · 30秒');beep(400,.1,.05,800);hud()}}function blocked(o,x,y){if(x<o.r+2||x>W-o.r-2||y<o.r+2||y>H-o.r-2)return true;if(targets().some(b=>Math.hypot(x-b.x,y-b.y)<o.r+b.r-3))return true;if(!(o===p&&p.alt)&&walls.some(w=>rect(x,y,o.r,w)))return true;return o!==p&&foes.some(e=>e!==o&&Math.hypot(x-e.x,y-e.y)<o.r+e.r-4&&Math.hypot(x-e.x,y-e.y)<d(o,e)-.01)}function segmentHit(x0,y0,x1,y1,o,r){
+ p.groundX=p.x;p.groundY=p.y;if(level===3){p.blockadeStartY=p.y;p.blockadeTouched=false}p.alt=1;p.flightSpan=p.flight=FLIGHT_TIME;traceEvent('flyover',{p:coord(p),energy:p.energy});burst(p.x,p.y,'#a5ecff',20);floatText(p,'升空 · 免费','#b9efff');beep(440,.13,.05,820);say('已升空！继续拖动摇杆 · 可穿墙、躲炮弹');hud()
+}function dash(){if(link?.role==='guest'){sendLinkAction('dash');return}if(p.hp<=0||p.frozen>0)return;if(state==='play')traceEvent('skill_attempt',{skill:'dash',p:coord(p),cooldown:q(p.dash)});if(state==='play'&&p.dash<=0&&!(level<=5&&p.boost>0)){traceEvent('dash',{p:coord(p)});p.dash=3.5;p.boost=.26;p.parried=false;p.railUsed=false;burst(p.x,p.y,'#b9ecff',12);if(level<=5)dashWindow(p);if(!p.parried){floatText(p,'冲刺脱险','#b9ecff');beep(180,.15,.05,700)}}}function repairFeedback(msg,mode){repairMsg=msg;repairMsgT=3;repairMode=mode;say(msg);hud()}function repair(){if(link?.role==='guest'){sendLinkAction('repair');return}if(state!=='play'||p.hp<=0)return;const base=selectedBase();traceEvent('skill_attempt',{skill:'repair',p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(base.hp>=5){repairFeedback('基地已满血（5/5），不消耗能量','warn');return}if((!stormFree()&&p.energy<REPAIR_COST)){repairFeedback('能量不足：已有 '+p.energy+'/'+REPAIR_COST+'，还差 '+(REPAIR_COST-p.energy)+' 点','warn');return}if(d(p,base)>REPAIR_RADIUS){repairFeedback('请飞进基地绿色修复圈，再按 E','warn');return}let old=base.hp;if(!stormFree())p.energy-=REPAIR_COST;base.hp++;traceEvent('repair',{p:coord(p),hp:base.hp,cost:stormFree()?0:REPAIR_COST});if(recording&&!stormFree())recording.metrics.energySpent+=REPAIR_COST;repairPulse=1.8;burst(base.x,base.y,'#80ffbb',30);repairFeedback('修复成功！基地 '+old+'/5 → '+base.hp+'/5'+(stormFree()?' · 免费':' · 能量 -'+REPAIR_COST),'ready');beep(523,.12,.06,780);setTimeout(()=>beep(880,.17,.055,1200),110)}function healPlane(source='button'){if(link?.role==='guest'){sendLinkAction('heal');return}if(state!=='play'||p.hp<=0)return;traceEvent('skill_attempt',{skill:'heal',source,p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(p.hp>=4){repairFeedback('战机装甲已满，不消耗能量','warn');return}if((!stormFree()&&p.energy<4)){repairFeedback('战机回血还缺 '+(4-p.energy)+' 点能量','warn');return}const old=p.hp;if(!stormFree())p.energy-=4;p.hp=Math.min(4,p.hp+2);traceEvent('heal',{p:coord(p),hp:p.hp,amount:p.hp-old,cost:stormFree()?0:4});if(recording&&!stormFree())recording.metrics.energySpent+=4;floatText(p,'+'+(p.hp-old)+' 装甲','#a8ffbf');burst(p.x,p.y,'#8affb4',26);repairFeedback('战机回血 +'+(p.hp-old)+' · 装甲 '+p.hp+'/4'+(stormFree()?' · 免费':' · 能量 -4'),'ready');beep(660,.18,.06,1100)}function build(){if(link?.role==='guest'){sendLinkAction('turret');return}if(state!=='play'||p.hp<=0)return;const base=selectedBase();traceEvent('skill_attempt',{skill:'turret',p:coord(p),energy:p.energy,hp:p.hp,base:base.hp});if(d(p,base)>REPAIR_RADIUS){say('飞入绿色修复圈才能部署炮塔');return}if((!stormFree()&&p.energy<TURRET_COST)){say('炮塔还缺 '+(TURRET_COST-p.energy)+' 点能量');return}if(turrets.length>=2){say('最多部署两座炮塔');return}if((stormFree()||p.energy>=TURRET_COST)&&turrets.length<2){let spot=[{x:clamp(base.x-52,22,W-22),y:base.y},{x:clamp(base.x+52,22,W-22),y:base.y}].filter(v=>!turrets.some(t=>d(t,v)<20)).sort((a,b)=>d(a,p)-d(b,p))[0];if(!spot)return;if(!stormFree())p.energy-=TURRET_COST;traceEvent('turret',{p:coord(p),cost:stormFree()?0:TURRET_COST});if(recording&&!stormFree())recording.metrics.energySpent+=TURRET_COST;turrets.push({...spot,dir:-Math.PI/2,cd:0,life:30});say('防空炮塔已部署 · 自动拦截来袭炮弹 · 30秒');beep(400,.1,.05,800);hud()}}function blocked(o,x,y){if(x<o.r+2||x>W-o.r-2||y<o.r+2||y>H-o.r-2)return true;if(targets().some(b=>Math.hypot(x-b.x,y-b.y)<o.r+b.r-3))return true;if(!(o===p&&p.alt)&&walls.some(w=>rect(x,y,o.r,w)))return true;return o!==p&&foes.some(e=>e!==o&&Math.hypot(x-e.x,y-e.y)<o.r+e.r-4&&Math.hypot(x-e.x,y-e.y)<d(o,e)-.01)}function segmentHit(x0,y0,x1,y1,o,r){
  const dx=x1-x0,dy=y1-y0,ll=dx*dx+dy*dy;
  const t=ll?clamp(((o.x-x0)*dx+(o.y-y0)*dy)/ll,0,1):0;
  return Math.hypot(x0+dx*t-o.x,y0+dy*t-o.y)<r;
@@ -3386,6 +3619,7 @@ function updateFireDrag(e){
 }
 function firingAngle(dir){return fire&&dragAngle!==null?dragAngle:dir}
 function drawPilot(){
+ wingPaint();
  if(!fire||dragAngle===null||p.alt||p.frozen>0){plane(p,true);return}
  const dir=aimGuide?.dir??dragAngle;
  // Only the visual heading changes. Movement and dash use the left stick.
@@ -3773,12 +4007,12 @@ function spawn(overrideLane=null){const wave=Math.min(attackPlan.length-1,Math.f
   runner.bounty=time+6;runner.prize=wave===2?'split':'shock';
   say(wave===2?'6 秒内击落金标机 · 夺取三向火力':'6 秒内击落金标机 · 释放电磁脉冲')
  }
- traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');if(base.hp===2||base.hp===1){battleAlarm();alarmAt=time+4;}shake=7;burst(base.x,base.y,'#ff986b',18);beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other'){wingDown(e,team);
+ traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');if(base.hp===2||base.hp===1){battleAlarm();alarmAt=time+4;}shake=7;burst(base.x,base.y,'#ff986b',18);beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other'){if(level<=5&&e.rival)rivalDown(e);wingDown(e,team);
  if(e.bounty>time&&['player','ally','turret','pulse'].includes(team)){
   const split=e.prize==='split';
   if(!split)discharge(e,420,2.5);
   if(level===2||level===8)for(const site of targets())site.shield=Math.max(site.shield||0,4);
-  if(level===3){city.taken=0;city.ringUntil=0}
+  if(level===3&&!(city.taken!==3&&city.ringUntil>time)){city.taken=0;city.ringUntil=0}
   if(level===4)discharge(e,240,1.6);
   if(level===6)city.next=0;
   if(level===7&&cargo)base.shield=Math.max(base.shield,4);
@@ -3798,7 +4032,7 @@ function spawn(overrideLane=null){const wave=Math.min(attackPlan.length-1,Math.f
  if(e.support){traceEvent('support_down',{p:coord(e),team});burst(e.x,e.y,'#92ffbf',20);say('支援机击毁！周围护盾解除')}if(e.ace){aceDown=true;traceEvent('ace_down')}foes.splice(foes.indexOf(e),1);kills++;rankUp();registerTeamKill(team);traceEvent('kill',{p:coord(e),kind:e.kind,kills});streak=time-lastKillAt<=6?streak+1:1;lastKillAt=time;bestStreak=Math.max(bestStreak,streak);const bonus=Math.min(60,(streak-1)*20),reward=e.kind===2?300:e.kind===1?150:100;streakBonus+=bonus;score+=reward+bonus;floatText(e,streak>1?streak+' 连击  +'+(reward+bonus)+' 分':'+'+reward+' 分','#ffe3a0');if(bonus){traceEvent('kill_streak',{streak,bonus});if(streak===3||streak===5)beep(920,.12,.045,1380)}sfx('kill');loot.push({x:e.x,y:e.y,value:e.kind===2?2:1,life:24,
   ...(level<=10&&kills%5===1?{recall:true}:{})});boom(e.x,e.y,e.ace);if(kills===N-1)say(bossStage()&&!aceDown?'决战 · 击落王牌':'仅剩一架 · 锁定最后目标');
  if(kills===N&&!objectiveDone())say('空域已清理 · '+(level<=10?mission().tip:missionHint()));
- if(kills<N&&kills%5===0){if(level===3){city.taken=0;city.ringUntil=0}waveWait=wavePressure(level,Math.floor(kills/5)-1).rest;spawnCD=waveWait;p.energy++;
+ if(kills<N&&kills%5===0){if(level===3&&!(city.taken!==3&&city.ringUntil>time)){city.taken=0;city.ringUntil=0}waveWait=wavePressure(level,Math.floor(kills/5)-1).rest;spawnCD=waveWait;p.energy++;
  if(level<=10&&link?.started&&ally)ally.energy++;
  if(recording)recording.metrics.energyCollected++;traceEvent('wave_supply',{amount:1,energy:p.energy,wave:kills/5});for(const b of shots)if(b.team==='enemy')b.life=0;traceEvent('wave_clear',{wave:kills/5});burst(base.x,base.y,'#a3ffd2',16);say('补给+1 · 下一波：'+orderAt(kills/5)+' · '+waveWait+'秒整备');beep(660,.25,.045,1000);offerUpgrade()}checkWin()}
 function shotMeet(a,b,dt){
@@ -3835,7 +4069,9 @@ function interceptShots(dt){
   const enemy=a.team==='enemy'?a:b, friendly=enemy===a?b:a;
   const x=(a.x+b.x+(a.vx+b.vx)*dt*t)/2,y=(a.y+b.y+(a.vy+b.vy)*dt*t)/2;
   dead.add(friendly);if(enemy.heavy&&--enemy.armor>0){traceEvent('heavy_intercept',{p:[q(x),q(y)],remaining:enemy.armor});burst(x,y,'#ffac68',9);floatText({x,y},'重弹 '+enemy.armor+'/3','#ffc58a');continue;}dead.add(enemy);
-  if(friendly.team==='player')chargeArc(x,y,enemy.heavy?2:1);interceptCount++;if(early(level)&&level<=5&&interceptCount%3===0){for(const v of piloting())v.rapid=2;floatText(p,'三次拦截 · 速射','#9bfff4')}if(friendly.team==='player'&&upgrades.includes('intercept')&&interceptRewards<3){interceptRewards++;p.energy++;if(recording)recording.metrics.energyCollected++;traceEvent('upgrade_intercept',{energy:p.energy});}traceEvent('intercept',{p:[q(x),q(y)],team:friendly.team});burst(x,y,'#c8f9ff',9);burst(x,y,'#ffdc99',5);floatText({x,y},'拦截！','#9cf5ff');sfx('intercept');
+  if(friendly.team==='player')chargeArc(x,y,enemy.heavy?2:1);interceptCount++;
+  if(level<=5&&friendly.team==='player'){lastStand(x,y);if(level===5)featStep()}
+  if(early(level)&&level<=5&&interceptCount%3===0){for(const v of piloting())v.rapid=2;floatText(p,'三次拦截 · 速射','#9bfff4')}if(friendly.team==='player'&&upgrades.includes('intercept')&&interceptRewards<3){interceptRewards++;p.energy++;if(recording)recording.metrics.energyCollected++;traceEvent('upgrade_intercept',{energy:p.energy});}traceEvent('intercept',{p:[q(x),q(y)],team:friendly.team});burst(x,y,'#c8f9ff',9);burst(x,y,'#ffdc99',5);floatText({x,y},'拦截！','#9cf5ff');sfx('intercept');
  }
  if(dead.size)shots=shots.filter(a=>!dead.has(a));
 }
@@ -3971,7 +4207,7 @@ function updateEnemy(e,dt){if(e.frozen>0||e.lock)return;if(e.ace){updateAce(e,dt
  if(e.aim>0){
   e.aim-=dt;
   if(e.aim<=0){
-   e.aim=0;e.dir=e.aimDir;shoot(e,'enemy',0);if(e.ace){for(const off of [-.23,.23]){e.dir=e.aimDir+off;shoot(e,'enemy',0)}e.dir=e.aimDir;traceEvent('ace_burst',{p:coord(e)})}
+   e.aim=0;e.dir=e.aimDir;shoot(e,'enemy',0);if(e.ace||e.rival&&e.aimPlayer){for(const off of [-.23,.23]){e.dir=e.aimDir+off;shoot(e,'enemy',0)}e.dir=e.aimDir;traceEvent(e.rival?'rival_fan':'ace_burst',{p:coord(e)})}
    e.cd=early(level)&&level>1?(e.aimPlayer?rand(1.53,2.15):rand(2.45,3.1))*(1-(level>=11&&level<=30?.05:.042)*forceAt(level)):link?.started&&level>=2&&level<=LINK_MAX_LEVEL?(e.aimPlayer?rand(1.45,2.15):rand(2.4,3.3)):tacticalMission()?(e.aimPlayer?rand(1.4,2.1):rand(2.1,3.0)):(e.aimPlayer?rand(1.8,2.9):kills<5?rand(3.5,4.7):kills<10?rand(3.2,4.3):rand(2.8,3.9));
    traceEvent('aim_release',{p:coord(e),target:e.aimPlayer?'player':'base',duration:q(e.aimDuration)});
    e.think=0
@@ -4071,7 +4307,14 @@ for(const e of foes){const ox=e.x,oy=e.y;updateEnemy(e,level<=10&&city.slow>time
   if(u){shots.splice(i,1);damageGuard(u,1);continue}
  }
  let e=foes.find(e=>segmentHit(ox,oy,b.x,b.y,e,e.r+b.r));if(e){shots.splice(i,1);if(blockSupportHit(e,b))continue;if(e.shield>0){e.shield=Math.max(0,e.shield-(b.reflected?2:1));if(!b.reflected)registerHit(b,e,e.shield===0?'break':'shield');if(e.shield===0){shieldBreaks++;traceEvent('shield_break',{p:coord(e),reflected:!!b.reflected});floatText(e,'破盾！','#a6faff');burst(e.x,e.y,'#96eaff',18)}else{floatText(e,'护盾','#98d9ff');burst(e.x,e.y,'#96eaff',8)}if(!b.reflected)continue}if(e.ace&&level<=10&&city.screen){burst(e.x,e.y,'#78deff',4);continue}if(e.ace&&lockedBoss()){if(!e.guardTextAt||time-e.guardTextAt>.7){e.guardTextAt=time;floatText(e,'先完成关卡目标','#9eeaff');}burst(e.x,e.y,'#8cecff',5);continue;}if(e.ace&&(e.aceRecover<=0||e.entryMove)){if(e.aceGuardCD>0){traceEvent('ace_guard_block',{p:coord(e),phase:e.acePhase});if(!e.guardTextAt||time-e.guardTextAt>.7){e.guardTextAt=time;floatText(e,'装甲抵挡 · 等待反击','#ffcf94')}burst(e.x,e.y,'#ffbc78',5);continue}e.aceGuardCD=level>=10&&level<=30?.92:level===5?.85:.55;}if(level===4&&b.reflected){
-  counterPulse(e);score+=100;speedBurst(p,1.8);
+  counterPulse(e);score+=100;speedBurst(b.remote&&ally?ally:p,1.8);featStep();
+  if(!b.prismShard){
+   const q=foes.filter(q=>q!==e&&q.hp>0&&clearShot(e,q)).sort((a,c)=>d(a,e)-d(c,e))[0];
+   if(q){const a=angle(e,q);
+    shots.push({...b,x:e.x+Math.cos(a)*(e.r+7),y:e.y+Math.sin(a)*(e.r+7),vx:475*Math.cos(a),vy:475*Math.sin(a),bounce:0,life:.85,turn:0,prismShard:true});
+    traceEvent('mirror_chain');firstFX(e,48,0)
+   }
+  }
   if(kills>=10)for(const q of foes)if(q!==e&&q.hp>0&&d(q,e)<260){
    arcLines.push([e.x,e.y,q.x,q.y,time]);arcLines=arcLines.slice(-8);
    q.frozen=2.4;q.shield=0;q.aim=0;q.lock=null;floatText(q,'折射破甲','#91f8ff');break
@@ -4345,7 +4588,7 @@ function plane(o,player){
  if(ace&&level%10){g.globalCompositeOperation='source-over';glow(0,0,13,'#70ecffdd')}
  if(o.hitFlash>0)glow(0,0,22,'#fff8bdbb');
  g.restore();
- if(o.alt&&o.flight>0){g.strokeStyle='#aaffff';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,29,-1.57,-1.57+6.28*o.flight/FLIGHT_TIME);g.stroke()}
+ if(o.alt&&o.flight>0){g.strokeStyle='#aaffff';g.lineWidth=2;g.beginPath();g.arc(o.x,o.y,29,-1.57,-1.57+6.28*o.flight/(o.flightSpan||FLIGHT_TIME));g.stroke()}
  if(heavy&&!o.ace&&!o.support){
   const y=o.y<34?o.y+25:o.y-27;
   const x=clamp(o.x,19,W-19);
@@ -4779,9 +5022,9 @@ function updateRemotePilot(dt){
  }finally{p=save.p;ally=save.ally;keys=save.keys;joy=save.joy;fire=save.fire;dragAngle=save.dragAngle;aimGuide=save.aimGuide;shotFlash=save.shotFlash;hitFlash=save.hitFlash}
 }
 function netObjectId(o){if(!link.netIds.has(o))link.netIds.set(o,++link.netSerial);return link.netIds.get(o)}
-function planeSnapshot(o){if(!o)return null;const out={};for(const k of ['x','y','r','hp','dir','alt','energy','cd','boost','dash','inv','flight','flightCD','respawn','kind','role','lane','shield','aim','aimDir','aimRange','aimPlayer','aimDuration','hitDir','hitFlash','frozen','rapid','freezeCharge','vx','vy','blockadeCrosses','ace','aceRecover','acePhase','aceFollow','aceAimPhase','maxHp','support','supportBlockUntil','lastField','runAt','left','surgeAt','surgeSpeed','tier','mirrorAt','driveUntil','chainUntil','bounty','prize','splitUntil','sigil','sigilEnd','riposteAt','special','lock','flashLine','ember'])if(o[k]!==undefined)out[k]=o[k];return out}
+function planeSnapshot(o){if(!o)return null;const out={};for(const k of ['x','y','r','hp','dir','alt','energy','cd','boost','dash','inv','flight','flightSpan','flightCD','respawn','kind','role','lane','shield','aim','aimDir','aimRange','aimPlayer','aimDuration','hitDir','hitFlash','frozen','rapid','freezeCharge','vx','vy','blockadeCrosses','ace','aceRecover','acePhase','aceFollow','aceAimPhase','maxHp','support','supportBlockUntil','lastField','runAt','left','surgeAt','surgeSpeed','tier','novaUntil','rival','mirrorAt','driveUntil','chainUntil','bounty','prize','splitUntil','sigil','sigilEnd','riposteAt','special','lock','flashLine','ember'])if(o[k]!==undefined)out[k]=o[k];return out}
 function linkSnapshot(){
- return {type:'snapshot',...(level<=10?{city:[city.taken,city.tow,city.rail],growth:[city.slow||0,city.fleet||0,city.storm||0,city.drop||null],wingOps:[city.school??null,city.op||null],guard:city.screen||null}:{}),wingWindow,relayUntil,...(guestCue?{cue:guestCue}:{}),round:link.round,seq:++link.snapshotSeq,ack:link.appliedInput,level,state,time,N,kills,score,waveWait,
+ return {type:'snapshot',...(level<=10?{city:[city.taken,city.tow,city.rail],growth:[city.slow||0,city.fleet||0,city.storm||0,city.drop||null],...(level<=5?{first:[city.feat,city.hunt,city.apex,city.fx]}:{}),wingOps:[city.school??null,city.op||null],guard:city.screen||null}:{}),wingWindow,relayUntil,...(guestCue?{cue:guestCue}:{}),round:link.round,seq:++link.snapshotSeq,ack:link.appliedInput,level,state,time,N,kills,score,waveWait,
  ...(arcCharge||arcLines.length||gateUsed?{arc:[arcCharge,gateUsed,arcLines]}:{}),...(level>=6?{goals:missionObjects.map(o=>[o.hp,o.progress,o.done?1:0]),box:cargo?cargo.i:-1,wing:!!cargo?.wing,pickupAt:cargo?.pickupAt,escortProgress,escortArrived,strike,strikeDodged,incomingLane,elite:elite?planeSnapshot(elite):null,items:powerItems.slice(0,5),boosts:upgrades.slice(0,1)}:{}),shieldBreaks,aceDown,secondary:secondary?{...secondary}:null,base:{...base},host:planeSnapshot(p),guest:planeSnapshot(ally),walls:walls.map(w=>w.explosive?[w.x,w.y,w.k,w.hp,w.blastGroup]:[w.x,w.y,w.k,w.hp]),foes:foes.map(o=>({...planeSnapshot(o),netId:netObjectId(o)})),shots:shots.slice(-120).map(o=>[netObjectId(o),o.x,o.y,o.vx,o.vy,o.team,o.alt,o.r,o.life,(o.reflected?1:0)|(o.turn?2:0),o.heavy?1:0,o.armor||0]),loot:loot.slice(-50).map(v=>({...v})),turrets:turrets.map(t=>({...t})),fx:fx.slice(-32).map(f=>[f.x,f.y,f.life,f.max,f.r,f.col]),floaters:floaters.slice(-12).map(f=>({...f})),note,noteT,reason:link.reason||''}
 }
 function validLinkPlane(o){return o&&['x','y','r','hp','dir'].every(k=>Number.isFinite(o[k]))}
@@ -4801,6 +5044,10 @@ function applyLinkSnapshot(session,m){
  if(newRound){leaveOnlineLobby();state='ready';reset();clearTouch();recording=null;session.visual=null;session.prediction=null;session.sentInputs=[];session.motionHistory=[];session.inputSeq=0;session.lastSend=-Infinity;session.localFireCD=0;session.sentControl=null;}
  if(level<=10&&Array.isArray(m.city)&&m.city.length===3&&m.city.every(Number.isFinite))[city.taken,city.tow,city.rail]=m.city;
  if(level<=10&&Array.isArray(m.growth)&&m.growth.length===4&&m.growth.slice(0,3).every(Number.isFinite)){
+  if(level<=5&&Array.isArray(m.first)){
+   const [feat,hunt,apex,fx]=m.first;
+   if(Number.isInteger(feat)&&feat>=0&&feat<=feats[level][1]&&Number.isInteger(hunt)&&hunt>=0&&hunt<=3&&typeof apex==='boolean'&&Array.isArray(fx)&&fx.length<=6&&fx.every(a=>Array.isArray(a)&&a.length===5&&a.every(Number.isFinite)&&a[3]>0&&a[3]<200&&wingTint[a[4]]))Object.assign(city,{feat,hunt,apex,fx})
+  }
   const a=m.growth[3],screen=m.guard;
   const [school,z]=Array.isArray(m.wingOps)?m.wingOps:[];
   city.school=Number.isInteger(school)&&wings[school]?school:null;

@@ -121,7 +121,7 @@ loadCity(2,true);spawn(144);kills=7;ally.energy=20;p.energy=10;tickWing();
 assert(ally.driveUntil>time&&ally.energy===8&&p.rapid>0&&p.energy===10)
 assert(city.op);time=12;tickWing();assert(!city.op&&state==='play');
 for(let j=1;j<=3;j++){
- p.dash=0;dash();shots=[{team:'enemy',x:p.x+30,y:p.y,life:1}];catchFire();catchFire()
+ p.boost=0;p.dash=0;shots=[{team:'enemy',x:p.x+30,y:p.y,life:1,r:3,alt:0,vx:-210,vy:0}];dash();catchFire();catchFire()
  assert.equal(p.combo,j);assert(p.dash<1&&city.slow>time&&shots.length===j+2);time+=1
 }
 kills=17;tickWing();seeker(ally,1);
@@ -133,6 +133,70 @@ assert(boss.returning&&boss.runAt>time);time=boss.runAt;boss.left=0;cityBoss(bos
 boss=leader(10);city.breaks=2;time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.echo&&boss.surgeAt>time)
 time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.aceRecover>2)
 console.log('5 paths, 6 event rewards, timeout, energy, 3 counters, guest, ram and echo passed')
+// V0.16.1. Use game ticks for movement, direct fixtures for proc boundaries.
+{
+ const pellet=(x,y,vx=-210)=>({team:'enemy',x,y,r:3,life:1,alt:0,vx,vy:0})
+ for(const dt of [.016,.033]){
+  for(const sign of [1,-1]){
+   loadCity(1);walls=[];Object.assign(p,{x:468,y:216,dir:Math.PI});
+   shots=[pellet(p.x+68,p.y+22,sign*210)];dash();step(dt);
+   assert.equal(!!p.parried,sign<0)
+  }
+  loadCity(3);p.x=270;p.y=190;toggle();joy=[1,0];
+  for(let i=0;i<2.2/dt;i++)step(dt);
+  assert(city.feat===1&&city.stormEnd>time&&city.taken===3)
+ }
+ loadCity(3);kills=4;spawn(144);Object.assign(p,skyKeys[0],{alt:1});cityTick(.01);
+ assert(waveWait>0);Object.assign(p,skyKeys[1]);cityTick(.01);assert(city.stormEnd>time)
+ loadCity(1);for(kills=0;kills<=10;kills+=5)unleash(prism());
+ assert(city.feat===3);shots=[];shoot(p,'player');assert.equal(shots.length,5);
+ spawn(144);markRival();const rival=foes[0];assert(rival.rival);kill(rival,'player');assert(city.hunt===3)
+ loadCity(2);for(const arch of arches){Object.assign(p,arch,{portHeld:false});cityPort(p);time+=2}
+ assert(city.bridge&&secondary.shield>=6&&base.shield>=6)
+ loadCity(4);spawn(220);spawn(305);walls=[];
+ for(const e of foes)Object.assign(e,{hp:1,y:140,shield:0,cd:9,frozen:3})
+ shots=[{x:206,y:140,vx:475,vy:0,team:'player',alt:0,r:4,bounce:1,reflected:true,life:1}];
+ for(let i=0;i<20;i++)step(.016);assert.equal(kills,2);assert.equal(city.feat,2)
+ loadCity(5);base.hp=2;lastStand(base.x+24,base.y);assert(base.shield>=3&&p.splitUntil>time)
+ const iron=leader(5);iron.x=165;iron.y=45;iron.dir=Math.PI/2;time=iron.runAt;
+ const before=walls.length;for(let i=0;i<16&&iron.runAt;i++)cityBoss(iron,.016);
+ assert(walls.length<before&&iron.hp===16&&iron.aceRecover>2)
+ for(let k=0;k<5;k++){
+  loadCity(k+1);city.school=k;kills=23;rankUp();assert(city.apex);walls=[];spawn(144);spawn(228);
+  const [a,b]=foes;Object.assign(a,{hp:0,shield:0});Object.assign(b,{hp:3,shield:0});
+  if(k===2){shoot(p,'player');assert.equal(shots.filter(s=>s.turn).length,4)}
+  else if(k===4){shots=[pellet(base.x+32,base.y),pellet(base.x+64,base.y)];catchFire();assert(shots.filter(s=>s.turn).length===2&&base.shield>0)}
+  else{wingHit(a,{team:'player'});resolveWaves();assert(b.hp===2);if(k===3)assert(b.frozen>0)}
+  draw()
+ }
+ loadCity(3,true);city.school=2;awaken();featStep();spawn(180);markRival();
+ const msg=JSON.parse(JSON.stringify(linkSnapshot()));
+ link=mock('guest');link.connected=true;applyLinkSnapshot(link,msg);
+ assert(city.apex&&city.fx.length&&city.feat===1&&foes[0].rival);draw()
+ loadCity(6);kills=23;rankUp();assert(!city.apex)
+ console.log('First five: movement, 5 feats, apex paths, defense, guest mirror, chapter boundary passed')
+}
+
+{
+ loadCity(5);walls=[];base.hp=2;
+ for(let i=0;i<3;i++){
+  const s={team:'enemy',x:base.x+9,y:base.y-90,life:1,vx:-210,vy:0,r:3,alt:0};
+  shots=[s,{...s,team:'player',x:base.x,vx:475}];interceptShots(.016)
+ }
+ assert(city.feat===3&&base.shield>0&&city.hunt===1)
+ for(let k of [0,1,3]){
+  loadCity(1);spawn(270);city.school=k;awaken();const e=foes[0];e.hp=2;
+  wingHit(e,{team:'player'});assert(k===3?e.frozen>0:e.hp===1)
+ }
+ loadCity(1);badges=0;city.feat=3;firstReport(false,true);assert(!badges)
+ firstReport(true,false);assert.equal(badges,1);assert($('rMission').textContent.includes('穿门'))
+ loadCity(2);firstReport(false,false);assert(!$('rZone').dataset.feat)
+ for(let n=1;n<=5;n++){
+  loadCity(n);city.feat=feats[n][1];firstReport(true,false)
+ }
+ assert.equal(badges,31)
+}
+
 // Exercise actual wave scheduling, including chapter objectives and final input gating.
 for(let n=1;n<=10;n++){
  loadCity(n);spawnCD=.1;escortArrived=true;
@@ -159,6 +223,14 @@ for(let n=1;n<=10;n++){
  resultReadyAt=0;delete $('overlay').dataset.wrap
  inputHooks.click(event);assert.equal(blocked,2)
  inputHooks.pointerdown(event);inputHooks.click(event);assert.equal(blocked,2)
+ if(n<=5){
+  const btn=$('rReplay');btn.contains=t=>t===btn;assert(!btn.hidden)
+  const reload={...event,target:btn}
+  inputHooks.click(reload);assert.equal(blocked,3)
+  inputHooks.pointerdown(reload);inputHooks.click(reload);assert.equal(blocked,3)
+  if(n===5)assert.equal(firstKit(),2)
+  btn.onclick();assert.equal(level,n);assert.equal(state,'play');assert.equal(kills,0);assert.equal(city.feat,0)
+ }
  clearDebrief()
 }
 console.log('Chapter 1: all 10 skills, routes, boss counters and host/guest transfers OK')
