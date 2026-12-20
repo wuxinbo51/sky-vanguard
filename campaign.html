@@ -981,7 +981,7 @@ html[data-sky-boot] #visibleViewport{opacity:0;pointer-events:none}
 html[data-sky-boot] body{background:linear-gradient(0deg,#031629,#10283b)}
 
 /* Gameplay and art keep the full viewport. Only interface content moves. */
-:root{--ui-side:calc(var(--sky-logical-w,100vw) * .07)}
+:root{--sky-status:env(safe-area-inset-top,0px);--sky-clear:0px;--ui-side:max(calc(var(--sky-logical-w,100vw) * .07),var(--sky-clear))}
 #sky21 #s21overlay[data-home=flight] .hangar-intro{left:var(--ui-side);width:29%}
 #sky21 #s21overlay[data-home=flight] .hangar-top{right:var(--ui-side)}
 #sky21 #s21overlay[data-home=flight] #s21modeSelect{left:var(--ui-side);right:var(--ui-side);width:min(86cqw,220cqh);margin-inline:auto}
@@ -1004,7 +1004,7 @@ html[data-sky-boot] body{background:linear-gradient(0deg,#031629,#10283b)}
 html dialog#sky-rank-dialog{padding-inline:calc(.416 * var(--sky-logical-w)) var(--ui-side);font-size:clamp(10px,calc(2.02 * var(--u)),30px)}
 html dialog#sky-rank-dialog [data-sr=mine]{left:var(--ui-side);width:33%}
 html dialog#sky-rank-identity{padding-inline:var(--ui-side)}
-#sky21 .hud.flightstrip{padding-inline:6cqw;font-size:clamp(8px,1.32cqw,15px)}
+#sky21 .hud.flightstrip{padding-inline:max(6cqw,var(--sky-clear));font-size:clamp(8px,1.32cqw,15px)}
 #padEditor .padBox{margin-left:var(--ui-side);width:32%;font-size:min(1.76cqw,4.4cqh)}
 /* Result controls stay outside the fire cluster. */
 #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21start{inset:auto auto 5% 39%;width:28%;height:12%;font-size:min(2.45cqw,5.1cqh)}
@@ -1156,6 +1156,9 @@ html dialog#sky-rank-dialog .sr-row{font-variant-numeric:tabular-nums}
 @keyframes sortieIn{from{opacity:0;transform:translateX(-.9em)}to{opacity:1;transform:none}}
 @keyframes sortieBlink{to{transform:scale(1.2);text-shadow:0 0 .6em #ffe89c}}
 @media(prefers-reduced-motion:reduce){#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission,#sky21 #s21debrief .r-scene #s21rZone[data-feat]+#s21rMission:before{animation:none}}
+html[data-sky-status="1"] #sky21 #s21overlay[data-home=flight] #s21modeSelect{width:min(calc(100cqw - 2 * var(--sky-clear)),225cqh);height:min(calc((100cqw - 2 * var(--sky-clear)) * .09082),20.43cqh)}
+html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief nav{left:calc(var(--sky-clear) + 10.5cqw)}
+html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief nav button{padding-inline:.18em}
 </style></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash">冲刺</button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能">飞越 · 免费</button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久">修复基地<span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret">炮塔 · 4</button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量">回血 · 4</button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
@@ -1381,7 +1384,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.1';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.2';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -5354,10 +5357,14 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
    draft.dragAim=draft.dragAim===false;
    describe(draft.dragAim?'按住开火并滑动，独立控制射击方向':'开火时跟随机头方向')
   };
+  // The portrait status bar lies on the logical left after the clockwise rotation.
+  // Only inset live controls. Keep the shell, canvas and touch diameters unchanged.
+  let statusClear=0;
   function placeControls(w,h){
     unit=Math.max(.01,Math.min(1.3,w/736,h/350));
     // Translate the group as one, leaving stored coordinates and drag deltas intact.
-    const shift=Math.max(0,w*.06-18*unit);
+    // The editor permits an outer edge as close as 9 reference units.
+    const shift=Math.max(0,w*.06-18*unit,statusClear-9*unit);
     const layout=draft||saved;
     editor.dataset.split=layout.repair[0]<0||layout.turret[0]<0?'1':'0';
     for(const k of names){
@@ -5515,6 +5522,13 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
     doc.style.setProperty('--sky-logical-w',game.style.width);doc.style.setProperty('--sky-logical-h',game.style.height);
     doc.style.setProperty('--sky-center-x',frame.left+frame.width/2+'px');doc.style.setProperty('--sky-center-y',frame.top+frame.height/2+'px');
     const stage=document.getElementById('battleStage'),sw=stage.clientWidth,sh=stage.clientHeight;
+    const phone=lh<550&&(navigator.standalone===true||/iPhone|iPod/.test(navigator.userAgent||''));
+    const locked=rotate&&installed&&phone;
+    const topInset=locked?parseFloat(getComputedStyle(doc).getPropertyValue?.('--sky-status'))||0:0;
+    // The translucent iOS blur extends past the reported safe inset; it can also report zero at boot.
+    statusClear=locked?Math.min(sw*.115,Math.max(sw*.095,topInset+sw*.019)):0;
+    doc.style.setProperty('--sky-clear',statusClear+'px');
+    doc.dataset.skyStatus=locked?'1':'0';
     const caption=Math.min(22,Math.max(15,game.clientHeight*.05)),playH=sh-caption;
     stage.style.setProperty('--captionH',caption+'px');
     const mw=Math.max(1,Math.min(sw,playH*936/432)),mh=mw*432/936;
@@ -5523,7 +5537,7 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
     const fire=Math.max(1,Math.min(86,sh*.30,sw*.15)),skill=Math.max(1,Math.min(54,sh*.19,sw*.10));
     const joy=Math.max(1,Math.min(124,sh*.34,sw*.17));
     for(const [name,value] of Object.entries({'--edge':edge,'--control-gap':gap,'--fire-size':fire,'--skill-size':skill,'--joy-size':joy}))stage.style.setProperty(name,value+'px');
-    stage.skyStickX=Math.max(sw*.136,sw*.06+joy/2);
+    stage.skyStickX=Math.max(sw*.136,Math.max(sw*.06,statusClear)+joy/2);
     stage.style.setProperty('--stick-x',stage.skyStickX+'px');
     placeControls(sw,sh);
     // Cache control hit regions in playfield units only on resize.
