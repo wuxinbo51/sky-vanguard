@@ -18,8 +18,8 @@ LENGTH = 12 * SR
 T = np.arange(LENGTH) / SR
 WINDOW = round(.080 * SR)
 BAND = butter(2, (230, 7400), fs=SR, btype="band", output="sos")
-TRIAL = dict(shot=3, hit=2, shield=1.5, intercept=1.5, **{"break": 1.5})
-MUSIC_DROP = -2.5
+# Invert only the static changes from 0.16.9 when recreating the baseline.
+DELTA = dict(shot=3, hit=2, shield=1.5, intercept=1.5, **{"break": 1.5})
 
 
 def decode(file):
@@ -39,27 +39,34 @@ def dip(at, depth, wait, attack, release):
         1-(1-depth)*np.exp(-np.maximum(dt-wait, 0)/release)))
 
 
-def render(data, trial):
-    # Use the V0.16.8 score envelope. Keep the deepest attenuation when two overlap.
-    duck = np.ones(LENGTH)
-    for at, alert in data["ducks"]:
-        envelope = dip(at, .56 if alert else .79, .33 if alert else .13, .022, .14)
-        duck = np.minimum(duck, envelope)
+def render(data, live):
+    if live:
+        # Use the scheduled AudioParam values, including overlapping dips.
+        times, levels = np.array(data["musicCurve"]).T
+        assert np.all(np.diff(times) > 0)
+        gain = np.interp(T, times, levels, left=data["music"])
+    else:
+        gain = np.ones(LENGTH)*data["music"]
+        for at, alert in data["ducks"]:
+            envelope = dip(at, .56 if alert else .79, .33 if alert else .13, .022, .14)
+            gain = np.minimum(gain, data["music"]*envelope)
     effects = np.zeros((LENGTH, 2))
     shots = []
     for event in data["samples"]:
         key, at = event["kind"], event["at"]
         start = round(at * SR)
         x = np.frombuffer(base64.b64decode(event["pcm"]), dtype="<f4").reshape(-1, 2)
-        if trial:
-            x = x * (10 ** (TRIAL.get(key, 0)/20))
-            if key in TRIAL:
-                duck = np.minimum(duck, dip(at, 10**(MUSIC_DROP/20), .135, .012, .17))
+        if not live:
+            x = x / (10 ** (DELTA.get(key, 0)/20))
+        elif key == "kill":
+            times, levels = np.array(event["boost"]).T
+            # The gain ramp is exponential, i.e. linear in decibels.
+            x = x * np.exp(np.interp(at+np.arange(len(x))/SR, times, np.log(levels)))[:, None]
         if key == "shot":
             shots.append((start, reduced(x)[:WINDOW]))
         effects[start:start+len(x)] += x[:LENGTH-start]
     assert len(shots) == 16 and np.isfinite(effects).all() and abs(effects).max() < 1
-    return effects, shots, duck[:, None]*data["music"]
+    return effects, shots, gain[:, None]
 
 
 def gaps(sample, song):
@@ -85,7 +92,7 @@ def preview(file, mixes, song):
     clip *= .78/abs(clip).max()
     subprocess.run(["ffmpeg", "-n", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2",
                     "-i", "pipe:0", "-codec:a", "libmp3lame", "-b:a", "192k", "-metadata",
-                    "title=苍穹行动 · 0 秒当前混音 / 13 秒主炮增强试验", str(file)],
+                    "title=苍穹行动 · 0 秒 V0.16.9 对照 / 13 秒当前混音", str(file)],
                    input=clip.astype("<f4").tobytes(), check=True)
     out = decode(file)
     assert out.shape == clip.shape and np.max(abs(out)) < .95
@@ -99,8 +106,8 @@ def main():
     ap.add_argument("--preview", type=Path)
     args = ap.parse_args()
     data = json.loads(subprocess.check_output(["node", str(HERE/"render.cjs")]))
-    print("Build", data["version"], "| 80ms shot / music, 230–7400Hz mono, before compressor")
-    mixes = [render(data, trial) for trial in (False, True)]
+    print("Build", data["version"], "| V0.16.9 reference vs live, 80ms shot / music, 230–7400Hz mono, before compressor")
+    mixes = [render(data, live) for live in (False, True)]
     for at, strong in data["ducks"]:
         if strong:
             i = round(SR*at)

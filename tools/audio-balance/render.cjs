@@ -21,6 +21,19 @@ function render(entry) {
   const bus = {gain: {value: Number(code.match(/effects.gain.value=([.\d]+)/)[1])}};
   const music = Number(code.match(/const MUSIC_GAIN=([.\d]+)/)[1]);
   const samples = [], active = new Set(), ducks = [];
+  function automation(){
+    const events=[];
+    return {value:1,events,
+      cancelScheduledValues(t){while(events.length&&events.at(-1)[0]>=t)events.pop()},
+      setValueAtTime(v,t){events.push([t,v])},
+      linearRampToValueAtTime(v,t){events.push([t,v])},
+      exponentialRampToValueAtTime(v,t){events.push([t,v])},
+      setTargetAtTime(value,start,tau){
+        assert(!this.tail);this.tail={value,start,tau};
+      }
+    };
+  }
+  const musicBus={gain:automation()};
   const ac = {
     currentTime:0, state:'running',
     createBuffer(channels,frames,rate) {
@@ -30,9 +43,7 @@ function render(entry) {
     },
     createGain() {
       return {
-        gain: {value:1, setTargetAtTime(value,start,tau) {
-          assert(!this.tail); this.tail={value,start,tau};
-        }},
+        gain:automation(),
         connect(other) { this.bus=other }, disconnect(){}
       };
     },
@@ -41,7 +52,11 @@ function render(entry) {
         playbackRate:{value:1},connect(amp){this.amp=amp},disconnect(){},
         stop(){throw Error('Sequence unexpectedly exhausted the voice budget')},
         start(at) {
-          assert.equal(this.amp.bus,bus);
+          const kind=sequence[samples.length][1];
+          const stage=kind==='kill'?this.amp.bus:null;
+          assert.equal(stage?stage.bus:this.amp.bus,bus);
+          // Keep a reference until all same-frame shots have been processed.
+          const boost=stage?.gain.events;
           const {data}=this.buffer, gain=this.amp.gain, speed=this.playbackRate.value;
           const n=Math.ceil(data[0].length/speed), pcm=new Float32Array(n*2);
           for(let i=0;i<n;i++){
@@ -54,23 +69,24 @@ function render(entry) {
               pcm[2*i+c]=((1-f)*x[j]+f*(x[j+1]||0))*a*bus.gain.value;
             }
           }
-          samples.push({at,kind:sequence[samples.length][1],pcm:Buffer.from(pcm.buffer).toString('base64')});
+          samples.push({at,kind,boost,pcm:Buffer.from(pcm.buffer).toString('base64')});
           this.end=at+n/32000;active.add(this);
         }
       };
     }
   };
   const ctx={ac,window:{},atob,sound:true,audioBus:bus,document:{hidden:false},p:{tier:0},
-    duckMusic(strong=false){ducks.push([ac.currentTime,strong])}};
-  const block=code.slice(code.indexOf('const fxTrim='),code.indexOf('function say(s)'));
+    musicBus,musicSource:{},MUSIC_GAIN:music};
+  const block=code.slice(code.indexOf('const musicDips='),code.indexOf('function say(s)'));
   vm.runInNewContext(bank+block,ctx);
   for(const [t,key] of sequence){
     ac.currentTime=t;ctx.p.tier=t>6?3:0;
     for(const src of active)if(src.end<=t){src.onended?.();active.delete(src)}
     assert(ctx.sfx(key),key);
+    if(['kill','armor','base'].includes(key))ducks.push([t,key!=='kill']);
   }
   assert.equal(samples.length,sequence.length);
-  return {version,music,ducks,samples};
+  return {version,music,ducks,samples,musicCurve:musicBus.gain.events};
 }
 const recording=render('campaign.html');
 assert.deepEqual(recording,render('mobile-offline/index.html'));

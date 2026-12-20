@@ -136,7 +136,23 @@ return (async()=>{
  console.log('Frozen clock, silent meter, soft recovery, gesture fallback and muted/hidden states OK');
  warmScore();await settle();assert(cueCache.has('gold')&&cueCache.has('silver'));
  for(let i=0;i<20;i++){sfx('shot');ac.advance(.09);if(i%5===0)sfx('kill')}
- battleAlarm();assert(musicBus.gain.events.some(e=>e.value===MUSIC_GAIN*.56));playing('flight');
+ battleAlarm();assert(musicBus.gain.events.some(e=>Math.abs(e.value-MUSIC_GAIN*.56)<1e-6));playing('flight');
+ // The deeper warning survives a volley. Ducking recovers without a frame timer.
+ const levels=()=>musicBus.gain.events.filter(e=>e.at>=ac.currentTime).map(e=>e.value/MUSIC_GAIN);
+ const minimum=()=>Math.min(...levels());
+ const close=(a,b)=>assert(Math.abs(a-b)<1e-6,a+' vs '+b);
+ ac.advance(.07);sfx('shot');sfx('hit');sfx('kill');
+ close(minimum(),.56);close(levels().at(-1),1);
+ ac.advance(2);sfx('shot');sfx('kill');sfx('hit');
+ close(minimum(),10**(-2.5/20));close(levels().at(-1),1);
+ for(let i=0;i<50;i++){
+  ac.advance(.09);sfx('shot');sfx('hit');
+  close(minimum(),10**(-2.5/20));close(levels().at(-1),1)
+ }
+ assert(musicDips.length<16);
+ ac.advance(2);sfx('allyKill');assert.equal(levels().length,0);
+ sfx('armor');close(minimum(),.56);close(levels().at(-1),1);
+ console.log('Overlapping fire, hit, kill, ally and warning music levels OK');
  const off=positionOf(musicSource);pause();assert(!musicSource&&!scoreVoices.size);ac.advance(2);pause();playing('flight');assert(Math.abs(positionOf(musicSource)-off)<.01);
  visibility(true);assert.equal(state,'paused');assert(!musicSource);visibility(false);assert(!musicSource);pause();playing('flight');
  const old=ac;ac.state='interrupted';ac.onstatechange();assert(!musicSource);wakeAudio();await settle();assert(ac===old);playing('flight');
@@ -178,18 +194,19 @@ return (async()=>{
  // Exercise the shipped PCM, not the fallback oscillators.
  const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
  const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
- assert.equal(TRACE_VERSION,'0.16.9');
+ assert.equal(TRACE_VERSION,'0.16.10');
  const bank=window.skyFx167;
  assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
  assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
- const extra={shot:3.5,hit:5.5,shield:1.5,break:5,intercept:5,base:1.5,
+ const extra={shot:6.5,hit:7.5,shield:3,break:6.5,intercept:6.5,base:1.5,
   kill:1.5,dash:2,pickup:1.5,heal:1.5,repair:1.5};
  for(const [kind,variants] of Object.entries(bank)){
   const seen=new Set();
   for(let i=0;i<variants.length;i++){
    expectFX(kind,()=>assert(sfx(kind)));
-   const [{src,gain}]=fxVoices;
-   assert.equal(src.target,gain);assert.equal(gain.target,audioBus);
+   const [{src,gain,blast}]=fxVoices;
+   assert.equal(src.target,gain);assert.equal(gain.target,blast||audioBus);
+   assert.equal(!!blast,kind==='kill');if(blast)assert.equal(blast.target,audioBus);
    assert(Math.abs(20*Math.log10(gain.gain.value)+2.7-(extra[kind]||0))<1e-6);
    assert.equal(src.buffer.sampleRate,32000);
    assert(src.buffer.duration>.09&&src.buffer.duration<.7);
@@ -208,9 +225,9 @@ return (async()=>{
  const nearDB=(v,db)=>assert(Math.abs(trimDB(v)-db)<1e-6);
  const pitch=[];
  for(let tier=0;tier<=3;tier++){
-  p.tier=tier;expectFX('shot',()=>sfx('shot'));nearDB(newest(),3.5);
+  p.tier=tier;expectFX('shot',()=>sfx('shot'));nearDB(newest(),6.5);
   pitch.push(newest().src.playbackRate.value);
-  ac.advance(.19);sfx('shot');nearDB(newest(),2);assert.equal(kinds(),'shot')
+  ac.advance(.19);sfx('shot');nearDB(newest(),5);assert.equal(kinds(),'shot')
  }
  assert(pitch[0]===1&&pitch[0]>pitch[1]&&pitch[1]>pitch[2]&&pitch[2]>pitch[3]);
  p.tier=0;
@@ -223,8 +240,27 @@ return (async()=>{
  }
  expectFX('kill',()=>{sfx('allyKill');sfx('kill')});
  expectFX('kill',()=>{sfx('kill');sfx('allyKill')});
- expectFX('base,shot',()=>{sfx('base');sfx('shot')});nearDB(newest(),.5);
- ac.advance(1);sfx('shot');nearDB(newest(),3.5);ac.advance(1);
+ expectFX('base,shot',()=>{sfx('base');sfx('shot')});nearDB(newest(),3.5);
+ ac.advance(1);sfx('shot');nearDB(newest(),6.5);ac.advance(1);
+ const blastPeak=(v,db)=>{
+  const curve=v.blast.gain.events;
+  close(20*Math.log10(curve.at(-2).value),db);
+  close(curve.at(-2).at-v.start,.095);
+  close(curve.at(-1).at-v.start,.135);close(curve.at(-1).value,1);
+  close(v.gain.gain.events[0].value/v.gain.gain.value,.45)
+ };
+ blastPeak(mainKill,1.5);assert(!teamKill.blast);
+ for(const dt of [0,.045,.079,.08,.081,.19]){
+  for(const first of ['shot','kill']){
+   ac.advance(1);sfx(first);ac.advance(dt);sfx(first==='kill'?'shot':'kill');
+   const v=[...fxVoices].find(v=>v.kind==='kill');
+   blastPeak(v,dt<.08?3:1.5);
+   if(dt===0)close(20*Math.log10(v.blast.gain.events[0].value),3)
+  }
+ }
+ ac.advance(1);assert.equal(pendingBlasts.size,0);
+ sfx('base');sfx('shot');sfx('kill');nearDB(newest(),-1.5);blastPeak(newest(),3);
+ console.log('Personal explosion attack, 80 ms window in both orders, release and warning headroom OK');
  console.log('Tap, sustained fire, 4 tiers, assist priority, shortened tails and alert space OK');
  const pathCount=requests.length;
  for(let i=0;i<100;i++){
@@ -234,7 +270,9 @@ return (async()=>{
  ac.advance(1);assert.equal(fxVoices.size,0);assert.equal(fxBuffers.size,31);
  assert.equal(requests.length,pathCount);
  delete window.skyFx167;
- const beforeFallback=ac.live.size;sfx('shot');assert(ac.live.size>beforeFallback);
+ const beforeFallback=ac.live.size;sfx('kill');assert.equal(pendingBlasts.size,1);
+ const [fallback]=pendingBlasts.keys();sfx('shot');assert(ac.live.size>beforeFallback);
+ close(20*Math.log10(fallback.gain.events[0].value),3);assert.equal(pendingBlasts.size,0);
  window.skyFx167=bank;expectFX('shot',()=>sfx('shot'));
  console.log('All 31 PCM takes, gain trims, voice limit, buffer reuse and offline fallback OK');
  link=null;level=1;state='play';coopMode=false;reset();clearTouch();spawnCD=999;

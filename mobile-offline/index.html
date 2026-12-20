@@ -1206,7 +1206,7 @@ html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=l
 <section id="s21onlineLobby"><div class="online-head"><strong>在线玩家</strong><small>邀请组队</small></div><div class="link-list-scroll"><div id="s21onlinePlayers"></div></div><small class="link-privacy">队友可以看到你的游戏昵称</small></section>
 <section id="s21brief" hidden aria-label="双人任务"><small id="s21duoWorld"></small><strong id="s21duoMission"></strong><small id="s21duoTip"></small></section></div>
 <footer class="link-footer"><div class="link-secondary"><div id="s21linkSetup"><div class="link-code-entry" id="s21linkCodeEntry"><input id="s21linkCode" placeholder="输入 6 位房间码" enterkeyhint="go" maxlength="6" autocomplete="off" autocapitalize="characters" aria-label="备用房间码"><button type="button" id="s21linkJoin">加入房间</button></div></div><div id="s21linkRoom" hidden><strong id="s21linkRoomCode"></strong><button type="button" id="s21linkCopyCode">复制房间码</button></div><small id="s21linkActionHint">创建房间后邀请好友</small></div><button type="button" id="s21linkStart">创建房间</button></footer></section><section id="s21tracePanel" hidden aria-label="试玩记录"><div class="traceTop"><b>战斗回放</b><select id="s21traceSelect" aria-label="选择对局"></select><button id="s21traceClose">关闭</button></div><div id="s21traceStats"></div><canvas id="s21traceCanvas" width="936" height="432"></canvas><div class="traceBottom"><button id="s21tracePlay">播放</button><input type="range" id="s21traceSeek" min="0" max="0" value="0" step="1" aria-label="回放进度"><span id="s21traceTime">0s</span><button id="s21traceUpload" type="button">上传到云端</button><button id="s21traceExport">导出记录</button><button id="s21traceImport">导入</button><input id="s21traceFile" type="file" accept=".json,application/json" hidden></div><div id="s21cloudTrace" style="color:#a8dbef;font-size:11px;text-align:center">本机记录</div><div id="s21traceEvent">本机保存；匿名战斗记录默认云同步，可关闭。</div></section></main></div></div><script src="sky-rank.js?v=135"></script><script>
-(()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36;let N=15,p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0,attackPlan=[],streak=0,lastKillAt=-100,bestStreak=0,streakBonus=0;const FLIGHT_TIME=1.1,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicSource=null,musicOffset=0,musicOn=true,musicFailed=false,musicRetryAt=0,musicAttempts=0,lastDuckAt=-10;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;let link=null;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
+(()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36;let N=15,p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0,attackPlan=[],streak=0,lastKillAt=-100,bestStreak=0,streakBonus=0;const FLIGHT_TIME=1.1,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicSource=null,musicOffset=0,musicOn=true,musicFailed=false,musicRetryAt=0,musicAttempts=0;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;let link=null;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
  $('sound').dataset.audio=!sound?'off':repairPending?'repair':'on';
  $('sound').setAttribute('aria-label',!sound?'开启声音':repairPending?'恢复声音':'关闭声音');
  $('sound').textContent=!sound?'声音关':repairPending?'恢复声音':ac?.state==='running'?'声音开':'开启声音';
@@ -1242,7 +1242,7 @@ function connectAudio(){
  ac=next;audioBus=effects;musicBus=music;audioNoise=noise;meter=analyser;
  probe=!meter?null:meter.getFloatTimeDomainData?new Float32Array(meter.fftSize):new Uint8Array(meter.fftSize);
  pulseContext=null;softTried=false;retryProbeAt=0;
- musicFailed=false;musicRetryAt=0;musicAttempts=0;lastDuckAt=-10;resetProbe();
+ musicFailed=false;musicRetryAt=0;musicAttempts=0;musicDips.length=0;resetProbe();
  next.onstatechange=()=>{
   if(next!==ac||(pulseContext===next&&next.state==='suspended'))return;
   audioLabel();syncMusic();
@@ -1350,13 +1350,13 @@ function tapAudio(){
  }else if(ac?.state!=='running')void audio();
  else retryMusicOnGesture()
 }
-function beep(f=400,dur=.08,v=.035,end=f,type='triangle',delay=0){
+function beep(f=400,dur=.08,v=.035,end=f,type='triangle',delay=0,out=audioBus){
  if(!sound||document.hidden||!ac||!audioBus||ac.state!=='running')return;
- try{const t=ac.currentTime+delay,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+dur);a.gain.setValueAtTime(Math.max(.001,v*1.8),t);a.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(a);a.connect(audioBus);o.onended=()=>{o.disconnect();a.disconnect()};o.start(t);o.stop(t+dur+.01)}catch{}
+ try{const t=ac.currentTime+delay,o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(Math.max(30,end),t+dur);a.gain.setValueAtTime(Math.max(.001,v*1.8),t);a.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(a);a.connect(out);o.onended=()=>{o.disconnect();a.disconnect()};o.start(t);o.stop(t+dur+.01)}catch{}
 }
-function noiseHit(dur=.12,volume=.08,frequency=1200){
+function noiseHit(dur=.12,volume=.08,frequency=1200,out=audioBus){
  if(!sound||document.hidden||!ac||!audioBus||!audioNoise||ac.state!=='running')return;
- try{const t=ac.currentTime,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=audioNoise;filter.type='lowpass';filter.frequency.setValueAtTime(frequency,t);filter.frequency.exponentialRampToValueAtTime(180,t+dur);gain.gain.setValueAtTime(volume,t);gain.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(filter);filter.connect(gain);gain.connect(audioBus);src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect()};src.start(t);src.stop(t+dur)}catch{}
+ try{const t=ac.currentTime,src=ac.createBufferSource(),filter=ac.createBiquadFilter(),gain=ac.createGain();src.buffer=audioNoise;filter.type='lowpass';filter.frequency.setValueAtTime(frequency,t);filter.frequency.exponentialRampToValueAtTime(180,t+dur);gain.gain.setValueAtTime(volume,t);gain.gain.exponentialRampToValueAtTime(.001,t+dur);src.connect(filter);filter.connect(gain);gain.connect(out);src.onended=()=>{src.disconnect();filter.disconnect();gain.disconnect()};src.start(t);src.stop(t+dur)}catch{}
 }
 // 逐光之翼 • original stereo score. The browser controls routing and device volume.
 // Keep two long decoded tracks at most. The compressed set is under 4 MB.
@@ -1512,7 +1512,7 @@ function stopMusic(reset=false,fade=0){
  }
  musicSource=null;
  for(const v of [...scoreVoices])retireVoice(v,fade);
- if(reset){musicOffset=0;pausedCue='';lastDuckAt=-10}
+ if(reset){musicOffset=0;pausedCue='';musicDips.length=0}
  musicLabel()
 }
 function playCue(cue,buffer,lite){
@@ -1557,7 +1557,7 @@ function playCue(cue,buffer,lite){
   prev.gain.gain.setTargetAtTime(0,t,fade*.53);
   try{prev.src.stop(t+fade*2.7)}catch{retireVoice(prev)}
  }else{
-  musicBus.gain.cancelScheduledValues(now);musicBus.gain.setValueAtTime(MUSIC_GAIN,now);lastDuckAt=-10
+  musicBus.gain.cancelScheduledValues(now);musicBus.gain.setValueAtTime(MUSIC_GAIN,now);musicDips.length=0
  }
  scoreVoices.add(v);musicSource=v;pausedCue='';musicOffset=0;
  musicFailed=false;musicRetryAt=0;musicAttempts=0;musicLabel();
@@ -1585,16 +1585,43 @@ function medalMusic(won){
 function retryMusicOnGesture(){
  if(!musicSource&&musicAllowed())syncMusic()
 }
-function duckMusic(strong=false){
+// Use the deepest active dip, never multiply dips during a burst. Schedule
+// the envelope on the audio clock so neither frame drops nor pauses trap it.
+const musicDips=[];
+const fireDip={floor:10**(-2.5/20),attack:.012,hold:.135,release:.17};
+const killDip={floor:.79,attack:.022,hold:.13,release:.14};
+const alertDip={floor:.56,attack:.022,hold:.33,release:.14};
+const dipTimes=[0,.004,.008,.012,.018,.026,.036,.05,.072,.1,.13,.135,.15,.17,.195,.225,.26,.295,.33,.35,.38,.42,.47,.53,.6,.7,.82,1,1.24];
+function musicLevel(t){
+ let level=1;
+ for(const {start,profile} of musicDips){
+  const {floor,attack,hold,release}=profile,end=start+hold;
+  const value=t<end?floor+(1-floor)*Math.exp((start-t)/attack):1-(1-floor)*Math.exp((end-t)/release);
+  level=Math.min(level,value)
+ }
+ return level*MUSIC_GAIN
+}
+function duckMusic(kind){
  if(!musicSource||!musicBus||!ac)return;
- const t=ac.currentTime,gain=musicBus.gain;if(!strong&&t-lastDuckAt<.58)return;lastDuckAt=t;
- try{gain.cancelScheduledValues(t);gain.setTargetAtTime(MUSIC_GAIN*(strong ? .56 : .79),t,.022);gain.setTargetAtTime(MUSIC_GAIN,t+(strong ? .33 : .13),.14)}catch{}
+ const profile=kind==='armor'||kind==='base'?alertDip:kind==='kill'?killDip:fireDip;
+ const t=ac.currentTime,gain=musicBus.gain;
+ while(musicDips.length&&t-musicDips[0].start>=1.24)musicDips.shift();
+ if(musicDips.some(d=>d.profile===profile&&t-d.start<.01))return;
+ musicDips.push({start:t,profile});
+ try{
+  gain.cancelScheduledValues(t);
+  gain.setValueAtTime(musicLevel(t),t);
+  for(let i=1;i<dipTimes.length;i++){
+   const at=t+dipTimes[i];
+   gain.linearRampToValueAtTime(i===dipTimes.length-1?MUSIC_GAIN:musicLevel(at),at)
+  }
+ }catch{}
 }
 // The audition's dry samples have -2.7 dB of matching trim. The existing
 // effects bus already supplies the remaining .82 gain, independently of music.
 const fxTrim={hit:3,break:3,intercept:3,base:1.5};
 // Additional dB relative to 0.16.7. Never raise master, music or alerts.
-const fxLift={shot:2,hit:2.5,shield:1.5,break:2,intercept:2,kill:1.5,allyKill:-2.5,
+const fxLift={shot:5,hit:4.5,shield:3,break:3.5,intercept:3.5,kill:1.5,allyKill:-2.5,
  dash:2,flight:2,pickup:1.5,heal:1.5,repair:1.5};
 const shotRate=[1,.977,.94,.895];
 function effectLift(kind,now){
@@ -1608,6 +1635,40 @@ function effectLift(kind,now){
 }
 const fxBuffers=new Map(),fxTakes=new Map(),fxLast=new Map(),fxVoices=new Set();
 let pickupTone=0,lastAlarm='',guestPickups=0;
+// A separate gain multiplies only the first 95 ms of a personal explosion.
+// Its 40 ms return to unity leaves the original decay and support kills intact.
+const pendingBlasts=new Map();
+function blastAttack(node,start,now,overlap){
+ const g=node.gain,peak=10**((overlap?3:1.5)/20);
+ g.cancelScheduledValues(now);
+ if(now>start){
+  g.setValueAtTime(10**(1.5/20),now);
+  g.exponentialRampToValueAtTime(peak,now+.003)
+ }else g.setValueAtTime(peak,start);
+ g.setValueAtTime(peak,start+.095);
+ g.exponentialRampToValueAtTime(1,start+.135)
+}
+function blastOutput(start){
+ const node=ac.createGain(),overlap=start<(fxLast.get('shot')??-Infinity)+.08;
+ node.connect(audioBus);blastAttack(node,start,start,overlap);
+ if(!overlap)pendingBlasts.set(node,start);
+ return node
+}
+function combatMix(kind){
+ if(kind==='shot'||kind==='kill'){
+  // A snapshot or a collision can arrive before the shot in the same frame.
+  const now=ac.currentTime;
+  for(const [node,start] of pendingBlasts){
+   if(now<start+.08){
+    if(kind!=='shot')continue;
+    blastAttack(node,start,now,true)
+   }
+   pendingBlasts.delete(node)
+  }
+ }
+ if(kind==='shot'||kind==='hit'||kind==='shield'||kind==='break'||kind==='intercept'||
+    kind==='kill'||kind==='armor'||kind==='base')duckMusic(kind)
+}
 function readPcm(bytes,data,offset=0){
  for(let i=0;i<bytes.length;i+=2){
   const word=bytes.charCodeAt(i)|(bytes.charCodeAt(i+1)<<8);
@@ -1628,11 +1689,12 @@ function effectBuffer(take){
 }
 function retireEffect(v){
  fxVoices.delete(v);v.src.onended=null;
- try{v.src.disconnect();v.gain.disconnect()}catch{}
+ if(v.blast)pendingBlasts.delete(v.blast);
+ try{v.src.disconnect();v.gain.disconnect();v.blast?.disconnect()}catch{}
 }
 function stopEffects(){
  for(const v of fxVoices){try{v.src.stop()}catch{}retireEffect(v)}
- fxLast.clear();pickupTone=0
+ fxLast.clear();pendingBlasts.clear();pickupTone=0
 }
 function playEffect(kind,delay=0){
  if(!sound||document.hidden||!audioBus||ac?.state!=='running')return false;
@@ -1678,15 +1740,15 @@ function playEffect(kind,delay=0){
    const oldest=[...fxVoices].find(x=>x.kind!=='base'&&x.kind!=='armor')||fxVoices.values().next().value;
    try{oldest.src.stop()}catch{}retireEffect(oldest)
   }
-  src.connect(gain);gain.connect(audioBus);src.onended=()=>retireEffect(v);
+  if(kind==='kill')v.blast=blastOutput(v.start);
+  src.connect(gain);gain.connect(v.blast||audioBus);src.onended=()=>retireEffect(v);
   src.start(v.start);fxVoices.add(v);fxLast.set(kind,v.start);fxTakes.set(sample,(i+1)%voices.length);
   return true
  }catch{if(v)retireEffect(v);return false}
 }
 function sfx(kind){
  if(!sound||document.hidden||ac?.state!=='running'||!audioBus)return false;
- if(kind==='kill')duckMusic();
- if(kind==='armor'||kind==='base')duckMusic(true);
+ combatMix(kind);
  if(kind==='test'){
   sfx('shot');if(!playEffect('hit',.15))beep(900,.1,.07,1300,'triangle',.15);
   return
@@ -1697,7 +1759,10 @@ function sfx(kind){
  if(kind==='shot')fxLast.set('shot',ac.currentTime);
  if(kind==='shot'){beep(880,.058,.063*amp,205,'triangle');beep(260,.077,.078*amp,72,'sine');noiseHit(.024,.038*amp,2750)}
  if(kind==='hit'){beep(1510,.052,.067*amp,960,'triangle');noiseHit(.053,.082*amp,3150);beep(330,.061,.052*amp,120,'sine')}
- if(kind==='kill'||kind==='allyKill'){noiseHit(.28,.22*amp,1500);beep(125,.23,.16*amp,42,'triangle');beep(680,.09,.075*amp,950,'triangle',.05)}
+ if(kind==='kill'||kind==='allyKill'){
+  const out=kind==='kill'?blastOutput(ac.currentTime):audioBus;
+  noiseHit(.28,.22*amp,1500,out);beep(125,.23,.16*amp,42,'triangle',0,out);beep(680,.09,.075*amp,950,'triangle',.05,out)
+ }
  if(kind==='intercept'){beep(1400,.09,.075*amp,500,'triangle');noiseHit(.07,.07*amp,2400)}
  if(kind==='shield')beep(1420,.08,.052*amp,840,'sine');
  if(kind==='break'){noiseHit(.09,.085*amp,4100);beep(1680,.14,.07*amp,540,'triangle')}
@@ -1716,7 +1781,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.9';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.10';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
