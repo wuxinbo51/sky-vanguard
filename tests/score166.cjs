@@ -5,7 +5,8 @@ const vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const {execFileSync}=require('node:child_process'),assert=require('node:assert/strict');
 const {createCanvas,Image}=require('@napi-rs/canvas');
 const file=path.resolve(process.argv[2]||'campaign.html');
-const src=fs.readFileSync(file,'utf8').split('<script>')[1].split('</script>')[0];
+const html=fs.readFileSync(file,'utf8');
+const src=html.split('<script>')[1].split('</script>')[0];
 const session=src.match(/const session=({role,code,token:randomHex.*?});/)[1].replace("randomHex()","'test'");
 const noop=()=>{},els={},saved=new Map(),requests=[],listeners={};
 const el=id=>els[id]??=new Proxy({style:{setProperty:noop,removeProperty:noop},dataset:{},
@@ -36,7 +37,7 @@ class Context {
   return decoded
  }
  createBufferSource(){
-  const ctx=this;return {...node(),start(t=0,off=0){assert(t>=0&&off>=0);this.startAt=Math.max(t,ctx.currentTime);this.end=this.loop?Infinity:this.startAt+(this.buffer?.duration||.1)-off;ctx.live.add(this)},
+  const ctx=this;return {...node(),playbackRate:param(),start(t=0,off=0){assert(t>=0&&off>=0);this.startAt=Math.max(t,ctx.currentTime);this.end=this.loop?Infinity:this.startAt+(this.buffer?.duration||.1)-off;ctx.live.add(this)},
    stop(t=0){this.end=t;if(t<=ctx.currentTime)ctx.live.delete(this)}}
  }
  createOscillator(){return {...this.createBufferSource(),frequency:param()}}
@@ -62,6 +63,9 @@ const ctx={assert,console,URL,URLSearchParams,location:new URL('https://local.in
  visibility(hide){ctx.document.hidden=hide;listeners.visibilitychange.forEach(fn=>fn())}
 };
 ctx.window=ctx;
+ctx.atob=atob;
+const bankFile=html.match(/<script async src="([^"]*effects167[.]js)"><[/]script>/)[1];
+vm.runInNewContext(fs.readFileSync(path.join(path.dirname(file),bankFile),'utf8'),ctx);
 const checks=String.raw`
 return (async()=>{
  cloudEnabled=false;reset();campaignMenu();
@@ -127,6 +131,101 @@ return (async()=>{
  const fanfare=musicSource;applyLinkSnapshot(link,{...result,seq:result.seq+1});assert.equal(fanfare,musicSource);
  assert(requests.every(s=>s.includes('audio/sky166/')));
  console.log('Co-op host/guest transitions, duplicate snapshots, focus and single medal OK');
+ // Exercise the shipped PCM, not the fallback oscillators.
+ const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
+ const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
+ assert.equal(TRACE_VERSION,'0.16.7');
+ const bank=window.skyFx167;
+ assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
+ assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
+ const extra={hit:3,break:3,intercept:3,base:1.5};
+ for(const [kind,variants] of Object.entries(bank)){
+  const seen=new Set();
+  for(let i=0;i<variants.length;i++){
+   expectFX(kind,()=>assert(sfx(kind)));
+   const [{src,gain}]=fxVoices;
+   assert.equal(src.target,gain);assert.equal(gain.target,audioBus);
+   assert(Math.abs(20*Math.log10(gain.gain.value)+2.7-(extra[kind]||0))<1e-6);
+   assert.equal(src.buffer.sampleRate,32000);
+   assert(src.buffer.duration>.09&&src.buffer.duration<.7);
+   assert(!seen.has(src.buffer));seen.add(src.buffer);
+   for(let ch=0;ch<src.buffer.numberOfChannels;ch++){
+    const samples=src.buffer.getChannelData(ch);
+    assert(samples.every(x=>Number.isFinite(x)&&Math.abs(x)<1));
+    assert(samples.some(x=>Math.abs(x)>.025))
+   }
+  }
+ }
+ ac.advance(1);assert.equal(fxVoices.size,0);assert.equal(fxBuffers.size,31);
+ const pathCount=requests.length;
+ for(let i=0;i<100;i++){
+  for(const k of ['shot','kill','hit','break','intercept','pickup'])sfx(k);
+  ac.advance(.04);assert(fxVoices.size<=12)
+ }
+ ac.advance(1);assert.equal(fxVoices.size,0);assert.equal(fxBuffers.size,31);
+ assert.equal(requests.length,pathCount);
+ delete window.skyFx167;
+ const beforeFallback=ac.live.size;sfx('shot');assert(ac.live.size>beforeFallback);
+ window.skyFx167=bank;expectFX('shot',()=>sfx('shot'));
+ console.log('All 31 PCM takes, gain trims, voice limit, buffer reuse and offline fallback OK');
+ link=null;level=1;state='play';coopMode=false;reset();clearTouch();spawnCD=999;
+ const savedProgress=localStorage.getItem(CAMPAIGN_KEY);
+ $('music').onclick();assert(!musicOn&&!musicSource);
+ expectFX('shot',()=>shoot(p,'player'));
+ shots=[];walls=[];foes=[];time=1;
+ const pellet=(team,x,y,vx)=>({team,x,y,vx,vy:0,alt:0,r:4,life:2,bounce:0});
+ expectFX('intercept',()=>{
+  shots=[pellet('enemy',175,98,-210),pellet('player',160,98,475)];
+  interceptShots(.016);assert.equal(shots.length,0)
+ });
+ spawn(177);const target=foes[0];Object.assign(target,{x:177,y:110,shield:2,hp:2,cd:99,frozen:10});
+ const attack=()=>{shots=[pellet('player',target.x-7,target.y,475)];step(.016)};
+ for(const k of ['shield','break','hit','kill'])expectFX(k,attack);
+ assert.equal(kills,1);
+ expectFX('pickup',()=>{loot=[{x:p.x,y:p.y,life:1,value:1}];step(.016)});
+ const pickRates=[];
+ for(let i=0;i<3;i++){const v=[...fxVoices].at(-1);pickRates.push(v.src.playbackRate.value);ac.advance(.11);pickupSound(p)}
+ assert(pickRates[0]===1&&pickRates[1]>1&&pickRates[2]>pickRates[1]);
+ expectFX('dash',()=>dash());expectFX('',()=>dash());
+ p.boost=0;expectFX('flight',()=>toggle());assert.equal(p.alt,1);toggle();
+ p.inv=0;p.hp=2;p.energy=0;
+ expectFX('armor',()=>{shots=[pellet('enemy',p.x,p.y,0)];step(.016)});assert.equal(p.hp,1);
+ base.hp=3;base.shield=0;expectFX('base',()=>baseHit('enemy'));assert.equal(base.hp,2);
+ expectFX('',()=>remindDanger());
+ expectFX('armor',()=>{time+=4;remindDanger()});
+ expectFX('base',()=>{time+=4;remindDanger()});
+ expectFX('',()=>healPlane());p.energy=12;expectFX('heal',()=>healPlane());assert.equal(p.hp,3);
+ p.x=base.x+51;p.y=base.y;expectFX('repair',()=>repair());assert.equal(base.hp,3);
+ expectFX('',()=>{time+=4;remindDanger()});
+ expectFX('kill',()=>{sfx('kill');sfx('kill')});
+ pause();assert.equal(kinds(),'');pause();sfx('base');visibility(true);assert.equal(kinds(),'');
+ sfx('hit');assert.equal(kinds(),'');visibility(false);pause();
+ $('sound').onclick();assert(!sound);expectFX('',()=>sfx('hit'));
+ $('sound').onclick();await settle();assert(sound);assert.equal(kinds(),'hit,shot');
+ assert.equal(localStorage.getItem(CAMPAIGN_KEY),savedProgress);
+ console.log('Actual bullets, shields, explosions, warnings, skills, energy, mute, focus and save OK');
+ link=mock('host');Object.assign(link,{started:true,connected:true,round:1});coopMode=true;
+ reset();state='play';clearTouch();spawnCD=999;walls=[];
+ const open=snap();
+ link.actions.push('dash');updateRemotePilot(.016);const boosted=snap();
+ assert(boosted.guest.boost>0);
+ ally.hp=1;base.hp=2;time+=1;interceptCount=1;pickupSound(ally);
+ registerHit({team:'player',remote:true},{x:240,y:95,r:14},'break');const hurt=snap();
+ time+=1;ally.hp=3;base.hp=3;const fixed=snap();
+ time+=1;kills++;registerHit({team:'player',remote:true},{x:241,y:96,r:14},'kill');const down=snap();
+ const repeat=snap();
+ link=mock('guest');link.connected=true;state='ready';
+ expectFX('',()=>applyLinkSnapshot(link,open));
+ expectFX('dash',()=>applyLinkSnapshot(link,boosted));
+ expectFX('armor,base,break,intercept,pickup',()=>applyLinkSnapshot(link,hurt));
+ const alarmStart=k=>[...fxVoices].find(v=>v.kind===k).src.startAt;
+ assert(alarmStart('base')-alarmStart('armor')>.3);
+ expectFX('',()=>applyLinkSnapshot(link,hurt));
+ expectFX('heal,repair',()=>applyLinkSnapshot(link,fixed));
+ expectFX('kill',()=>applyLinkSnapshot(link,down));
+ expectFX('',()=>applyLinkSnapshot(link,repeat));
+ expectFX('',()=>applyLinkSnapshot(link,hurt));
+ console.log('Host and guest skills, alarms, simultaneous hits, stale and duplicate packets OK');
 })()
 `;
 vm.runInNewContext(src.slice(0,src.indexOf('reset();cloudInit()'))+'const mock=(role,code="TEST22")=>('+session+');'+checks+'})();',ctx)
