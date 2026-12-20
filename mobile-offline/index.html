@@ -1008,9 +1008,11 @@ html dialog#sky-rank-identity{padding-inline:var(--ui-side)}
 #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief{background:radial-gradient(ellipse at 76% 14%,#12334b,transparent 58%),linear-gradient(145deg,#173149,#041426)}
 #sky21 #s21debrief .r-sheet header{mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(transparent,#000 12% 86%,transparent);mask-composite:intersect;mix-blend-mode:screen}
 #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief:after{content:attr(data-duration);position:absolute;right:var(--ui-side);bottom:8%;font:600 min(1.9cqw,4cqh) var(--serif);color:#ffdfa0}
-#sky21 #s21overlay[data-wrap]{background:linear-gradient(transparent,#04182be6 50%,transparent);pointer-events:auto}
-#sky21 #s21overlay[data-wrap]>div{visibility:hidden}
-#sky21 #s21overlay[data-wrap]:after{content:attr(data-wrap);position:absolute;inset:36% 0;display:grid;place-items:center;text-align:center;white-space:pre-line;color:#ffe7a2;font:700 min(3.2cqw,7cqh)/1.55 var(--serif);text-shadow:0 2px 12px #010e20}
+#s21salute{display:none}
+#sky21 #s21overlay[data-wrap]{pointer-events:auto}
+#sky21 #s21overlay[data-wrap]>div{visibility:hidden;pointer-events:none!important}
+#sky21 #s21overlay[data-wrap][data-reveal]>div{visibility:visible}
+#sky21 #s21overlay[data-wrap] #s21salute{display:block;position:absolute;inset:0;width:100%;height:100%;z-index:100;touch-action:none;background:#061930}
 /* The three painted controls share an atlas but have separate hit boxes and pressed states. */
 #sky21 #s21overlay[data-home=flight]>div{background:radial-gradient(ellipse at 69% 85%,#304159,transparent 49%),linear-gradient(10deg,#03172a,#0b2437 48%,#081d33)}
 /* Keep the sky and its printed navigation cover in the same image coordinates. */
@@ -1171,7 +1173,7 @@ html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=l
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
  <div role="status" id="padNote"></div><div class="padLine"><button id="padReset">重置</button><button id="padCancel">取消</button><button id="padSave">保存</button></div>
- </div></section></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay" data-home="flight"><div><button id="openPads" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="15.5" cy="14" r="3.6"/><circle cx="7" cy="8" r="1.5"/><circle cx="7" cy="14" r="1.5"/></svg>按键布局</button><section id="s21debrief" aria-label="任务结算">
+ </div></section></div><div class="repairInfo" id="s21repairInfo" role="status"></div><button id="s21auto"></button><button id="s21restart"></button><div class="overlay" id="s21overlay" data-home="flight"><canvas id="s21salute" role="img" width="1" height="1"></canvas><div><button id="openPads" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="15.5" cy="14" r="3.6"/><circle cx="7" cy="8" r="1.5"/><circle cx="7" cy="14" r="1.5"/></svg>按键布局</button><section id="s21debrief" aria-label="任务结算">
  <div class="r-scene"><div id="s21rZone"></div><strong id="s21rMission"></strong><div id="s21rProgress"><i></i></div><small id="s21rSave"></small></div>
  <section class="r-sheet">
   <header><i class="r-emblem"></i><div><small id="s21rKind"></small><h2 id="s21rTitle"></h2></div></header>
@@ -1392,7 +1394,7 @@ function sfx(kind){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.4';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.5';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -3046,16 +3048,179 @@ function drawSupport(){
  for(const e of foes){if(!e.support)continue;circ(e.x,e.y,SUPPORT_RADIUS,'#6ee5a809','#90f7ba66');for(const v of foes){if(v===e||v.support||d(e,v)>SUPPORT_RADIUS)continue;g.strokeStyle='#8df7bf77';g.beginPath();g.moveTo(e.x,e.y);g.lineTo(v.x,v.y);g.stroke();circ(v.x,v.y,v.r+6,null,(v.supportBlockUntil||0)>time?'#94b6ac88':'#9affcb')}circ(e.x,e.y,e.r+10,null,'#a0ffca');g.fillStyle='#caffdf';g.textAlign='center';g.font='bold 12px system-ui';g.fillText('支援机 · 优先击毁',clamp(e.x,65,W-65),clamp(e.y+30,14,H-12))}
  g.restore()
 }
-let wrapTimer=0,resultReadyAt=0,freshPress=false;
+// Live battlefield under the approved two-piece victory / defeat artwork.
+let wrapTimer=0,resultReadyAt=0,freshPress=false,salute=null;
+const endAtlas=typeof Image==='function'?new Image():null;
+if(endAtlas)endAtlas.src='../art-v112/salute165.png';
 function resultLocked(){return performance.now()<resultReadyAt}
+function closeSalute(){
+ clearTimeout(wrapTimer);salute=null;
+ const el=$('overlay');delete el.dataset.wrap;delete el.dataset.reveal;
+}
 function battleOver(won,reason){
- const overlay=$('overlay'),limit=won?1400:1200;
- freshPress=false;resultReadyAt=performance.now()+limit;
- const outcome=!won?(reason||'防线失守'):aceDown?'敌方王牌已击落':level===8?'列车安全抵达':missionObjects.length?'目标完成 · 敌军肃清':'最后一波已击退';
+ closeSalute();
+ const overlay=$('overlay'),start=performance.now(),limit=won?2100:2200;
+ freshPress=false;resultReadyAt=start+limit;
+ const outcome=!won?(reason==='能源基地被摧毁'?'基地已被摧毁':reason||'防线失守'):aceDown?'敌方王牌已击落':level===8?'列车安全抵达':missionObjects.length?'目标完成 · 敌军肃清':'最后一波已击退';
  $('debrief').dataset.duration='战斗用时　'+Math.round(time)+' 秒';
- overlay.dataset.wrap=outcome+'\n'+(won?'任务达成':'任务未达成')+'　·　击落 '+kills+' / '+N;
- clearTimeout(wrapTimer);
- wrapTimer=setTimeout(()=>{delete overlay.dataset.wrap},limit);
+ const title=won?'任务达成':'任务未达成';
+ overlay.dataset.wrap=title+' · '+outcome;
+ $('salute').setAttribute('aria-label',overlay.dataset.wrap);
+ $('salute').style.opacity='1';
+ salute={won,title,outcome,start,limit,frame:-1,quiet:quietSignals.matches};
+ wrapTimer=setTimeout(closeSalute,limit);
+}
+function endSurface(w,h){
+ const el=document.createElement('canvas');el.width=w;el.height=h;return el
+}
+function freezeBattle(s,w,h){
+ // One capture per result, including the actual chapter sky behind the transparent playfield.
+ const sky=$('horizon'),bg=endSurface(w,h),b=bg.getContext('2d');
+ b.fillStyle='#0c3455';b.fillRect(0,0,w,h);
+ if(sky.width>0)b.drawImage(sky,0,0,w,h);
+ const k=Math.min(w/W,h/H);
+ b.drawImage(c,(w-W*k)/2,(h-H*k)/2,W*k,H*k);
+ const layer=endSurface(w,h),l=layer.getContext('2d');
+ l.filter='blur(1.65px)';l.drawImage(bg,-3,-3,w+6,h+6);l.filter='none';
+ l.fillStyle=s.won?'#03132840':'#07132596';l.fillRect(0,0,w,h);
+ const fade=l.createLinearGradient(0,0,0,h);
+ for(const [stop,a] of [[0,'10'],[.2,'15'],[.43,'9b'],[.54,'ab'],[.69,'55'],[.88,'00'],[1,'20']]){
+  fade.addColorStop(stop,'#001631'+a)
+ }
+ l.fillStyle=fade;l.fillRect(0,0,w,h);
+ return layer
+}
+function drawSalute(now){
+ const s=salute;if(!s||!$('overlay').dataset.wrap)return;
+ const el=$('salute'),elapsed=Math.max(0,now-s.start),remaining=s.limit-elapsed;
+ const ratio=el.clientWidth/el.clientHeight||W/H;
+ const w=Math.round(clamp(ratio*602,620,1680)),h=Math.round(w/ratio);
+ if(!Number.isFinite(h)||h<1||h>1280)return;
+ const frame=s.quiet?0:Math.floor(elapsed*.06);
+ if(remaining<290){
+  $('overlay').dataset.reveal='1';
+  el.style.opacity=String(s.quiet?1:clamp(remaining/290,0,1))
+ }
+ if(s.frame===frame&&el.width===w&&el.height===h)return;
+ if(!s.bg||w!==el.width||h!==el.height){
+  el.width=w;el.height=h;s.bg=freezeBattle(s,w,h)
+ }
+ s.frame=frame;
+ const b=el.getContext('2d');b.drawImage(s.bg,0,0);
+ b.save();b.translate(w/2,h/2);
+ const scale=Math.min(w/1100,h/602);b.scale(scale,scale);b.translate(0,-301);
+ paintSalute(b,s,s.quiet?1150:elapsed);
+ b.restore()
+}
+function paintSalute(b,s,ms){
+ const win=s.won,ink=win?'#ffcc72':'#ff7840',rim=win?'#fff1b0':'#dfebff',pi=Math.PI;
+ const phase=(start,span)=>clamp((ms-start)/span,0,1);
+ const ease=t=>1-(1-t)**3;
+ const unfold=ease(phase(0,510)),appear=ease(phase(145,300)),sweep=phase(440,575);
+ const atlas=endAtlas&&endAtlas.width===560&&endAtlas.height===472;
+ function glow(x,y,rx,ry,col,a){
+  b.save();b.translate(x,y);b.scale(rx,ry);
+  const z=b.createRadialGradient(0,0,0,0,0,1);
+  z.addColorStop(0,col);z.addColorStop(.28,col+'88');z.addColorStop(1,col+'00');
+  b.globalAlpha*=a;b.fillStyle=z;b.fillRect(-1,-1,2,2);b.restore()
+ }
+ function line(x,y,x2,y2,col,w){
+  b.beginPath();b.moveTo(x,y);b.lineTo(x2,y2);b.strokeStyle=col;b.lineWidth=w;b.stroke()
+ }
+ // Place the final beacon at the actual base. A pilot loss does not destroy the base.
+ for(const obj of targets()){
+  if(!win&&obj.hp>0)continue;
+  const x=(obj.x-W/2)*602/H,y=301+(obj.y-H/2)*602/H;
+  b.save();b.globalAlpha=unfold;
+  if(win){
+   b.globalCompositeOperation='lighter';
+   glow(x,y,85,52,'#ffac3d',.5);
+   for(const j of [-2,-1,0,1,2]){
+    b.save();b.translate(x+j*6,y-20);b.rotate(j*.193);
+    glow(0,-12,9,123+(j%2)*26,'#ffc652',.59);
+    glow(0,-7,2,95,'#fff2a9',.63);b.restore()
+   }
+   glow(x,y-29,23,87,'#ffe16e',.42);glow(x,y+22,86,3,'#ffcf61',.76)
+  }else{
+   glow(x,y,83,57,'#130d16',1);glow(x,y-11,42,38,'#150e1b',1);
+   for(let i=0;i<14;i++){
+    const t=(ms/1600+i/14)%1;
+    glow(x+14*Math.sin(t*5)+Math.cos(i*4)*8,y-16-t*103,18+t*25,22+t*25,'#161222',.85*(1-t))
+   }
+   for(let i=0;i<9;i++){
+    const t=(ms/670+i*.38)%1,dx=x+Math.cos(i*17)*23;
+    glow(dx,y+9-28*t,7,10+15*t,'#ff500c',1-t);glow(dx,y+10-29*t,3,8,'#ffbc45',1-t)
+   }
+  }
+  b.restore()
+ }
+ for(const sign of [-1,1]){
+  b.save();b.scale(sign,1);b.globalAlpha=unfold*.25;
+  const silk=b.createLinearGradient(202,0,606,0);
+  silk.addColorStop(0,'#ffffff00');silk.addColorStop(.48,win?'#58c6ff':'#ff692f');silk.addColorStop(1,'#ffffff00');
+  const offset=7*Math.sin(ms*.003);
+  b.beginPath();b.moveTo(190,318);b.bezierCurveTo(345,356+offset,385,251,627,355);
+  b.bezierCurveTo(415,282,368,348+offset,190,318);b.fillStyle=silk;b.fill();
+  b.beginPath();b.moveTo(230,320);b.bezierCurveTo(385,356-offset,399,261+offset,614,342);b.strokeStyle=silk;b.lineWidth=1.8;b.stroke();b.restore()
+ }
+ b.save();b.globalAlpha=unfold;
+ glow(0,209,244,168,win?'#ffa432':'#cb582a',win?.26:.16);
+ for(const side of [-1,1]){
+  const inner=win?264:285;
+  const beam=b.createLinearGradient(side*inner,0,side*495,0);
+  beam.addColorStop(0,rim);beam.addColorStop(1,rim+'00');
+  line(inner*side,273,side*(inner+235*appear),273,beam,1.5);
+  b.save();b.translate(side*inner,273);b.rotate(pi/4);b.strokeStyle=rim;b.lineWidth=2;b.strokeRect(-4,-4,8,8);b.restore();
+  // Sweep the outer feathers around their roots while the central jet stays upright.
+  if(atlas){
+   b.save();b.translate(side*45,win?200:191);
+   b.rotate(side*(1-unfold)*.48);b.scale(.48+.52*unfold,1);
+   const x=side<0?90:324;
+   b.drawImage(endAtlas,x,win?0:236,146,win?118:110,side<0?-145:-1,win?-87:-71,146,win?118:110);
+   b.restore()
+  }
+ }
+ if(atlas)b.drawImage(endAtlas,236,win?0:236,88,win?118:110,-44,win?113:120,88,win?118:110);
+ else{b.fillStyle=rim;b.textAlign='center';b.font='bold 19px Georgia';b.fillText('S K Y   V A N G U A R D',0,204)}
+ if(win){glow(0,226,74,9,'#ffca63',.65);glow(0,226,6,33,'#fff5bb',.9)}
+ const flash=win?130:211;
+ glow(0,flash,95,3,rim,.92);glow(0,flash,3,38,rim,.91);glow(0,flash,26,26,ink,.75);
+ b.restore();
+ b.save();b.globalAlpha=appear;b.translate(0,16*(1-appear));
+ b.shadowColor=appear>.2?'#001022':'transparent';b.shadowBlur=10;b.shadowOffsetY=4;
+ if(atlas){
+  const iy=win?128:356,ih=win?100:110;
+  b.drawImage(endAtlas,0,iy,560,ih,-280,232,560,ih);
+  b.shadowColor='transparent';b.shadowBlur=b.shadowOffsetY=0;
+  if(sweep>0&&sweep<1){
+   if(!s.shine)s.shine=endSurface(560,110);
+   const k=s.shine.getContext('2d'),x=sweep*750-95;
+   k.clearRect(0,0,560,110);k.drawImage(endAtlas,0,iy,560,ih,0,0,560,ih);
+   k.globalCompositeOperation='source-in';
+   const bar=k.createLinearGradient(x-78,0,x+49,57);
+   bar.addColorStop(0,'#fffaff00');bar.addColorStop(.58,'#fffcebda');bar.addColorStop(1,'#fffaff00');
+   k.fillStyle=bar;k.fillRect(0,0,560,110);k.globalCompositeOperation='source-over';
+   b.drawImage(s.shine,-280,232)
+  }
+ }else{
+  b.fillStyle=rim;b.font='900 94px "Songti SC",serif';b.textAlign='center';b.fillText(s.title,0,313,526)
+ }
+ b.restore();
+ b.save();b.globalAlpha=appear;
+ const trail=b.createLinearGradient(-302,0,302,0);
+ for(const [n,v] of [[0,ink+'00'],[.33,ink],[.5,'#fffce5'],[.67,ink],[1,ink+'00']])trail.addColorStop(n,v);
+ b.beginPath();b.moveTo(-302,365);b.quadraticCurveTo(0,297,302,365);b.strokeStyle=trail;b.lineWidth=2;b.stroke();
+ glow(0,332,138,7,ink,.62);glow(0,332,16,12,'#fff9df',.9);
+ b.restore();
+ b.save();b.globalAlpha=ease(phase(310,230));b.textAlign='center';b.fillStyle='#fff9ed';
+ if('letterSpacing' in b)b.letterSpacing='2px';
+ b.font='bold 32px "Songti SC","Noto Serif CJK SC",serif';b.shadowBlur=7;b.shadowColor=ms>310?'#041125':'transparent';
+ b.fillText(s.outcome,0,378,740);b.restore();
+ if(!s.quiet)for(let i=0;i<44;i++){
+  const t=(ms/1580+i*.618)%1,x=(i%2?1:-1)*(95+i*157%390+t*54),y=385-i*87%246-t*67;
+  if(y>222&&y<387&&Math.abs(x)<296)continue;
+  b.save();b.globalAlpha=Math.sin(pi*t)*appear*.86*(1-phase(1250,620));line(x,y,x+1+i%4,y-2,ink,1+i%2);b.restore()
+ }
 }
 // A tap begun before the report became visible must never activate it on release.
 document.addEventListener('pointerdown',e=>{
@@ -3070,7 +3235,7 @@ document.addEventListener('click',e=>{
  freshPress=false
 },true);
 function clearDebrief(){
- clearTimeout(wrapTimer);delete $('overlay').dataset.wrap;resultReadyAt=0;freshPress=false;
+ closeSalute();resultReadyAt=0;freshPress=false;
  const el=$('overlay');delete el.dataset.result;delete el.dataset.tools;
 }
 function debrief(kind,reason=''){
@@ -4858,7 +5023,7 @@ g.restore()}for(let l of loot){let y=l.y+Math.sin(time*5)*2;circ(l.x,y,10,'#183d
  worldArt.textAt(label,hx,below?hy+20:hy-6,color,12);
  g.restore()}});if(ally?.hp>0){plane(ally,false);circ(ally.x,ally.y,22,null,'#a0ffd4');g.font='bold 12px system-ui';g.textAlign='center';g.fillStyle='#c1ffdc';g.fillText((link?'真人队友 '+ally.hp+'/4'+(ally.alt?' · 高空':''):'AI僚机 '+ally.hp+'/3'),ally.x,clamp(ally.y-27,14,H-10))}if(p.hp>0){if(aimGuide&&foes.includes(aimGuide.e)&&!p.alt){const e=aimGuide.e;g.save();const firing=fire||keys.Space;g.strokeStyle=firing?'#9dfff6':'#90eaff';g.lineWidth=firing?2:1.35;
  if(firing&&d(e,aimGuide.point)>e.r+6){const lead=aimGuide.point;circ(lead.x,lead.y,3.2,'#06203d','#9dfff6')}
- const rr=e.r+(firing?5:8);for(let i=0;i<4;i++){let a=i*Math.PI/2;g.beginPath();g.arc(e.x,e.y,rr,a+.25,a+1.12);g.stroke()}g.restore()}drawPilot();drawFireCue();g.save();const hx=clamp(p.x,24,W-24),hy=clamp(p.y+25,8,H-10);for(let i=0;i<4;i++){g.fillStyle=i<p.hp?(p.hp===1?'#ff7565':p.hp===2?'#ffc57c':'#8af4c5'):'#17303c';g.fillRect(hx-21+i*11,hy,9,5);g.strokeStyle='#d8f3fc80';g.strokeRect(hx-21+i*11,hy,9,5)}if(p.hp===1){g.textAlign='center';g.font='bold 15px system-ui';g.lineWidth=3;g.strokeStyle='#172536';const warning=(stormFree()||p.energy>=4)?'危险！可回血':'危险！';g.strokeText(warning,hx,clamp(p.y-38,17,H-10));g.fillStyle=(stormFree()||p.energy>=4)?'#baffc8':'#ffaf93';g.fillText(warning,hx,clamp(p.y-38,17,H-10))}g.restore()}if(Array.isArray(pads)&&state==="play")drawPadHints(pads);for(const o of [p,ally,...foes])drawPowerState(o);for(let b of shots){if(b.heavy){g.save();g.shadowBlur=9;g.shadowColor='#ff7b40';circ(b.x,b.y,9,'#ff6e45','#ffe2a0');g.shadowBlur=0;circ(b.x,b.y,4,'#fff3c2');for(let i=0;i<3;i++){g.fillStyle=i<b.armor?'#ffdb94':'#603d32';g.fillRect(b.x-8+i*6,b.y-13,5,3);}g.restore();continue;}if(worldArt.active){worldArt.tracer(b)}else{let a=Math.atan2(b.vy,b.vx);g.strokeStyle=b.team==='enemy'?'#ff9873':b.reflected?'#bcffff':b.alt?'#b2d5ff':'#84f0ff';g.lineWidth=b.reflected?6:4;g.lineCap='round';g.beginPath();g.moveTo(b.x-Math.cos(a)*9,b.y-Math.sin(a)*9);g.lineTo(b.x,b.y);g.stroke();circ(b.x,b.y,2,'#f5ffff')}}drawImpact();drawTempo();drawThreats();drawArc();for(let f of fx){g.globalAlpha=clamp(f.life/f.max,0,1);circ(f.x,f.y,f.r,f.col)}g.globalAlpha=1;drawMarkers();for(const f of floaters){g.save();g.globalAlpha=clamp(f.life/f.max*2,0,1);g.textAlign='center';g.font='bold 16px system-ui';g.lineWidth=3;g.strokeStyle='#142637';const yy=clamp(f.y-24-(1-f.life/f.max)*30,16,H-8),xx=clamp(f.x,50,W-50);g.strokeText(f.label,xx,yy);g.fillStyle=f.color;g.fillText(f.label,xx,yy);g.restore()}g.restore();if(noteT>0&&state==='play'){g.font='bold 14px system-ui';let w=g.measureText(note).width+22;g.fillStyle='#102536ed';g.fillRect(W/2-w/2,39,w,26);g.textAlign='center';g.fillStyle=note.includes('误伤')?'#ffb38d':'#ffe1a5';g.fillText(note,W/2,57)}}function loop(t){let dt=Math.min(.032,(t-last)/1000);last=t;if(state==='play'&&link?.role!=='guest'&&(!link||!link.started||t-link.lastInput<1800)){step(dt);traceCapture()}linkTick(t);drawLinkFrame(t,Math.max(0,dt));drawLinkBadge();traceTick(t);if(root.isConnected)requestAnimationFrame(loop)}function pause(){if(link){say('联机战斗不可单方暂停 · 可返回大厅退出');return}if(state==='play'){traceEvent('pause');traceCapture(true);traceStore();state='paused';$('upgrade').hidden=true;stopMusic();clearTouch();keys={};joy=[0,0];fire=false;$('campaignMenu').hidden=false;$('title').textContent='战斗暂停';$('desc').textContent='可以随时继续，也可返回关卡选择退出本局';$('start').textContent='继续战斗';$('overlay').style.display='grid';$('pause').dataset.resume='1';$('pause').textContent='继续';debrief('pause')}else if(state==='paused'){clearDebrief();state='play';$('upgrade').hidden=!upgradeChoices.length;void audio();syncMusic();traceEvent('resume');$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';c.focus({preventScroll:true})}}$('start').onclick=()=>state==='paused'?pause():start();$('restart').onclick=start;$('pause').onclick=pause;$('full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.getElementById('visibleViewport').requestFullscreen)document.getElementById('visibleViewport').requestFullscreen().catch(()=>say('当前窗口不支持全屏'));else say('当前窗口不支持全屏')}catch{say('当前窗口不支持全屏')}};$('auto').onclick=()=>{auto=!auto;$('auto').textContent='自动射击：'+(auto?'开':'关');c.focus({preventScroll:true})};const heightButton=$('height');let lastHeightPress=-10000;function pressFlight(source){traceEvent('flight_input',{source,p:coord(p),alt:p.alt,cooldown:q(p.flightCD)});toggle()}heightButton.onpointerdown=e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();e.stopPropagation();lastHeightPress=performance.now();heightButton.classList.add('pressed');try{heightButton.setPointerCapture(e.pointerId)}catch{}pressFlight('pointerdown')};heightButton.onpointerup=heightButton.onpointercancel=heightButton.onlostpointercapture=()=>heightButton.classList.remove('pressed');heightButton.onclick=e=>{if(performance.now()-lastHeightPress<850||e.detail>0)return;pressFlight('click')};$('repair').onclick=()=>{repair();c.focus({preventScroll:true})};$('turret').onclick=build;function canTapHeal(from){return state==='play'&&(from==='button'||emergencyHealReady(p.hp,stormFree()?4:p.energy,!(p.frozen>0)))}
+ const rr=e.r+(firing?5:8);for(let i=0;i<4;i++){let a=i*Math.PI/2;g.beginPath();g.arc(e.x,e.y,rr,a+.25,a+1.12);g.stroke()}g.restore()}drawPilot();drawFireCue();g.save();const hx=clamp(p.x,24,W-24),hy=clamp(p.y+25,8,H-10);for(let i=0;i<4;i++){g.fillStyle=i<p.hp?(p.hp===1?'#ff7565':p.hp===2?'#ffc57c':'#8af4c5'):'#17303c';g.fillRect(hx-21+i*11,hy,9,5);g.strokeStyle='#d8f3fc80';g.strokeRect(hx-21+i*11,hy,9,5)}if(p.hp===1){g.textAlign='center';g.font='bold 15px system-ui';g.lineWidth=3;g.strokeStyle='#172536';const warning=(stormFree()||p.energy>=4)?'危险！可回血':'危险！';g.strokeText(warning,hx,clamp(p.y-38,17,H-10));g.fillStyle=(stormFree()||p.energy>=4)?'#baffc8':'#ffaf93';g.fillText(warning,hx,clamp(p.y-38,17,H-10))}g.restore()}if(Array.isArray(pads)&&state==="play")drawPadHints(pads);for(const o of [p,ally,...foes])drawPowerState(o);for(let b of shots){if(b.heavy){g.save();g.shadowBlur=9;g.shadowColor='#ff7b40';circ(b.x,b.y,9,'#ff6e45','#ffe2a0');g.shadowBlur=0;circ(b.x,b.y,4,'#fff3c2');for(let i=0;i<3;i++){g.fillStyle=i<b.armor?'#ffdb94':'#603d32';g.fillRect(b.x-8+i*6,b.y-13,5,3);}g.restore();continue;}if(worldArt.active){worldArt.tracer(b)}else{let a=Math.atan2(b.vy,b.vx);g.strokeStyle=b.team==='enemy'?'#ff9873':b.reflected?'#bcffff':b.alt?'#b2d5ff':'#84f0ff';g.lineWidth=b.reflected?6:4;g.lineCap='round';g.beginPath();g.moveTo(b.x-Math.cos(a)*9,b.y-Math.sin(a)*9);g.lineTo(b.x,b.y);g.stroke();circ(b.x,b.y,2,'#f5ffff')}}drawImpact();drawTempo();drawThreats();drawArc();for(let f of fx){g.globalAlpha=clamp(f.life/f.max,0,1);circ(f.x,f.y,f.r,f.col)}g.globalAlpha=1;drawMarkers();for(const f of floaters){g.save();g.globalAlpha=clamp(f.life/f.max*2,0,1);g.textAlign='center';g.font='bold 16px system-ui';g.lineWidth=3;g.strokeStyle='#142637';const yy=clamp(f.y-24-(1-f.life/f.max)*30,16,H-8),xx=clamp(f.x,50,W-50);g.strokeText(f.label,xx,yy);g.fillStyle=f.color;g.fillText(f.label,xx,yy);g.restore()}g.restore();if(noteT>0&&state==='play'){g.font='bold 14px system-ui';let w=g.measureText(note).width+22;g.fillStyle='#102536ed';g.fillRect(W/2-w/2,39,w,26);g.textAlign='center';g.fillStyle=note.includes('误伤')?'#ffb38d':'#ffe1a5';g.fillText(note,W/2,57)}}function loop(t){let dt=Math.min(.032,(t-last)/1000);last=t;if(state==='play'&&link?.role!=='guest'&&(!link||!link.started||t-link.lastInput<1800)){step(dt);traceCapture()}linkTick(t);drawLinkFrame(t,Math.max(0,dt));drawLinkBadge();if(salute)drawSalute(performance.now());traceTick(t);if(root.isConnected)requestAnimationFrame(loop)}function pause(){if(link){say('联机战斗不可单方暂停 · 可返回大厅退出');return}if(state==='play'){traceEvent('pause');traceCapture(true);traceStore();state='paused';$('upgrade').hidden=true;stopMusic();clearTouch();keys={};joy=[0,0];fire=false;$('campaignMenu').hidden=false;$('title').textContent='战斗暂停';$('desc').textContent='可以随时继续，也可返回关卡选择退出本局';$('start').textContent='继续战斗';$('overlay').style.display='grid';$('pause').dataset.resume='1';$('pause').textContent='继续';debrief('pause')}else if(state==='paused'){clearDebrief();state='play';$('upgrade').hidden=!upgradeChoices.length;void audio();syncMusic();traceEvent('resume');$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';c.focus({preventScroll:true})}}$('start').onclick=()=>state==='paused'?pause():start();$('restart').onclick=start;$('pause').onclick=pause;$('full').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.getElementById('visibleViewport').requestFullscreen)document.getElementById('visibleViewport').requestFullscreen().catch(()=>say('当前窗口不支持全屏'));else say('当前窗口不支持全屏')}catch{say('当前窗口不支持全屏')}};$('auto').onclick=()=>{auto=!auto;$('auto').textContent='自动射击：'+(auto?'开':'关');c.focus({preventScroll:true})};const heightButton=$('height');let lastHeightPress=-10000;function pressFlight(source){traceEvent('flight_input',{source,p:coord(p),alt:p.alt,cooldown:q(p.flightCD)});toggle()}heightButton.onpointerdown=e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();e.stopPropagation();lastHeightPress=performance.now();heightButton.classList.add('pressed');try{heightButton.setPointerCapture(e.pointerId)}catch{}pressFlight('pointerdown')};heightButton.onpointerup=heightButton.onpointercancel=heightButton.onlostpointercapture=()=>heightButton.classList.remove('pressed');heightButton.onclick=e=>{if(performance.now()-lastHeightPress<850||e.detail>0)return;pressFlight('click')};$('repair').onclick=()=>{repair();c.focus({preventScroll:true})};$('turret').onclick=build;function canTapHeal(from){return state==='play'&&(from==='button'||emergencyHealReady(p.hp,stormFree()?4:p.energy,!(p.frozen>0)))}
 function pressHeal(e,from){if(!canTapHeal(from))return;if(e.cancelable)e.preventDefault();e.stopPropagation();const now=performance.now();if(now-lastHealTouch<450)return;lastHealTouch=now;healPlane(from)}
 for(const [el,from] of [[$('heal'),'button'],[$('repairInfo'),'emergency_strip']]){
  el.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;pressHeal(e,from)});
