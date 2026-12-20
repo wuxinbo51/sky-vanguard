@@ -1539,6 +1539,19 @@ function duckMusic(strong=false){
 // The audition's dry samples have -2.7 dB of matching trim. The existing
 // effects bus already supplies the remaining .82 gain, independently of music.
 const fxTrim={hit:3,break:3,intercept:3,base:1.5};
+// Additional dB relative to 0.16.7. Never raise master, music or alerts.
+const fxLift={shot:2,hit:2.5,shield:1.5,break:2,intercept:2,kill:1.5,allyKill:-2.5,
+ dash:2,flight:2,pickup:1.5,heal:1.5,repair:1.5};
+const shotRate=[1,.977,.94,.895];
+function effectLift(kind,now){
+ let db=fxLift[kind]||0;
+ if(kind==='shot'&&now-(fxLast.get('shot')??-Infinity)>.38)db+=1.5;
+ // Keep the warning recognizable on a mono phone speaker.
+ if(kind==='shot'||kind==='kill'||kind==='allyKill'){
+  if(now<(fxLast.get('armor')??-Infinity)+.30||now<(fxLast.get('base')??-Infinity)+.55)db-=3
+ }
+ return db
+}
 const fxBuffers=new Map(),fxTakes=new Map(),fxLast=new Map(),fxVoices=new Set();
 let pickupTone=0,lastAlarm='',guestPickups=0;
 function readPcm(bytes,data,offset=0){
@@ -1569,7 +1582,8 @@ function stopEffects(){
 }
 function playEffect(kind,delay=0){
  if(!sound||document.hidden||!audioBus||ac?.state!=='running')return false;
- const voices=window.skyFx167?.[kind==='flight'?'dash':kind];
+ const sample=kind==='flight'?'dash':kind==='allyKill'?'kill':kind;
+ const voices=window.skyFx167?.[sample];
  if(!voices?.length)return false;
  const now=ac.currentTime,gap=now-(fxLast.get(kind)??-Infinity);
  // Merge coincident hits of the same type, e.g. a single cascading explosion.
@@ -1579,24 +1593,39 @@ function playEffect(kind,delay=0){
   const other=kind==='base'?'armor':'base',prev=fxLast.get(other)??-Infinity;
   delay=Math.min(.48,Math.max(0,prev+(other==='armor' ? .31 : .48)-now))
  }
- const i=fxTakes.get(kind)||0;
+ // Give a same-frame personal kill priority whichever collision resolves first.
+ if(kind==='allyKill'){
+  if(now-(fxLast.get('kill')??-Infinity)<.14)return true;
+  delay=.025
+ }else if(kind==='kill'){
+  for(const other of fxVoices)if(other.kind==='allyKill'&&other.start>=now){
+   try{other.src.stop()}catch{}retireEffect(other)
+  }
+ }
+ const i=fxTakes.get(sample)||0;
  let v;
  try{
   const buffer=effectBuffer(voices[i]);
   const src=ac.createBufferSource(),gain=ac.createGain();
-  v={src,gain,kind};src.buffer=buffer;
+  v={src,gain,kind,start:now+delay};src.buffer=buffer;
+  if(kind==='shot')src.playbackRate.value=shotRate[p?.tier]||1;
   if(kind==='flight')src.playbackRate.value=.8;
   if(kind==='pickup'){
    pickupTone=gap<.65?Math.min(2,pickupTone+1):0;
    src.playbackRate.value=[1,1.259921,1.498307][pickupTone]
   }
-  gain.gain.value=10**(((fxTrim[kind]||0)-2.7)/20);
+  const amp=10**(((fxTrim[kind]||0)-2.7+effectLift(kind,now))/20);
+  gain.gain.value=amp;
+  if(sample==='kill'){
+   // Preserve the attack, then clear the space for the next hit.
+   gain.gain.setTargetAtTime(amp*(kind==='kill' ? .45 : .26),v.start+.095,.05)
+  }
   if(fxVoices.size>=12){
    const oldest=[...fxVoices].find(x=>x.kind!=='base'&&x.kind!=='armor')||fxVoices.values().next().value;
    try{oldest.src.stop()}catch{}retireEffect(oldest)
   }
   src.connect(gain);gain.connect(audioBus);src.onended=()=>retireEffect(v);
-  src.start(now+delay);fxVoices.add(v);fxLast.set(kind,now+delay);fxTakes.set(kind,(i+1)%voices.length);
+  src.start(v.start);fxVoices.add(v);fxLast.set(kind,v.start);fxTakes.set(sample,(i+1)%voices.length);
   return true
  }catch{if(v)retireEffect(v);return false}
 }
@@ -1610,17 +1639,19 @@ function sfx(kind){
  }
  if(playEffect(kind))return true;
  // Immediate procedural feedback while the shared sample bank loads or if offline.
- if(kind==='shot'){beep(880,.058,.063,205,'triangle');beep(260,.077,.078,72,'sine');noiseHit(.024,.038,2750)}
- if(kind==='hit'){beep(1510,.052,.067,960,'triangle');noiseHit(.053,.082,3150);beep(330,.061,.052,120,'sine')}
- if(kind==='kill'){noiseHit(.28,.22,1500);beep(125,.23,.16,42,'triangle');beep(680,.09,.075,950,'triangle',.05)}
- if(kind==='intercept'){beep(1400,.09,.075,500,'triangle');noiseHit(.07,.07,2400)}
- if(kind==='shield')beep(1420,.08,.052,840,'sine');
- if(kind==='break'){noiseHit(.09,.085,4100);beep(1680,.14,.07,540,'triangle')}
- if(kind==='dash')beep(180,.15,.05,700);
- if(kind==='flight')beep(440,.13,.05,820);
- if(kind==='pickup')beep(860,.1,.05,1200);
- if(kind==='heal')beep(660,.18,.06,1100);
- if(kind==='repair'){beep(523,.12,.06,780);beep(880,.17,.055,1200,'triangle',.11)}
+ const amp=10**(effectLift(kind,ac.currentTime)/20);
+ if(kind==='shot')fxLast.set('shot',ac.currentTime);
+ if(kind==='shot'){beep(880,.058,.063*amp,205,'triangle');beep(260,.077,.078*amp,72,'sine');noiseHit(.024,.038*amp,2750)}
+ if(kind==='hit'){beep(1510,.052,.067*amp,960,'triangle');noiseHit(.053,.082*amp,3150);beep(330,.061,.052*amp,120,'sine')}
+ if(kind==='kill'||kind==='allyKill'){noiseHit(.28,.22*amp,1500);beep(125,.23,.16*amp,42,'triangle');beep(680,.09,.075*amp,950,'triangle',.05)}
+ if(kind==='intercept'){beep(1400,.09,.075*amp,500,'triangle');noiseHit(.07,.07*amp,2400)}
+ if(kind==='shield')beep(1420,.08,.052*amp,840,'sine');
+ if(kind==='break'){noiseHit(.09,.085*amp,4100);beep(1680,.14,.07*amp,540,'triangle')}
+ if(kind==='dash')beep(180,.15,.05*amp,700);
+ if(kind==='flight')beep(440,.13,.05*amp,820);
+ if(kind==='pickup')beep(860,.1,.05*amp,1200);
+ if(kind==='heal')beep(660,.18,.06*amp,1100);
+ if(kind==='repair'){beep(523,.12,.06*amp,780);beep(880,.17,.055*amp,1200,'triangle',.11)}
  if(kind==='armor'){beep(934,.11,.06,748,'sine');beep(934,.11,.06,748,'sine',.138)}
  if(kind==='base'){beep(330,.27,.07,320);beep(247,.27,.07,240,'triangle',.25)}
  return false
@@ -1631,7 +1662,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.7';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.8';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -4472,7 +4503,7 @@ function spawn(overrideLane=null){const wave=Math.min(attackPlan.length-1,Math.f
   runner.bounty=time+6;runner.prize=wave===2?'split':'shock';
   say(wave===2?'6 秒内击落金标机 · 夺取三向火力':'6 秒内击落金标机 · 释放电磁脉冲')
  }
- traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');const warned=(base.hp===2||base.hp===1)&&battleAlarm('base');shake=7;burst(base.x,base.y,'#ff986b',18);if(!warned)beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other'){if(level<=5&&e.rival)rivalDown(e);wingDown(e,team);
+ traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');const warned=(base.hp===2||base.hp===1)&&battleAlarm('base');shake=7;burst(base.x,base.y,'#ff986b',18);if(!warned)beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other',remote=false){if(level<=5&&e.rival)rivalDown(e);wingDown(e,team);
  if(e.bounty>time&&['player','ally','turret','pulse'].includes(team)){
   const split=e.prize==='split';
   if(!split)discharge(e,420,2.5);
@@ -4494,7 +4525,8 @@ function spawn(overrideLane=null){const wave=Math.min(attackPlan.length-1,Math.f
   traceEvent('fan_break',{cleared,team})
  }
  if(e.lock&&e.special==='M'){score+=180;for(const b of targets())b.shield=Math.max(b.shield,2.5);floatText(e,'打断攻城 +180','#94f9ff');traceEvent('battery_stop')}
- if(e.support){traceEvent('support_down',{p:coord(e),team});burst(e.x,e.y,'#92ffbf',20);say('支援机击毁！周围护盾解除')}if(e.ace){aceDown=true;traceEvent('ace_down')}foes.splice(foes.indexOf(e),1);kills++;rankUp();registerTeamKill(team);traceEvent('kill',{p:coord(e),kind:e.kind,kills});streak=time-lastKillAt<=6?streak+1:1;lastKillAt=time;bestStreak=Math.max(bestStreak,streak);const bonus=Math.min(60,(streak-1)*20),reward=e.kind===2?300:e.kind===1?150:100;streakBonus+=bonus;score+=reward+bonus;floatText(e,streak>1?streak+' 连击  +'+(reward+bonus)+' 分':'+'+reward+' 分','#ffe3a0');if(bonus){traceEvent('kill_streak',{streak,bonus});if(streak===3||streak===5)beep(920,.12,.045,1380)}const voiced=sfx('kill');loot.push({x:e.x,y:e.y,value:e.kind===2?2:1,life:24,
+ if(e.support){traceEvent('support_down',{p:coord(e),team});burst(e.x,e.y,'#92ffbf',20);say('支援机击毁！周围护盾解除')}if(e.ace){aceDown=true;traceEvent('ace_down')}foes.splice(foes.indexOf(e),1);kills++;rankUp();registerTeamKill(team);traceEvent('kill',{p:coord(e),kind:e.kind,kills});streak=time-lastKillAt<=6?streak+1:1;lastKillAt=time;bestStreak=Math.max(bestStreak,streak);const bonus=Math.min(60,(streak-1)*20),reward=e.kind===2?300:e.kind===1?150:100;streakBonus+=bonus;score+=reward+bonus;floatText(e,streak>1?streak+' 连击  +'+(reward+bonus)+' 分':'+'+reward+' 分','#ffe3a0');if(bonus){traceEvent('kill_streak',{streak,bonus});if(streak===3||streak===5)beep(920,.12,.045,1380)}const support=remote||team==='ally'||team==='turret'||team==='crossfire';
+ const voiced=sfx(support?'allyKill':'kill');loot.push({x:e.x,y:e.y,value:e.kind===2?2:1,life:24,
   ...(level<=10&&kills%5===1?{recall:true}:{})});boom(e.x,e.y,e.ace,voiced);if(kills===N-1)say(bossStage()&&!aceDown?'决战 · 击落王牌':'仅剩一架 · 锁定最后目标');
  if(kills===N&&!objectiveDone())say('空域已清理 · '+(level<=10?mission().tip:missionHint()));
  if(kills<N&&kills%5===0){if(level===3&&!(city.taken!==3&&city.ringUntil>time)){city.taken=0;city.ringUntil=0}waveWait=wavePressure(level,Math.floor(kills/5)-1).rest;spawnCD=waveWait;p.energy++;
@@ -4793,7 +4825,7 @@ for(const e of foes){const ox=e.x,oy=e.y;updateEnemy(e,level<=10&&city.slow>time
   e.specialAt=time+1.1;
   traceEvent('ace_shift',{kind:e.special})
  }
- iceHeart(e);traceEvent('ace_phase',{phase:2});burst(e.x,e.y,'#ffae72',24);floatText(e,'第二阶段！','#ffc680');if(level>10&&!e.ember)say('王牌过载！连续重炮，注意飞越或横向闪避');beep(180,.22,.06,510)}if(level<=10)wingHit(e,b);scrambleGuard(e);traceEvent('hit',{p:coord(e),team:b.team,reflected:!!b.reflected,kind:e.kind,hp:e.hp,assisted:!!b.assisted});impact(b.x,b.y,0,Math.atan2(b.vy,b.vx));e.hitFlash=.12;e.hitDir=Math.atan2(b.vy,b.vx);registerHit(b,e,e.hp<=0?'kill':'hit');if(b.reflected)floatText(e,'反弹 ×2','#a6faff');burst(b.x,b.y,'#ffe4ae',7);if(e.hp<=0){if(b.team==='ally')traceEvent('ally_kill',{p:coord(e)});kill(e,b.team);if(state!=='play')return}continue}}}updatePowerItems(dt);for(let i=loot.length-1;i>=0;i--){let v=loot[i];v.life-=dt;const collector=link?.role==='host'&&ally?.hp>0&&(p.hp<=0||(v.recall&&p.energy!==ally.energy?ally.energy<p.energy:d(ally,v)<d(p,v)))?ally:p;
+ iceHeart(e);traceEvent('ace_phase',{phase:2});burst(e.x,e.y,'#ffae72',24);floatText(e,'第二阶段！','#ffc680');if(level>10&&!e.ember)say('王牌过载！连续重炮，注意飞越或横向闪避');beep(180,.22,.06,510)}if(level<=10)wingHit(e,b);scrambleGuard(e);traceEvent('hit',{p:coord(e),team:b.team,reflected:!!b.reflected,kind:e.kind,hp:e.hp,assisted:!!b.assisted});impact(b.x,b.y,0,Math.atan2(b.vy,b.vx));e.hitFlash=.12;e.hitDir=Math.atan2(b.vy,b.vx);registerHit(b,e,e.hp<=0?'kill':'hit');if(b.reflected)floatText(e,'反弹 ×2','#a6faff');burst(b.x,b.y,'#ffe4ae',7);if(e.hp<=0){if(b.team==='ally')traceEvent('ally_kill',{p:coord(e)});kill(e,b.team,b.remote);if(state!=='play')return}continue}}}updatePowerItems(dt);for(let i=loot.length-1;i>=0;i--){let v=loot[i];v.life-=dt;const collector=link?.role==='host'&&ally?.hp>0&&(p.hp<=0||(v.recall&&p.energy!==ally.energy?ally.energy<p.energy:d(ally,v)<d(p,v)))?ally:p;
  const distance=d(collector,v);
  const reach=!v.recall&&distance<126&&thumbZone(v,12)&&clearShot(collector,v)?126:76;
  if(collector.hp>0&&distance>27&&(v.recall||distance<reach)){let a=angle(v,collector),speed=v.recall?495:100+(reach-distance)*4;v.x+=Math.cos(a)*speed*dt;v.y+=Math.sin(a)*speed*dt}if(collector.hp>0&&d(collector,v)<27){collector.energy+=v.value;score+=20*v.value;traceEvent('pickup',{p:coord(collector),amount:v.value,energy:collector.energy,team:collector===p?'player':'ally'});if(recording)recording.metrics.energyCollected+=v.value;floatText(collector,'+'+v.value+' 能量','#a7ffbe');say('能量 +'+v.value);pickupSound(collector);loot.splice(i,1)}else if(v.life<=0){traceEvent('pickup_expire',{p:coord(v),amount:v.value});loot.splice(i,1)}}for(let f of fx){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}fx=fx.filter(f=>f.life>0);hud()}
@@ -5649,7 +5681,7 @@ function linkSnapshot(){
 function validLinkPlane(o){return o&&['x','y','r','hp','dir'].every(k=>Number.isFinite(o[k]))}
 // Derive skill cues from confirmed transitions, without a second input sound.
 // Two cumulative counts survive a missed snapshot or a simultaneous hit cue.
-function guestEffects(m,oldPilot,oldBase,oldSecond,oldKills,newRound){
+function guestEffects(m,oldPilot,oldBase,oldSecond,newRound){
  if(m.state!=='play')return;
  if(Array.isArray(m.sounds)&&m.sounds.length===2&&m.sounds.every(n=>Number.isSafeInteger(n)&&n>=0)){
   const [blocks,picks]=m.sounds;
@@ -5670,7 +5702,6 @@ function guestEffects(m,oldPilot,oldBase,oldSecond,oldKills,newRound){
   if(b.hp>a.hp)sfx('repair');
   if(b.hp<a.hp&&b.hp>0&&b.hp<=2)battleAlarm('base')
  }
- if(kills>oldKills)sfx('kill');
  remindDanger()
 }
 function applyLinkSnapshot(session,m){
@@ -5713,12 +5744,14 @@ function applyLinkSnapshot(session,m){
   elite=m.elite;powerItems=m.items;upgrades=m.boosts
  }
  base=m.base;secondary=m.secondary;shieldBreaks=m.shieldBreaks||0;aceDown=!!m.aceDown;N=m.N;kills=m.kills;score=m.score;time=m.time;waveWait=m.waveWait;
- guestEffects(m,oldPilot,oldBase,oldSecond,oldKills,newRound);
- const cue=m.cue;
+ guestEffects(m,oldPilot,oldBase,oldSecond,newRound);
+ const cue=m.cue;let ownKill=false;
  if(Array.isArray(cue)&&cue.length===5&&Number.isSafeInteger(cue[0])&&cue[0]>(session.lastCue||0)
    &&cue.slice(1,4).every(Number.isFinite)&&cue[3]>0&&cue[3]<=100&&['shield','break','hit','kill'].includes(cue[4])){
-  session.lastCue=cue[0];confirmHit(...cue.slice(1));if(cue[4]==='kill'&&(newRound||kills===oldKills||m.state!=='play'))sfx('kill')
+  session.lastCue=cue[0];confirmHit(...cue.slice(1));ownKill=cue[4]==='kill'
  }
+ if(ownKill)sfx('kill');
+ else if(!newRound&&kills>oldKills)sfx('allyKill');
  if(!newRound){
   for(const oldPlane of foes){
    const next=m.foes.find(v=>v.netId===oldPlane.netId);

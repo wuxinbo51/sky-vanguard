@@ -134,11 +134,12 @@ return (async()=>{
  // Exercise the shipped PCM, not the fallback oscillators.
  const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
  const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
- assert.equal(TRACE_VERSION,'0.16.7');
+ assert.equal(TRACE_VERSION,'0.16.8');
  const bank=window.skyFx167;
  assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
  assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
- const extra={hit:3,break:3,intercept:3,base:1.5};
+ const extra={shot:3.5,hit:5.5,shield:1.5,break:5,intercept:5,base:1.5,
+  kill:1.5,dash:2,pickup:1.5,heal:1.5,repair:1.5};
  for(const [kind,variants] of Object.entries(bank)){
   const seen=new Set();
   for(let i=0;i<variants.length;i++){
@@ -157,9 +158,33 @@ return (async()=>{
   }
  }
  ac.advance(1);assert.equal(fxVoices.size,0);assert.equal(fxBuffers.size,31);
+ // Compare isolated taps with sustained fire and verify escalation without more voices.
+ const newest=()=>[...fxVoices].at(-1);
+ const trimDB=v=>20*Math.log10(v.gain.gain.value)+2.7;
+ const nearDB=(v,db)=>assert(Math.abs(trimDB(v)-db)<1e-6);
+ const pitch=[];
+ for(let tier=0;tier<=3;tier++){
+  p.tier=tier;expectFX('shot',()=>sfx('shot'));nearDB(newest(),3.5);
+  pitch.push(newest().src.playbackRate.value);
+  ac.advance(.19);sfx('shot');nearDB(newest(),2);assert.equal(kinds(),'shot')
+ }
+ assert(pitch[0]===1&&pitch[0]>pitch[1]&&pitch[1]>pitch[2]&&pitch[2]>pitch[3]);
+ p.tier=0;
+ expectFX('kill',()=>sfx('kill'));const mainKill=newest();nearDB(mainKill,1.5);
+ expectFX('allyKill',()=>sfx('allyKill'));const teamKill=newest();nearDB(teamKill,-2.5);
+ assert(teamKill.start>ac.currentTime&&teamKill.start-ac.currentTime<.030);
+ for(const v of [mainKill,teamKill]){
+  const e=v.gain.gain.events[0];assert(e.at>v.start&&e.at<v.start+.1);
+  assert(e.value<v.gain.gain.value*.5)
+ }
+ expectFX('kill',()=>{sfx('allyKill');sfx('kill')});
+ expectFX('kill',()=>{sfx('kill');sfx('allyKill')});
+ expectFX('base,shot',()=>{sfx('base');sfx('shot')});nearDB(newest(),.5);
+ ac.advance(1);sfx('shot');nearDB(newest(),3.5);ac.advance(1);
+ console.log('Tap, sustained fire, 4 tiers, assist priority, shortened tails and alert space OK');
  const pathCount=requests.length;
  for(let i=0;i<100;i++){
-  for(const k of ['shot','kill','hit','break','intercept','pickup'])sfx(k);
+  for(const k of ['shot','kill','allyKill','hit','break','intercept','pickup'])sfx(k);
   ac.advance(.04);assert(fxVoices.size<=12)
  }
  ac.advance(1);assert.equal(fxVoices.size,0);assert.equal(fxBuffers.size,31);
@@ -204,6 +229,10 @@ return (async()=>{
  $('sound').onclick();await settle();assert(sound);assert.equal(kinds(),'hit,shot');
  assert.equal(localStorage.getItem(CAMPAIGN_KEY),savedProgress);
  console.log('Actual bullets, shields, explosions, warnings, skills, energy, mute, focus and save OK');
+ coopMode=true;reset();state='play';clearTouch();spawnCD=999;walls=[];
+ for(const [team,kind] of [['ally','allyKill'],['turret','allyKill'],['player','kill']]){
+  assert(spawn(144));expectFX(kind,()=>kill(foes[0],team))
+ }
  link=mock('host');Object.assign(link,{started:true,connected:true,round:1});coopMode=true;
  reset();state='play';clearTouch();spawnCD=999;walls=[];
  const open=snap();
@@ -214,6 +243,8 @@ return (async()=>{
  time+=1;ally.hp=3;base.hp=3;const fixed=snap();
  time+=1;kills++;registerHit({team:'player',remote:true},{x:241,y:96,r:14},'kill');const down=snap();
  const repeat=snap();
+ spawn(177);expectFX('allyKill',()=>kill(foes[0],'player',true));
+ const mate=snap();
  link=mock('guest');link.connected=true;state='ready';
  expectFX('',()=>applyLinkSnapshot(link,open));
  expectFX('dash',()=>applyLinkSnapshot(link,boosted));
@@ -224,6 +255,8 @@ return (async()=>{
  expectFX('heal,repair',()=>applyLinkSnapshot(link,fixed));
  expectFX('kill',()=>applyLinkSnapshot(link,down));
  expectFX('',()=>applyLinkSnapshot(link,repeat));
+ expectFX('allyKill',()=>applyLinkSnapshot(link,mate));
+ expectFX('',()=>applyLinkSnapshot(link,mate));
  expectFX('',()=>applyLinkSnapshot(link,hurt));
  console.log('Host and guest skills, alarms, simultaneous hits, stale and duplicate packets OK');
 })()
