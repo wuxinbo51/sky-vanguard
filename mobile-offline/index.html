@@ -1212,7 +1212,9 @@ html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=l
  $('sound').textContent=!sound?'声音关':repairPending?'恢复声音':ac?.state==='running'?'声音开':'开启声音';
 }
 let meter=null,probe=null,clockMark=0,probeAt=0,quietTicks=0,repairPending=false,repairAfter=0;
+let fastProbeUntil=0,retryProbeAt=0,pulseContext=null,softTried=false,goodTicks=0,repairCount=0;
 function resetProbe(){
+ fastProbeUntil=performance.now()+5000;goodTicks=0;
  clockMark=ac?.currentTime||0;probeAt=performance.now();quietTicks=0;repairPending=false
 }
 function connectAudio(){
@@ -1237,10 +1239,12 @@ function connectAudio(){
   try{audioBus.disconnect();musicBus.disconnect();meter?.disconnect()}catch{}
   if(previous.state!=='closed')try{previous.close().catch(()=>{})}catch{}
  }
- ac=next;audioBus=effects;musicBus=music;audioNoise=noise;meter=analyser;probe=meter?new Uint8Array(meter.fftSize):null;
+ ac=next;audioBus=effects;musicBus=music;audioNoise=noise;meter=analyser;
+ probe=!meter?null:meter.getFloatTimeDomainData?new Float32Array(meter.fftSize):new Uint8Array(meter.fftSize);
+ pulseContext=null;softTried=false;retryProbeAt=0;
  musicFailed=false;musicRetryAt=0;musicAttempts=0;lastDuckAt=-10;resetProbe();
  next.onstatechange=()=>{
-  if(next!==ac)return;
+  if(next!==ac||(pulseContext===next&&next.state==='suspended'))return;
   audioLabel();syncMusic();
   if(next.state!=='running')stopEffects();
   if(next.state==='running')resetProbe();
@@ -1251,48 +1255,98 @@ function connectAudio(){
 function audio(rebuild=false){
  if(!sound)return Promise.resolve(false);
  try{
-  if(!ac||ac.state==='closed'||rebuild){
+  const fresh=!ac||ac.state==='closed'||rebuild;
+  if(fresh){
    if(!connectAudio()){audioLabel();return Promise.resolve(false)}
   }
   const ctx=ac;
   const ready=()=>{if(ctx!==ac||!sound)return false;audioLabel();syncMusic();return ctx.state==='running'};
-  if(ctx.state==='running')return Promise.resolve(ready());
-  const pending=ctx.resume();
-  const src=ctx.createBufferSource();src.buffer=ctx.createBuffer(1,1,ctx.sampleRate);src.connect(audioBus);src.onended=()=>src.disconnect();src.start();
+  const running=ctx.state==='running',pending=running?null:ctx.resume();
+  if(fresh||!running){
+   // Prime the output in the gesture, even when the initial state reads running.
+   const src=ctx.createBufferSource();src.buffer=ctx.createBuffer(1,Math.ceil(ctx.sampleRate*.02),ctx.sampleRate);
+   src.connect(audioBus);src.onended=()=>src.disconnect();src.start()
+  }
+  if(running)return Promise.resolve(ready());
   return Promise.resolve(pending).then(ready,()=>{if(ctx===ac){audioLabel();musicLabel()}return false})
  }catch{audioLabel();return Promise.resolve(false)}
 }
 function enterAudioStage(){
- const replace=!!ac&&repairPending;
- if(sound)void audio(replace)
+ if(!sound)return;
+ if(ac&&!repairPending)resetProbe();
+ void audio(!!ac&&repairPending)
+}
+// A running context may have a frozen render clock. Try the same context
+// once before requesting a fresh one on the next player gesture.
+function pulseAudio(ctx,now){
+ softTried=true;pulseContext=ctx;retryProbeAt=now+600;quietTicks=0;
+ traceEvent('audio_soft_resume');
+ Promise.resolve().then(()=>ctx===ac&&sound&&!document.hidden?ctx.suspend():null)
+ .then(()=>{
+  if(ctx!==ac||!sound||document.hidden||pulseContext!==ctx)return;
+  return ctx.resume()
+ }).then(()=>{
+  if(ctx!==ac||pulseContext!==ctx||!sound||document.hidden)return;
+  if(ctx.state==='running'){resetProbe();syncMusic()}
+ }).catch(()=>{}).finally(()=>{if(pulseContext===ctx)pulseContext=null})
 }
 function audioWatch(){
  if(!sound||document.hidden||!ac||!['ready','play'].includes(state))return;
+ const now=performance.now(),fast=now<fastProbeUntil||quietTicks||repairPending;
+ if(now<retryProbeAt||now-probeAt<(fast?180:900))return;
+ probeAt=now;
  if(musicAllowed()){syncMusic();warmScore()}
- const now=performance.now();if(now-probeAt<800)return;probeAt=now;
  const stalled=ac.state!=='running'||ac.currentTime<=clockMark;
  clockMark=ac.currentTime;
+ // Test for rendered signal only on a playing loop, outside the fade-in.
+ // A successful signal check cannot tell which physical output is audible.
  let silent=false;
- if(!stalled&&musicOn&&musicSource&&meter){
-  try{meter.getByteTimeDomainData(probe);silent=!probe.some(v=>v<126||v>130)}catch{}
+ const monitor=musicOn&&musicSource?.src.loop&&meter;
+ if(!stalled&&monitor){
+  if(ac.currentTime-musicSource.start<.25)return;
+  try{
+   if(probe instanceof Float32Array){
+    meter.getFloatTimeDomainData(probe);silent=!probe.some(v=>Math.abs(v)>.0003)
+   }else{
+    meter.getByteTimeDomainData(probe);silent=!probe.some(v=>v<127||v>128)
+   }
+  }catch{} // No analyser support: rely on the clock only.
  }
- if(!stalled&&!silent){quietTicks=0;repairPending=false;if(musicOn&&!musicSource)syncMusic();return}
- if(++quietTicks===1&&stalled&&ac.state!=='closed')void audio();
- if(quietTicks>=3&&!repairPending&&now>=repairAfter){
-  repairPending=true;traceEvent('audio_stalled',{status:ac.state,clock:stalled});audioLabel()
+ if(!stalled&&!silent){
+  quietTicks=0;
+  if(repairPending){repairPending=false;audioLabel()}
+  if(++goodTicks===3){
+   if(softTried||repairCount)traceEvent('audio_probe_ok');
+   softTried=false;repairCount=0;repairAfter=0
+  }
+  return
  }
+ goodTicks=0;
+ if(++quietTicks===1&&ac.state!=='running'&&ac.state!=='closed')void audio();
+ if(quietTicks<(stalled?3:4)||repairPending||now<repairAfter)return;
+ if(!softTried){
+  traceEvent('audio_stalled',{status:ac.state,clock:stalled});
+  traceEvent(stalled?'audio_clock_stalled':'audio_signal_flat');
+  if(ac.state==='running'&&typeof ac.suspend==='function'){
+   pulseAudio(ac,now);return
+  }
+ }
+ repairPending=true;audioLabel()
 }
 function wakeAudio(){
  if(document.hidden){stopEffects();stopMusic();if(audioBus)audioBus.gain.value=0;return}
  if(!sound||!ac)return;
  if(audioBus)audioBus.gain.value=.82;
+ if(!repairPending)resetProbe();
  if(ac.state!=='running')void audio();
  else syncMusic()
 }
 function tapAudio(){
  if(!sound)return;
  if(repairPending){
-  repairPending=false;repairAfter=performance.now()+8000;traceEvent('audio_reconnect');void audio(true)
+  repairPending=false;repairCount++;
+  repairAfter=performance.now()+(repairCount===1?1800:repairCount===2?4000:8000);
+  traceEvent('audio_reconnect');void audio(true)
  }else if(ac?.state!=='running')void audio();
  else retryMusicOnGesture()
 }
@@ -1662,7 +1716,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.8';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.16.9';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -1679,7 +1733,7 @@ function cloudSample(list,max){
  if(max===1)return list.slice(-1);
  return Array.from({length:max},(_,i)=>list[Math.round(i*(list.length-1)/(max-1))])
 }
-const CLOUD_KEY_EVENTS=new Set(['sky_feat','apex','rival_enter','rival_down','counter_salvo','last_stand','mirror_chain','iron_breach','dash_parry','arc_burst','arc_catch','start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','freeze_release','freeze_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_cue','music_error','score_fallback','heal_prompt','flank_warning','ally_down','ally_respawn','turret','strike_warn','strike_impact','strike_dodge','strike_enemy','sky_ring','support_spawn','support_down','support_block']);
+const CLOUD_KEY_EVENTS=new Set(['sky_feat','apex','rival_enter','rival_down','counter_salvo','last_stand','mirror_chain','iron_breach','dash_parry','arc_burst','arc_catch','start','mission_start','finish','wave_start','wave_clear','damage','base_damage','heal','repair','dash','flyover','land','skill_attempt','power_drop','power_pickup','power_expire','freeze_release','freeze_expire','upgrade_offer','upgrade_pick','duo_resonance','chain_blast','elite_arrive','elite_down','elite_escape','storm_phase','medals','ace_phase','ace_down','shield_break','beacon_capture','cargo_deliver','generator_destroy','escort_arrive','music_start','music_cue','music_error','score_fallback','audio_stalled','audio_clock_stalled','audio_signal_flat','audio_soft_resume','audio_reconnect','audio_probe_ok','audio_interrupt','heal_prompt','flank_warning','ally_down','ally_respawn','turret','strike_warn','strike_impact','strike_dodge','strike_enemy','sky_ring','support_spawn','support_down','support_block']);
 function cloudEvents(list,max){
  const mandatory=list.filter(e=>['start','mission_start','finish'].includes(e.type));
  const rest=list.filter(e=>!['start','mission_start','finish'].includes(e.type));
@@ -5359,7 +5413,7 @@ setTimeout(()=>{
 window.addEventListener('pageshow',wakeAudio);
 window.addEventListener('focus',wakeAudio);
 document.addEventListener('visibilitychange',wakeAudio);
-setInterval(audioWatch,1000);
+setInterval(audioWatch,200);
 const codes=['KeyW','KeyA','KeyS','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight','KeyQ','KeyE','KeyB','KeyR','Escape'];document.addEventListener('keydown',e=>{if(!$('tracePanel').hidden||document.getElementById('gr-dialog')?.open||!root.isConnected||!codes.includes(e.code)||!['play','paused'].includes(state))return;e.preventDefault();keys[e.code]=true;if(e.repeat)return;if(e.code==='Space')pressTrigger();if(e.code==='KeyQ')toggle();if(e.code==='KeyE')repair();if(e.code==='KeyB')build();if(e.code==='KeyR')healPlane('keyboard');if(e.code.startsWith('Shift'))dash();if(e.code==='Escape')pause()});document.addEventListener('keyup',e=>keys[e.code]=false);window.addEventListener('blur',()=>{keys={};fire=false;joy=[0,0]});c.onpointerdown=()=>c.focus({preventScroll:true});let jid=null,fid=null;const z=$('zone'),j=$('joy'),f=$('fire'),kn=$('knob');
 function clearTouch(){fireOrigin=dragAngle=null;tapUntil=-1;guestPress=0;pursuits=new WeakMap();jid=fid=null;joy=[0,0];fire=false;keys={};kn.style.transform='translate(-50%,-50%)';f.classList.remove('active')}
 function localControlPoint(e,stage=document.getElementById('battleStage')){

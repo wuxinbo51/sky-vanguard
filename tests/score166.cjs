@@ -23,7 +23,7 @@ const param=()=>({value:1,events:[],cancelScheduledValues(t){this.events=this.ev
 const node=()=>({connect(other){this.target=other;return other},disconnect(){this.target=null}});
 let fail=false,slow=false,release,contexts=0,now=0;
 class Context {
- constructor(){this.state='suspended';this.currentTime=0;this.sampleRate=48000;this.destination=node();this.live=new Set();contexts++}
+ constructor(){this.state='suspended';this.currentTime=0;this.sampleRate=48000;this.destination=node();this.live=new Set();this.pulses=0;contexts++}
  createGain(){return {...node(),gain:param()}}
  createDynamicsCompressor(){return {...node(),threshold:param(),attack:param(),release:param(),ratio:param()}}
  createBiquadFilter(){return {...node(),frequency:param()}}
@@ -42,6 +42,7 @@ class Context {
  }
  createOscillator(){return {...this.createBufferSource(),frequency:param()}}
  advance(s){this.currentTime+=s;now+=1000*s;for(const n of [...this.live])if(this.currentTime>=n.end){this.live.delete(n);n.onended?.()}}
+ async suspend(){this.pulses++;this.state='suspended';this.onstatechange?.()}
  async close(){this.state='closed';this.live.clear()}
  async resume(){this.state='running';this.onstatechange?.()}
 }
@@ -62,7 +63,7 @@ const ctx={assert,console,URL,URLSearchParams,location:new URL('https://local.in
  offline(v){fail=v},delay(v){slow=v;if(!v)release?.()},tick:()=>new Promise(r=>setImmediate(r)),requests,
  visibility(hide){ctx.document.hidden=hide;listeners.visibilitychange.forEach(fn=>fn())}
 };
-ctx.window=ctx;
+ctx.window=ctx;ctx.wallAdvance=ms=>{now+=ms};
 ctx.atob=atob;
 const bankFile=html.match(/<script async src="([^"]*effects167[.]js)"><[/]script>/)[1];
 vm.runInNewContext(fs.readFileSync(path.join(path.dirname(file),bankFile),'utf8'),ctx);
@@ -90,6 +91,49 @@ return (async()=>{
  $('music').onclick();playing('hangar');ac.advance(1);warmScore();await settle();assert(cueCache.has('flight'));
  showHangar('flight');startMode(false);assert.equal(state,'play');assert(!coopMode);playing('flight');
  ac.advance(2);assert.equal(scoreVoices.size,1);
+ // A context may report "running" while the render clock is frozen. Probe at
+ // the real startup interval and avoid making a new graph on a transient fault.
+ const checkAudio=async(count,frozen=false)=>{
+  for(let i=0;i<count;i++){
+   if(frozen)wallAdvance(200);else ac.advance(.2);
+   audioWatch();await tick()
+  }
+ };
+ const stalls=()=>recording?.metrics.counts.audio_stalled||0;
+ const initialCtx=ac,startedAt=performance.now(),probeCue=musicSource;
+ meter={getFloatTimeDomainData(b){b.fill(.001)}};
+ probe=new Float32Array(1024);resetProbe();
+ await checkAudio(2,true);assert.equal(stalls(),0);
+ await checkAudio(1,true);assert.equal(performance.now()-startedAt,600);
+ assert.equal(stalls(),1);assert.equal(ac.pulses,1);assert.equal(ac,initialCtx);
+ assert.equal(musicSource,probeCue);assert(!repairPending);
+ await checkAudio(8);assert.equal(ac.pulses,1);assert(!softTried);
+ assert.equal(recording.metrics.counts.audio_probe_ok,1);
+ // A quiet beat is not a failed startup. After sustained silence, use a single
+ // pulse; only a persistent failure can request replacement on a new gesture.
+ let quiet=true;
+ meter={getFloatTimeDomainData(b){b.fill(quiet?0:.0008)}};
+ resetProbe();await checkAudio(3);quiet=false;await checkAudio(1);
+ assert.equal(ac.pulses,1);quiet=true;await checkAudio(4);
+ assert.equal(ac.pulses,2);assert.equal(recording.metrics.counts.audio_signal_flat,1);
+ await checkAudio(8);assert(repairPending);assert.equal(ac,initialCtx);
+ tapAudio();await settle();assert(ac!==initialCtx);assert.equal(initialCtx.state,'closed');
+ assert.equal(recording.metrics.counts.audio_reconnect,1);assert.equal(scoreVoices.size,1);
+ await checkAudio(5);assert.equal(repairCount,0);playing('flight');
+ const freshCtx=ac;
+ // The byte analyser fallback must ignore intentional silence, pauses and
+ // muted/hidden tabs. A rejected suspend must leave the gesture path intact.
+ meter={getByteTimeDomainData(b){b.fill(128)}};probe=new Uint8Array(1024);
+ $('music').onclick();await checkAudio(7);assert.equal(ac.pulses,0);assert(!musicSource);
+ $('music').onclick();await settle();pause();await checkAudio(8,true);
+ assert.equal(ac.pulses,0);pause();visibility(true);await checkAudio(8,true);
+ assert.equal(ac.pulses,0);visibility(false);pause();await settle();
+ ac.suspend=async()=>{throw Error('rejected')};resetProbe();await checkAudio(13);
+ assert(repairPending);assert.equal(ac,freshCtx);tapAudio();await settle();
+ assert.notEqual(ac,freshCtx);assert.equal(scoreVoices.size,1);
+ assert.equal(navigator.audioSession.type,'ambient');
+ await checkAudio(5);assert.equal(repairCount,0);
+ console.log('Frozen clock, silent meter, soft recovery, gesture fallback and muted/hidden states OK');
  warmScore();await settle();assert(cueCache.has('gold')&&cueCache.has('silver'));
  for(let i=0;i<20;i++){sfx('shot');ac.advance(.09);if(i%5===0)sfx('kill')}
  battleAlarm();assert(musicBus.gain.events.some(e=>e.value===MUSIC_GAIN*.56));playing('flight');
@@ -134,7 +178,7 @@ return (async()=>{
  // Exercise the shipped PCM, not the fallback oscillators.
  const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
  const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
- assert.equal(TRACE_VERSION,'0.16.8');
+ assert.equal(TRACE_VERSION,'0.16.9');
  const bank=window.skyFx167;
  assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
  assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
