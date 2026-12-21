@@ -268,3 +268,47 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
  await pair(target,{noIce:true,latency:400});
  console.log('PASS dual clients, fast & fallback paths, late ICE, ready toggles, one-tap start, exit')
 })().catch(e=>{console.error(e.stack.slice(-1350));process.exitCode=1});
+
+// The watchdog may run without rendering. Check wall time, double steps,
+// hidden-tab suspension, gradual detail recovery and frame counters.
+function pacing(file,fps,watchdog=true){
+ const ctx=game(file);ctx.fps=fps;ctx.watchdog=watchdog;
+ return ctx.run(`(()=>{
+ let seed=331;Math.random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ const latest=typeof driveBattle==='function';
+ let pulse,packets=0;window.setInterval=(fn,d)=>{if(d===24)pulse=fn;return 1};
+ level=1;state='play';coopMode=true;link=mock('host');
+ Object.assign(link,{started:true,compatible:true,connected:true,round:1,lastSend:-Infinity,pingAt:1e6});
+ link.channel=link.fast={bufferedAmount:0,readyState:'open',send(data){if(JSON.parse(data).type==='snapshot')packets++}};
+ reset();const s=link;window.t=0;last=0;
+ if(latest)beginLinkClock(s);
+ // Use the production loop, isolating the browser's frame scheduling from
+ // the cost of Canvas execution in the VM. The full game renders in other tests.
+ drawLinkFrame=()=>{};drawLinkBadge=()=>{};traceTick=()=>{};
+ for(let i=1;i<=2000;i++){
+  window.t=i;s.lastInput=i;
+  if(watchdog&&i%24===0&&pulse)pulse();
+  if(Math.floor(i*fps/1000)>Math.floor((i-1)*fps/1000))loop(i)
+ }
+ const elapsed=time,n=packets,light=!!s.light;
+ if(latest){
+  assert.equal(s.stats.frames,fps*2);assert(Math.abs(time-2)<.0001);
+  assert.equal(!!s.light,fps<23);assert.equal(c.width,light?936:1404);
+  document.hidden=true;window.t=9000;pulse();assert.equal(time,elapsed);
+  document.hidden=false;window.t=9016;s.lastInput=9016;driveBattle(s,9016,true);assert(time-elapsed<=.0161);
+  const x=time;window.t=12000;s.lastInput=12000;driveBattle(s,12000,true);assert(time-x<=.08001);
+  for(let i=1;i<=430;i++)adaptLinkDraw(s,12000+i*16);
+  assert(!s.light);assert.equal(c.width,1404);stopLinkClock(s)
+ }
+ return {fps,watchdog,elapsed:+elapsed.toFixed(3),packets:n,light}
+ })()`)
+}
+if(game(target).run('typeof driveBattle')==='function'){
+ for(const fps of [60,30,20,10]){
+  const current=pacing(target,fps),old=before?pacing(before,fps):null;
+  console.log('clock',JSON.stringify({old,current}));
+  if(old&&fps===60)assert.equal(current.packets,old.packets);
+  if(old&&fps<30)assert(current.packets>old.packets)
+ }
+ pacing(target,20,false);
+}
