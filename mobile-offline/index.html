@@ -1784,7 +1784,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.17.1';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.17.2';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -6016,15 +6016,15 @@ function linkStats(s){
 }
 function statValues(s){
  const a=linkStats(s);
- return [s.readyMs,s.takeMs,a.frames,a.slow,a.stops,a.peakGap,a.miss,a.received,a.pings?Math.round(a.total/a.pings):0,a.peak,a.dropped,s.via].map(n=>Number.isFinite(n)?clamp(Math.round(n),0,1e7):0)
+ return [s.readyMs,s.takeMs,a.frames,a.slow,a.stops,a.peakGap,a.miss,a.received,a.pings?Math.round(a.total/a.pings):0,a.peak,a.dropped,s.via,(a.last??0)-(a.begin??0)].map(n=>Number.isFinite(n)?clamp(Math.round(n),0,1e7):0)
 }
 function recordNetwork(s){
  const a=statValues(s),g=s.guestStats||[];
- return {createMs:s.createMs,receiptMs:s.seenMs,hostReadyMs:a[0],guestReadyMs:g[0],inviteRoute:['code','inbox','push'][g[11]],takeMs:g[1],hostFrames:a[2],hostSlow:a[3],guestFrames:g[2],guestSlow:g[3],waits:a[4],guestWaits:g[4],inputGapMaxMs:a[5],frameGapMaxMs:g[5],snapshotSeqGaps:g[6],snapshots:g[7],rttMeanMs:a[8],rttMaxMs:a[9],guestRttMeanMs:g[8],hostBackpressure:a[10],bridge:!!s.viaBridge,fast:s.fast?.readyState==='open'}
+ return {createMs:s.createMs,receiptMs:s.seenMs,hostReadyMs:a[0],guestReadyMs:g[0],inviteRoute:['code','inbox','push'][g[11]],takeMs:g[1],hostElapsedMs:a[12],guestElapsedMs:g[12],hostFrames:a[2],hostSlow:a[3],guestFrames:g[2],guestSlow:g[3],waits:a[4],guestWaits:g[4],inputGapMaxMs:a[5],frameGapMaxMs:g[5],snapshotSeqGaps:g[6],snapshots:g[7],rttMeanMs:a[8],rttMaxMs:a[9],guestRttMeanMs:g[8],hostBackpressure:a[10],bridge:!!s.viaBridge,fast:s.fast?.readyState==='open'}
 }
 function watchTraffic(s,t){
  const a=linkStats(s),host=s.role==='host',last=host?s.lastInput:s.lastSnapshot;
- a.frames++;if(a.last&&t-a.last>34)a.slow++;a.last=t;
+ a.begin??=t;a.frames++;if(a.last!=null&&t-a.last>34)a.slow++;a.last=t;
  if(host&&s.guestStatsRound!==s.round){s.guestStats=null;s.guestStatsRound=s.round}
  const age=Math.max(t-last,host&&s.ackAt!=null?t-s.ackAt-400:0);
  if(age>700&&!s.waiting){s.waiting=true;a.stops++;s.pendingPress=false;s.actions=[];s.tapTo=-1}
@@ -6061,7 +6061,7 @@ function handleLinkControl(session,m){
   if(typeof m.ready!=='boolean')return true;
   session.peerReady=m.ready;linkStatus(m.ready?'全员就绪 · 点击开始游戏':'队友已取消准备 · 等待重新准备');linkUI();
  }else if(m.type==='ping'&&Number.isFinite(m.at)){
-  if(session.role==='host'&&session.round===m.round&&Array.isArray(m.stats)&&m.stats.length===12&&m.stats.every(v=>Number.isInteger(v)&&v>=0&&v<=1e7)){
+  if(session.role==='host'&&session.round===m.round&&Array.isArray(m.stats)&&m.stats.length===13&&m.stats.every(v=>Number.isInteger(v)&&v>=0&&v<=1e7)){
    session.guestStats=m.stats;session.guestStatsRound=m.round
   }
   sendLink(session,{type:'pong',at:m.at})
@@ -6331,11 +6331,27 @@ function drawLinkFrame(t,dt){
  try{place(p,link.prediction);place(ally,linkVisualPoint(link,'ally',ally,t));for(const e of foes)place(e,linkVisualPoint(link,'e'+e.netId,e,t));for(const b of shots)place(b,linkVisualPoint(link,'s'+b.netId,b,t));aimGuide=p.alt?null:pilotAim(p,p.dir,pilotInput().throttle>0);draw()}
  finally{for(const [o,x,y,dir] of saved){o.x=x;o.y=y;if(dir!==undefined)o.dir=dir}aimGuide=guide}
 }
+function linkBadgeLeft(pads,width){
+ let x=9;
+ if(!Array.isArray(pads))return x;
+ // Use cached touch geometry. No per-frame layout reads, even in rotated mode.
+ const near=pads.filter(v=>v.y+v.r>=8&&v.y-v.r<=30).sort((a,b)=>a.x-b.x);
+ for(const v of near)if(v.x+v.r>x&&v.x-v.r<x+width)x=v.x+v.r+3;
+ return x+width<W-5?Math.round(x):-1
+}
 function drawLinkBadge(){
  if(!link?.started||state!=='play')return;
  const stale=link.waiting;
  const label=stale?'网络波动 · 正在恢复…':link.returned&&performance.now()-link.returned<1200?'连接已恢复':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':(link.viaBridge?'备用线路 · ':'真人协作 · ')+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
- g.save();g.font='bold 12px system-ui';g.textAlign='left';g.fillStyle='#122637dc';g.fillRect(9,8,170,22);g.fillStyle=stale?'#ffd08b':'#b7f4d6';g.fillText(label,16,23);g.restore()
+ const pads=document.getElementById('battleStage').skyPads;
+ if(link.badgePads!==pads||link.badgeLabel!==label){
+  g.save();g.font='bold 12px system-ui';link.badgeWidth=Math.ceil(g.measureText(label).width)+16;g.restore();
+  link.badgeLeft=linkBadgeLeft(pads,link.badgeWidth);link.badgeLabel=label;link.badgePads=pads
+ }
+ const x=link.badgeLeft,w=link.badgeWidth;
+ const behind=o=>o&&o.y<48&&o.x>x-16&&o.x<x+w+16;
+ if(x<0||(!stale&&(behind(p)||behind(ally)||foes.some(behind)||shots.some(behind))))return;
+ g.save();g.font='bold 12px system-ui';g.textAlign='left';g.fillStyle='#122637dc';g.fillRect(x,8,w,22);g.fillStyle=stale?'#ffd08b':'#b7f4d6';g.fillText(label,x+8,23);g.restore()
 }
 // Only the service can send to this private feed. A page gets a fresh
 // 128-bit capability per lobby. Never put a room or player token in the URL.

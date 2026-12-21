@@ -97,6 +97,10 @@ function battle(file){
   const replay=wire(compactFrame(h,{...original,round:2,seq:1}));assert(replay.walls);
   applyLinkSnapshot(g,wire(replay));applyLinkSnapshot(g,wire(first));assert.equal(g.round,2);assert.equal(walls.length,wallCount)
  }
+ assert.equal(linkBadgeLeft([],120),9);
+ const pads=[{x:74,y:21,r:32},{x:580,y:18,r:42},{x:25,y:320,r:70}];
+ const left=linkBadgeLeft(pads,120);assert(left>106&&left+120<538);
+ assert.equal(linkBadgeLeft([{x:80,y:20,r:60},{x:200,y:25,r:65}],145),268);
  const s=link;s.started=true;s.lastSnapshot=100;s.role='guest';state='play';
  assert(watchTraffic(s,860));assert(s.waiting);assert(watchTraffic(s,2900));s.lastSnapshot=2910;
  assert(watchTraffic(s,2920));assert.equal(s.waiting,false);assert.equal(s.stats.stops,1);
