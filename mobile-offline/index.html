@@ -1784,7 +1784,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -3644,7 +3644,12 @@ function paintSalute(b,s,ms){
  const win=s.won,ink=win?'#ffcc72':'#ff7840',rim=win?'#fff1b0':'#dfebff',pi=Math.PI;
  const phase=(start,span)=>clamp((ms-start)/span,0,1);
  const ease=t=>1-(1-t)**3;
- const unfold=ease(phase(0,510)),appear=ease(phase(145,300)),sweep=phase(440,575);
+ // The last three attacks in the gold cue fall at 195, 390 and 585 ms.
+ // Lead each note by 45 ms. Use elapsed time so muted and slow frames keep the same cadence.
+ const unfold=ease(phase(0,510)),beat=195,lead=45;
+ const appear=win?ease(phase(beat-lead,beat+lead)):ease(phase(145,300));
+ const landing=win?ease(phase(2*beat-lead,beat+lead)):appear;
+ const sweep=win?(s.quiet?1:phase(3*beat,660)):phase(440,575);
  const atlas=endAtlas&&endAtlas.width===560&&endAtlas.height===472;
  function glow(x,y,rx,ry,col,a){
   b.save();b.translate(x,y);b.scale(rx,ry);
@@ -3714,13 +3719,33 @@ function paintSalute(b,s,ms){
  const flash=win?130:211;
  glow(0,flash,95,3,rim,.92);glow(0,flash,3,38,rim,.91);glow(0,flash,26,26,ink,.75);
  b.restore();
- b.save();b.globalAlpha=appear;b.translate(0,16*(1-appear));
- b.shadowColor=appear>.2?'#001022':'transparent';b.shadowBlur=10;b.shadowOffsetY=4;
- if(atlas){
-  const iy=win?128:356,ih=win?100:110;
-  b.drawImage(endAtlas,0,iy,560,ih,-280,232,560,ih);
-  b.shadowColor='transparent';b.shadowBlur=b.shadowOffsetY=0;
-  if(sweep>0&&sweep<1){
+ const iy=win?128:356,ih=win?100:110;
+ function headline(part,t){
+  if(t<=0)return;
+  b.save();b.globalAlpha=t;b.translate(0,(part===1?20:16)*(1-t));
+  b.shadowColor=win?'rgba(0,16,34,'+t+')':t>.2?'#001022':'transparent';b.shadowBlur=10;b.shadowOffsetY=4;
+  if(atlas){
+   if(part){
+    // Follow the slanted gap between 务 and 达 without cutting either stroke.
+    const edge=part*300;
+    b.beginPath();b.moveTo(edge,210);b.lineTo(9,210);b.lineTo(9,270);
+    // Keep the connected pool of light below both words on the second beat.
+    b.lineTo(-21,310);b.bezierCurveTo(-29,323,-45,322,-106,327);
+    b.lineTo(-106,356);b.lineTo(edge,356);b.closePath();b.clip()
+   }
+   b.drawImage(endAtlas,0,iy,560,ih,-280,232,560,ih)
+  }else{
+   b.fillStyle=rim;b.font='900 94px "Songti SC","STSong","Noto Serif CJK SC",serif';
+   b.textAlign=part<0?'right':part>0?'left':'center';
+   b.fillText(part<0?s.title.slice(0,2):part>0?s.title.slice(2):s.title,0,313,part?263:526)
+  }
+  b.restore()
+ }
+ // Once both words land, restore the uncut artwork and a single continuous shadow.
+ if(win&&landing<1){headline(-1,appear);headline(1,landing)}
+ else headline(0,appear);
+ if(atlas&&sweep>0&&sweep<1){
+   b.save();b.globalAlpha=appear;
    if(!s.shine)s.shine=endSurface(560,110);
    const k=s.shine.getContext('2d'),x=sweep*750-95;
    k.clearRect(0,0,560,110);k.drawImage(endAtlas,0,iy,560,ih,0,0,560,ih);
@@ -3728,22 +3753,23 @@ function paintSalute(b,s,ms){
    const bar=k.createLinearGradient(x-78,0,x+49,57);
    bar.addColorStop(0,'#fffaff00');bar.addColorStop(.58,'#fffcebda');bar.addColorStop(1,'#fffaff00');
    k.fillStyle=bar;k.fillRect(0,0,560,110);k.globalCompositeOperation='source-over';
-   b.drawImage(s.shine,-280,232)
-  }
- }else{
-  b.fillStyle=rim;b.font='900 94px "Songti SC",serif';b.textAlign='center';b.fillText(s.title,0,313,526)
+   b.drawImage(s.shine,-280,232);b.restore()
  }
- b.restore();
- b.save();b.globalAlpha=appear;
+ b.save();b.globalAlpha=win?ease(phase(425,180)):appear;
  const trail=b.createLinearGradient(-302,0,302,0);
  for(const [n,v] of [[0,ink+'00'],[.33,ink],[.5,'#fffce5'],[.67,ink],[1,ink+'00']])trail.addColorStop(n,v);
  b.beginPath();b.moveTo(-302,365);b.quadraticCurveTo(0,297,302,365);b.strokeStyle=trail;b.lineWidth=2;b.stroke();
  glow(0,332,138,7,ink,.62);glow(0,332,16,12,'#fff9df',.9);
  b.restore();
- b.save();b.globalAlpha=ease(phase(310,230));b.textAlign='center';b.fillStyle='#fff9ed';
- if('letterSpacing' in b)b.letterSpacing='2px';
- b.font='bold 32px "Songti SC","Noto Serif CJK SC",serif';b.shadowBlur=7;b.shadowColor=ms>310?'#041125':'transparent';
- b.fillText(s.outcome,0,378,740);b.restore();
+ // Even a transparent glyph can cast a shadow on some canvas implementations.
+ const detail=win?phase(4*beat,280):phase(310,230);
+ if(detail>0){
+  b.save();b.globalAlpha=win?detail*detail*(3-2*detail):ease(detail);b.textAlign='center';b.fillStyle='#fff9ed';
+  if('letterSpacing' in b)b.letterSpacing='2px';
+  b.font='bold 32px "Songti SC","Noto Serif CJK SC",serif';b.shadowBlur=7;
+  b.shadowColor=win?'rgba(4,17,37,'+b.globalAlpha+')':'#041125';
+  b.fillText(s.outcome,0,378,740);b.restore()
+ }
  if(!s.quiet)for(let i=0;i<44;i++){
   const t=(ms/1580+i*.618)%1,x=(i%2?1:-1)*(95+i*157%390+t*54),y=385-i*87%246-t*67;
   if(y>222&&y<387&&Math.abs(x)<296)continue;

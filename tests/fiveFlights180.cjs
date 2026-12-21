@@ -53,7 +53,7 @@ function battle(n,ai,seed){
   step(1/30,false);
  }
  assert.equal(state,'win');assert.equal(kills,N);
- if(n===5&&TRACE_VERSION==='0.18.0')assert(firstBoss&&firstGuard&&scout===2&&ram.size>=1);
+ if(n===5&&TRACE_VERSION.startsWith('0.18.'))assert(firstBoss&&firstGuard&&scout===2&&ram.size>=1);
  console.log([seed,n,ai?'AI':'solo',state,time.toFixed(1),kills,p.hp,baseMin(),city.feat,firstBoss?.toFixed(1)||'-',scout,ram.size,firstGuard?.toFixed(1)||'-'].join(' '));
 }
 for(const seed of [18,182])for(const ai of [false,true])for(let n=1;n<=5;n++)battle(n,ai,seed);

@@ -28,6 +28,45 @@ sound=musicOn=false;level=1;state='play';reset();worldArt.begin();
   inputHooks.pointerdown(ev);inputHooks.click(ev);assert.equal(blocked,2);
   console.log(state,frames)
  }
+ // Use the game's own renderer and time base. Check both the artwork
+ // and the text fallback without assuming the host has a CJK font.
+ for(const art of [true,false]){
+  if(!art)Object.defineProperty(endAtlas,'width',{value:0,configurable:true});
+  clearDebrief();state='play';reset();kills=N;state='win';draw();debrief('win');
+  const saved=JSON.stringify(progress),b=el.getContext('2d'),fill=b.fillText,log=[];
+  b.fillText=function(value,...args){
+   log.push([value,this.globalAlpha]);return fill.call(this,value,...args)
+  };
+  assert.equal(salute.limit,2100);assert.equal(resultReadyAt,salute.start+2100);
+  assert.equal($('overlay').dataset.wrap,'任务达成 · 最后一波已击退');
+  const sample=ms=>{log.length=0;drawSalute(salute.start+ms)};
+  const has=label=>log.some(([text,alpha])=>text===label&&alpha>.7);
+  function gold(x){
+   const pixels=b.getImageData(x,237,180,78).data;
+   let n=0;
+   for(let i=0;i<pixels.length;i+=4)if(pixels[i]>173&&pixels[i+1]>126)n++;
+   return n>900
+  }
+  salute.quiet=false;
+  sample(300);
+  assert(art?gold(440)&&!gold(680):has('任务')&&!has('达成'));
+  sample(480);
+  assert(art?gold(440)&&gold(680):has('任务')&&has('达成'));
+  assert(!salute.shine);
+  sample(750);assert(!log.some(([v])=>v===salute.outcome));assert.equal(!!salute.shine,art);
+  sample(920);assert(log.some(([v,a])=>v===salute.outcome&&Math.abs(a-.5)<.01));
+  sample(1150);assert(has(salute.outcome));
+  sample(1800);assert(!$('overlay').dataset.reveal);
+  sample(1955);assert(Math.abs(+el.style.opacity-.5)<.01);
+  clearDebrief();debrief('win');salute.quiet=true;
+  sample(0);assert(has(salute.outcome)&&!salute.shine);
+  assert(art?gold(440)&&gold(680):has('任务达成'));
+  const still=el.toBuffer('image/png');
+  sample(1450);assert(still.equals(el.toBuffer('image/png')));
+  assert.equal(JSON.stringify(progress),saved);
+  b.fillText=fill;if(!art)delete endAtlas.width
+ }
+ console.log('Victory timing, title art, fallback text, reduced motion and progress OK');
  clearDebrief();debrief('pause');assert(!salute);
  battleOver(false,'双机均坠毁');assert.equal(salute.outcome,'双机均坠毁');
  salute.quiet=true;
