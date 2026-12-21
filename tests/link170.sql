@@ -57,7 +57,7 @@ begin
    and policyname='sky_v4_receive' and cmd='SELECT' and 'anon'=any(roles);
  execute format('create policy receive on test_link_feed for select to anon using (%s)',expr);
  assert not exists(select 1 from pg_policies where schemaname='realtime' and tablename='messages'
-   and cmd in ('ALL','INSERT') and ('anon'=any(roles) or 'public'=any(roles)));
+   and policyname<>'sky_bridge_tx' and cmd in ('ALL','INSERT') and ('anon'=any(roles) or 'public'=any(roles)));
 end $$;
 -- The auth check can see only its own topic. A subscriber cannot broadcast.
 select set_config('realtime.topic','sky4:'||replace(gen_random_uuid()::text,'-',''),true) is not null as scoped;

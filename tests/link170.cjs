@@ -119,8 +119,8 @@ battle(target);
 
 // Independent game contexts, virtual clock, three separate paths for SQL,
 // private push and peer packets. No assumptions about the user's actual RTT.
-async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,manual=false,cancel=false}={}){
- let now=0,id=1,room=null,invite=null,connected=false,timers=[],logs=[],clients=[],sockets=[],pcs=[],dropped=0;
+async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,manual=false,cancel=false,noIce=false}={}){
+ let now=0,id=1,room=null,invite=null,connected=false,timers=[],logs=[],clients=[],sockets=[],routes=[],pcs=[],dropped=0;
  const modern=file!==before;
  function later(f,delay=0,interval=0){
   const h={when:now+delay,id:id++,f,interval};timers.push(h);return h
@@ -141,11 +141,16 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
   performance:{now:()=>now},Date:class extends Date{static now(){return 1e9+now}},
   setTimeout:later,clearTimeout:clear,setInterval:(f,d)=>later(f,d,d),clearInterval:clear,
   WebSocket:push?class {
-   constructor(url){assert(url.startsWith('wss:'));sockets[i]=this;later(()=>this.onopen?.(),50)}
+   constructor(url){assert(url.startsWith('wss:'));this.readyState=1;later(()=>this.onopen?.(),50)}
    send(data){
-    const m=JSON.parse(data);if(m.event==='phx_join'){assert.equal(m.payload.config.private,true);this.topic=m.topic;later(()=>this.onmessage({data:JSON.stringify({topic:this.topic,event:'phx_reply',ref:'1',payload:{status:'ok'}})}),80)}
+    const m=JSON.parse(data);if(m.event==='phx_join'){assert.equal(m.payload.config.private,true);this.topic=m.topic;const list=m.topic.startsWith('realtime:wing:')?routes:sockets;list[i]=this;later(()=>this.onmessage({data:JSON.stringify({topic:this.topic,event:'phx_reply',ref:'1',payload:{status:'ok'}})}),80)}
+    else if(m.event==='broadcast'){
+     assert.equal(this.topic,'realtime:wing:'+'f'.repeat(32));
+     const other=routes[1-i];
+     if(other&&!other.closed)later(()=>other.onmessage?.({data}),35)
+    }
    }
-   close(){this.closed=true}
+   close(){this.closed=true;this.readyState=3}
   }:undefined,
   RTCPeerConnection:class {
    constructor(opts){this.warmed=pool&&opts?.iceCandidatePoolSize?now:null;pcs[i]=this;this.handlers={};this.iceGatheringState='new';this.links=[]}
@@ -154,7 +159,7 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
    async createOffer(){return {type:'offer',sdp:'v=0 offer'}}async createAnswer(){return {type:'answer',sdp:'v=0 answer'}}
    async setLocalDescription(d){
     this.localDescription={...d};this.iceGatheringState='gathering';
-    later(()=>{this.localDescription.sdp+='\r\na=candidate:1 1 udp 1 192.0.2.1 1234 typ srflx';this.iceGatheringState='complete';this.handlers.icecandidate?.();this.handlers.icegatheringstatechange?.();this.onicecandidate?.({candidate:null})},this.warmed==null?ice:Math.max(0,this.warmed+ice-now))
+    later(()=>{if(!noIce)this.localDescription.sdp+='\r\na=candidate:1 1 udp 1 192.0.2.1 1234 typ srflx';this.iceGatheringState='complete';this.handlers.icecandidate?.();this.handlers.icegatheringstatechange?.();this.onicecandidate?.({candidate:null})},this.warmed==null?ice:Math.max(0,this.warmed+ice-now))
    }
    async setRemoteDescription(d){this.remote=d;if(d.sdp.includes('candidate:'))this.got=true;connect()}
    async addIceCandidate(d){assert(d.candidate.startsWith('candidate:'));this.got=true;connect()}
@@ -176,6 +181,7 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
    if(a==='join'||a==='take'){room.joined=true;out.offer=room.offer}
    if(a==='answer'){room.answer=x.sdp;notify(0,{kind:'answer',sdp:x.sdp,code:room.code})}
    if(a==='offerMore'){room.offer=x.sdp;notify(1,{kind:'offer',sdp:x.sdp,code:room.code})}
+   if(a==='bridge'&&noIce&&room?.answer)out={tag:'f'.repeat(32)};
    if(a==='peek')out={offer:room?.offer};
    if(a==='poll')out={joined:!!room?.joined,answer:room?.answer};
    if(a==='close')room=null;
@@ -224,11 +230,17 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
  const ready=await advance(22000,()=>h("link?.compatible&&link?.peerReady")&&g("link?.compatible&&link?.ready"));
  assert(ready,'not ready '+JSON.stringify(logs.slice(-14))+' '+[h("$('linkStatus').textContent"),g("$('linkStatus').textContent")]);
  const readyMs=now-accept;
- console.log(JSON.stringify({modern,push,miss,manual,latency,ice,pool,inviteMs,readyMs,dropped}));
+ console.log(JSON.stringify({modern,push,miss,manual,latency,ice,pool,noIce,inviteMs,readyMs,dropped}));
  if(modern){
   assert(logs.some(z=>z[1]===(manual?'create':'createInvite')));
   assert(logs.some(z=>z[1]===(manual?'join':'take')));
   if(miss)assert(dropped>0);
+  assert.equal(h('!!link.viaBridge'),noIce);assert.equal(g('!!link.viaBridge'),noIce);
+  if(noIce){
+   const old=routes[1];old.close();old.onclose();
+   assert(await advance(2900,()=>g("link.channel.readyState==='open'")));assert.notEqual(routes[1],old);
+   console.log('PASS bridge rejoin after transport close')
+  }
   assert.equal(h("linkPrimaryModel(link).action"),'start');g("$('linkStart').onclick()");await advance(90);assert(h("!link.peerReady"));
   g("$('linkStart').onclick()");await advance(90);assert(h("link.peerReady"));
   h("$('linkStart').onclick()");assert.equal(h("state"),'play');h('linkTick(performance.now())');await advance(90);
@@ -249,5 +261,6 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
  await pair(target,{miss:true});await pair(target,{push:false});
  await pair(target,{manual:true,latency:220,ice:700});
  await pair(target,{cancel:true});
+ await pair(target,{noIce:true,latency:400});
  console.log('PASS dual clients, fast & fallback paths, late ICE, ready toggles, one-tap start, exit')
 })().catch(e=>{console.error(e.stack.slice(-1350));process.exitCode=1});

@@ -1784,7 +1784,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.17.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.17.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -5676,7 +5676,7 @@ async function signalLink(session,action,sdp){
 function closeLink(voluntary=true){
  const old=link;link=null;
  if(old){
-  clearTimeout(old.iceTimer);clearTimeout(old.dropTimer);clearTimeout(old.syncTimer);
+  clearTimeout(old.bridgeTimer);if(old.backup&&old.channel!==old.backup)old.backup.close();clearTimeout(old.iceTimer);clearTimeout(old.dropTimer);clearTimeout(old.syncTimer);
   let closed=false;
   const release=()=>{if(closed)return;closed=true;try{old.fast?.close();old.channel?.close();old.pc?.close()}catch{}};
   if(voluntary&&old.compatible&&sendLink(old,{type:'bye'})){
@@ -5698,7 +5698,7 @@ function failLink(session,error){
  if(link!==session)return;
  const msg=String(error?.message||error||'连接失败');const names={'room expired':'房间不存在或已过期','room full':'房间已满','rooms busy':'测试房间已满','code collision':'房间码冲突，请重试','server unavailable':'房间服务不可用'};
  if(session.started){endLink('联机中断 · '+(names[msg]||msg));return}
- closeLink(false);enterOnlineLobby();linkStatus(names[msg]||inviteProblem(msg)||('连接失败：'+msg+' · 请检查网络再试'))
+ closeLink(false);enterOnlineLobby();linkStatus(names[msg]||inviteProblem(msg)||(session.busyBridge?'直连失败 · 备用线路忙，请稍后再试':msg.includes('直连超时')?msg:'连接失败：'+msg+' · 请检查网络再试'))
 }
 function newPeer(){
  const config={iceServers:[{urls:'stun:stun.cloudflare.com:3478'},{urls:'stun:stun.l.google.com:19302'}]};
@@ -5760,13 +5760,104 @@ function remoteIce(s,sdp){
   if(!s.remoteSet){
    await pc.setRemoteDescription({type:s.role==='guest'?'offer':'answer',sdp});
    s.remoteSet=true;s.candidates=new Set(candidates);
-   if(link===s&&!s.connected)linkStatus('正在建立直连…');
+   if(link===s&&!s.connected){linkStatus('正在建立直连…');if(s.role==='host')planBridge(s)}
   }else for(const candidate of candidates){
    if(s.candidates.has(candidate))continue;
    try{await pc.addIceCandidate({candidate,sdpMLineIndex:0});s.candidates.add(candidate)}catch{}
   }
  }).catch(e=>{if(!s.connected)failLink(s,e)});
  return s.remoteQueue
+}
+// Keep direct data channels whenever possible. If neither peer has a route,
+// use an ephemeral private broadcast channel only after a paired-room RPC.
+// No frame goes through the database or the invitation feed.
+function planBridge(s,immediate=false){
+ if(link!==s||s.connected||!s.remoteSet||!s.created||!window.WebSocket||s.backup)return;
+ if(s.bridgeTimer&&!immediate)return;
+ clearTimeout(s.bridgeTimer);
+ const empty=!s.candidates?.size||!s.pc.localDescription?.sdp?.includes('a=candidate:');
+ s.bridgeTimer=setTimeout(()=>void openBridge(s),immediate?30:empty?650:3500)
+}
+async function openBridge(s){
+ if(link!==s||s.connected||s.backup)return;
+ s.bridgeTimer=null;
+ linkStatus('正在尝试备用线路 · 同时保留直连');
+ let tag;
+ try{({tag}=await signalLink(s,'bridge'))}catch(e){
+  if(link!==s||s.connected)return;
+  if(e.message==='bridge busy'){linkStatus('备用线路忙 · 继续尝试直连');s.busyBridge=true}
+  else if(!s.bridgeRetry){s.bridgeRetry=true;s.bridgeTimer=setTimeout(()=>void openBridge(s),1700)}
+  return
+ }
+ if(link!==s||s.connected||typeof tag!=='string'||!/^[a-f0-9]{32}$/.test(tag))return;
+ const topic='realtime:wing:'+tag;
+ let socket,seq=1,beat,probe,retry,deadline,renew,closed=false,joined=false,tries=0;
+ function clearSocket(){
+  clearInterval(beat);clearInterval(probe);clearTimeout(deadline);clearTimeout(retry);joined=false;
+  const prev=socket;socket=null;try{prev?.close()}catch{}
+ }
+ function write(event,payload,ref=String(++seq)){
+  if(closed||socket?.readyState!==1)return false;
+  try{socket.send(JSON.stringify({topic:event==='heartbeat'?'phoenix':topic,event,payload,ref,join_ref:event==='heartbeat'?null:'1'}));return true}catch{return false}
+ }
+ const dispatch=(event,data='')=>write('broadcast',{type:'broadcast',event,payload:{from:s.role,data}});
+ const ch=s.backup={
+  readyState:'connecting',
+  get bufferedAmount(){return socket?.bufferedAmount||0},
+  send(data){if(!joined||!dispatch('frame',data))throw Error('channel unavailable')},
+  close(){closed=true;ch.readyState='closed';clearSocket();clearInterval(renew)}
+ };
+ function recover(){
+  if(closed)return;
+  clearSocket();ch.readyState='connecting';
+  if(link!==s||s.connected&&!s.viaBridge){ch.close();return}
+  if(++tries>4){ch.close();if(s.viaBridge)failLink(s,'备用线路已关闭，请重新组队');else linkStatus('正在重试直连…');return}
+  retry=setTimeout(dial,Math.min(1900,tries*400))
+ }
+ function activate(){
+  if(link!==s||closed||s.connected&&!s.viaBridge){ch.close();return}
+  if(ch.readyState==='open')return;
+  clearInterval(probe);clearTimeout(deadline);tries=0;ch.readyState='open';
+  if(s.viaBridge){
+   s.lastSend=-Infinity;s.sentControl=null;
+   if(!s.started)sendLink(s,{type:'hello',version:TRACE_VERSION,name:lobbyName(),stage:s.stage,ready:s.ready});
+   return
+  }
+  s.viaBridge=true;
+  const old=s.channel;
+  if(old)old.onopen=old.onclose=old.onerror=old.onmessage=null;
+  s.pc.onconnectionstatechange=s.pc.ondatachannel=s.pc.onicecandidate=null;
+  try{s.fast?.close();old?.close();s.pc.close()}catch{}s.fast=null;
+  attachLinkChannel(s,ch);
+  if(s.role==='host')renew=setInterval(()=>{if(link===s)void signalLink(s,'bridge').catch(()=>{})},45000)
+ }
+ function dial(){
+  if(closed||link!==s){ch.close();return}
+  let ws;try{ws=socket=new WebSocket(LINK_PUSH_URL)}catch{recover();return}
+  deadline=setTimeout(recover,5500);
+  ws.onopen=()=>{
+   if(socket!==ws)return;
+   write('phx_join',{config:{private:true,broadcast:{ack:false,self:false},presence:{enabled:false},postgres_changes:[]}},'1');
+   beat=setInterval(()=>write('heartbeat',{}),18000)
+  };
+  ws.onerror=ws.onclose=()=>{if(socket===ws)recover()};
+  ws.onmessage=e=>{
+   if(socket!==ws||closed||typeof e.data!=='string'||e.data.length>260000)return;
+   let m;try{m=JSON.parse(e.data)}catch{return}
+   if(m.topic!==topic)return;
+   if(m.event==='phx_error'||m.event==='phx_close'){recover();return}
+   if(m.event==='phx_reply'&&m.ref==='1'){
+    if(m.payload?.status!=='ok'){recover();return}
+    joined=true;dispatch('probe');probe=setInterval(()=>dispatch('probe'),320);return
+   }
+   const b=m.payload;
+   if(!joined||m.event!=='broadcast'||b?.payload?.from!==(s.role==='host'?'guest':'host'))return;
+   if(b.event==='probe'||b.event==='here'){
+    if(b.event==='probe')dispatch('here');activate()
+   }else if(b.event==='frame'&&typeof b.payload.data==='string'&&ch.readyState==='open')ch.onmessage?.({data:b.payload.data})
+  }
+ }
+ dial()
 }
 function linkDrop(s){
  if(link!==s||s.dropTimer)return;
@@ -5778,7 +5869,7 @@ function attachLinkChannel(session,channel){
  session.channel=channel;
  channel.onopen=()=>{
   if(link!==session||session.connected)return;
-  session.connected=true;clearTimeout(session.syncTimer);clearTimeout(session.iceTimer);
+  session.connected=true;clearTimeout(session.bridgeTimer);if(!session.viaBridge)session.backup?.close();clearTimeout(session.syncTimer);clearTimeout(session.iceTimer);
   session.lastInput=session.lastSnapshot=session.peerSeen=performance.now();linkStatus('队友已连接 · 正在确认版本');
   sendLink(session,{type:'hello',version:TRACE_VERSION,name:lobbyName(),ready:session.ready,stage:session.stage});void refreshOnlineLobby();linkUI()
  };
@@ -5800,7 +5891,7 @@ function setupPeer(session,pc=newPeer()){
  pc.onconnectionstatechange=()=>{
   if(link!==session)return;
   if(pc.connectionState==='failed'||pc.connectionState==='closed'){
-   if(session.connected)linkDrop(session);else failLink(session,'无法建立直连，请尝试其他网络')
+   if(session.connected)linkDrop(session);else if(session.remoteSet)planBridge(session,true)
   }
  };
  pc.ondatachannel=e=>e.channel.label==='sky-fast'?attachFastChannel(session,e.channel):attachLinkChannel(session,e.channel);return pc
@@ -5880,7 +5971,7 @@ async function openLink(role,inviteTarget=null,take=null){
    await pc.setLocalDescription(await pc.createAnswer());await firstIce(pc);if(link!==s)return;
    const sdp=pc.localDescription.sdp;
    await signalLink(s,'answer',sdp);if(link!==s||s.connected)return;
-   s.published=sdp;scheduleIce(s,5);checkPeer(s,1100)
+   s.published=sdp;scheduleIce(s,5);planBridge(s);checkPeer(s,1100)
   }
  }catch(e){if(!s.connected)failLink(s,e)}
 }
@@ -5929,7 +6020,7 @@ function statValues(s){
 }
 function recordNetwork(s){
  const a=statValues(s),g=s.guestStats||[];
- return {createMs:s.createMs,receiptMs:s.seenMs,hostReadyMs:a[0],guestReadyMs:g[0],inviteRoute:['code','inbox','push'][g[11]],takeMs:g[1],hostFrames:a[2],hostSlow:a[3],guestFrames:g[2],guestSlow:g[3],waits:a[4],guestWaits:g[4],inputGapMaxMs:a[5],frameGapMaxMs:g[5],snapshotSeqGaps:g[6],snapshots:g[7],rttMeanMs:a[8],rttMaxMs:a[9],guestRttMeanMs:g[8],hostBackpressure:a[10],fast:s.fast?.readyState==='open'}
+ return {createMs:s.createMs,receiptMs:s.seenMs,hostReadyMs:a[0],guestReadyMs:g[0],inviteRoute:['code','inbox','push'][g[11]],takeMs:g[1],hostFrames:a[2],hostSlow:a[3],guestFrames:g[2],guestSlow:g[3],waits:a[4],guestWaits:g[4],inputGapMaxMs:a[5],frameGapMaxMs:g[5],snapshotSeqGaps:g[6],snapshots:g[7],rttMeanMs:a[8],rttMaxMs:a[9],guestRttMeanMs:g[8],hostBackpressure:a[10],bridge:!!s.viaBridge,fast:s.fast?.readyState==='open'}
 }
 function watchTraffic(s,t){
  const a=linkStats(s),host=s.role==='host',last=host?s.lastInput:s.lastSnapshot;
@@ -5961,11 +6052,11 @@ function handleLinkControl(session,m){
   if(first){
    session.readyMs=Math.round(performance.now()-(session.began??performance.now()));
    stopFeed(lobby);
-   if(session.role==='host'&&session.created){session.cleaned=true;void signalLink(session,'close').catch(()=>{})}
+   if(session.role==='host'&&session.created&&!session.viaBridge){session.cleaned=true;void signalLink(session,'close').catch(()=>{})}
   }
   session.peerReady=m.ready!==false;session.peerName=Array.from(String(m.name||'队友')).slice(0,12).join('');
   if(m.type==='hello')sendLink(session,{type:'helloAck',version:TRACE_VERSION,name:lobbyName(),ready:session.ready,stage:session.stage});
-  if(!session.started){linkStatus(session.role==='host'?(session.peerReady?'好友已就绪 · 立即开始游戏':'好友暂未准备'):(session.ready?'已自动就绪 · 等待房主开始':'已取消准备 · 房主将等待你'));linkUI();if(first)beep(660,.12,.04,990)}
+  if(!session.started){linkStatus((session.viaBridge?'备用线路 · ':'')+(session.role==='host'?(session.peerReady?'好友已就绪 · 立即开始游戏':'好友暂未准备'):(session.ready?'已自动就绪 · 等待房主开始':'已取消准备 · 房主将等待你')));linkUI();if(first)beep(660,.12,.04,990)}
  }else if(m.type==='ready'&&session.role==='host'&&session.compatible&&!session.started){
   if(typeof m.ready!=='boolean')return true;
   session.peerReady=m.ready;linkStatus(m.ready?'全员就绪 · 点击开始游戏':'队友已取消准备 · 等待重新准备');linkUI();
@@ -5975,7 +6066,7 @@ function handleLinkControl(session,m){
   }
   sendLink(session,{type:'pong',at:m.at})
  }
- else if(m.type==='pong'&&m.at===session.pingAt){session.ping=Math.max(0,performance.now()-m.at);const a=linkStats(session);a.pings++;a.total+=session.ping;a.peak=Math.max(a.peak,session.ping);$('linkPing').textContent=Math.round(session.ping)+'ms'}
+ else if(m.type==='pong'&&m.at===session.pingAt){session.ping=Math.max(0,performance.now()-m.at);const a=linkStats(session);a.pings++;a.total+=session.ping;a.peak=Math.max(a.peak,session.ping);$('linkPing').textContent=(session.viaBridge?'备用 · ':'')+Math.round(session.ping)+'ms'}
  return true
 }
 function tickLinkControl(session,t){
@@ -6137,7 +6228,7 @@ function linkTick(t){
   if(state!=='play'&&t-session.lastSnapshot>15000){endLink('好友已离开 · 已返回大厅');return}
   const input=pilotInput(),next={x:clamp(input.x,-1,1),y:clamp(input.y,-1,1),fire:fire||!!keys.Space,...(fire&&dragAngle!==null?{aim:dragAngle}:{}),...(guestPress&&t<pressExpiry?{press:guestPress}:{})},prev=session.sentControl;
   const changed=next.press!==prev?.press||!prev||typeof next.aim!==typeof prev.aim||Math.abs(next.aim-prev.aim)>.12||Math.abs(next.x-prev.x)>.22||Math.abs(next.y-prev.y)>.22||next.fire!==prev.fire;
-  if(t-session.lastSend>=(changed?12:33)){
+  if(t-session.lastSend>=(session.viaBridge?(changed?46:65):(changed?12:33))){
    session.lastSend=t;const seq=++session.inputSeq;
    if(sendLink(session,{type:'input',round:session.round,seq,rev:session.wallRev,snap:session.lastSnapshotSeq,...next})){
     session.sentControl=next;session.sentInputs.push({seq,at:t});while(session.sentInputs.length>90)session.sentInputs.shift();
@@ -6243,7 +6334,7 @@ function drawLinkFrame(t,dt){
 function drawLinkBadge(){
  if(!link?.started||state!=='play')return;
  const stale=link.waiting;
- const label=stale?'网络波动 · 正在恢复…':link.returned&&performance.now()-link.returned<1200?'连接已恢复':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':'真人协作 · '+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
+ const label=stale?'网络波动 · 正在恢复…':link.returned&&performance.now()-link.returned<1200?'连接已恢复':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':(link.viaBridge?'备用线路 · ':'真人协作 · ')+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
  g.save();g.font='bold 12px system-ui';g.textAlign='left';g.fillStyle='#122637dc';g.fillRect(9,8,170,22);g.fillStyle=stale?'#ffd08b':'#b7f4d6';g.fillText(label,16,23);g.restore()
 }
 // Only the service can send to this private feed. A page gets a fresh

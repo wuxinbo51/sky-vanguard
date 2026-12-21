@@ -19,7 +19,7 @@ Deno.serve(async req=>{
   const room=(s:unknown)=>typeof s==="string"&&/^[A-Z2-9]{6}$/.test(s);
   const a=x.action;
   const lobby=["presence","createInvite","invite","seen","take","decline"].includes(a);
-  const signaling=["create","join","poll","offerMore","answer","peek","close"].includes(a);
+  const signaling=["create","join","poll","offerMore","answer","peek","close","bridge"].includes(a);
   if(!hex(x.feed)||!hex(x.token)||(!lobby&&!signaling)||(lobby&&!hex(x.id))||
    (lobby&&a!=="presence"&&!hex(x.invite))||(signaling&&!room(x.code))||
    (["createInvite","invite","take"].includes(a)&&!hex(x.roomToken))||
@@ -29,7 +29,9 @@ Deno.serve(async req=>{
   const key=Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"),url=Deno.env.get("SUPABASE_URL");
   if(!key||!url)return reply({error:"unavailable"},503);
   const internal={apikey:key,Authorization:"Bearer "+key,"Content-Type":"application/json"};
-  const res=await fetch(url+"/rest/v1/rpc/sky_link_v4",{method:"POST",headers:internal,body:JSON.stringify({p:x})});
+  const rpc=a==="bridge"?"sky_link_bridge":"sky_link_v4";
+  const params=a==="bridge"?{p_code:x.code,p_token:x.token}:{p:x};
+  const res=await fetch(url+"/rest/v1/rpc/"+rpc,{method:"POST",headers:internal,body:JSON.stringify(params)});
   if(!res.ok)return reply({error:"server unavailable"},503);
   const {_push,...out}=await res.json();
   // Only a verified RPC result can route a notice. The database is always the
