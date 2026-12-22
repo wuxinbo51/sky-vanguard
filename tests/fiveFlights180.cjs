@@ -1,13 +1,19 @@
 // node tests/fiveFlights180.cjs [campaign.html|mobile-offline/index.html]
+// Append "iron" to isolate level 5 over eight seeds, with exact boss event times.
 // A repeatable, aim-assisted simulation. The pilot has precise enemy positions,
 // chooses an angle and drives the normal controls. Never edits HP or kills.
 // Columns: seed, level, mode, result, seconds, kills, HP, lowest base, challenge,
 // time of boss entry, scouts seen, boss charges observed, time of shield phase.
 const fs=require('fs'),chapter=fs.readFileSync(__dirname+'/chapter150.cjs','utf8');
-const checks='sound=musicOn=cloudEnabled=false;'+chapter.slice(chapter.indexOf('function loadCity('),chapter.indexOf('for(let n=1;n<=10;n++){'))+String.raw`
+const checks='sound=musicOn=cloudEnabled=false;const ironSeries='+(process.argv[3]==='iron')+';'+chapter.slice(chapter.indexOf('function loadCity('),chapter.indexOf('for(let n=1;n<=10;n++){'))+String.raw`
 function battle(n,ai,seed){
  let rng=seed;Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
  level=n;state='play';coopMode=ai;link=null;reset();clearTouch();
+ const trace=traceEvent,events=[];
+ if(ironSeries)traceEvent=(type,data)=>{
+  if(['ace_phase','ace_down','guard_end','ram_lock','return_ram','ace_burst','iron_bank','ram_crash'].includes(type))events.push([type,time]);
+  trace(type,data)
+ };
  let target,route=[],firstBoss,firstGuard,scout=0,planAt=0,seen=new Set(),ram=new Set();
  for(let i=0;i<7200&&state==='play';i++){
   if(i%4===0){
@@ -54,9 +60,20 @@ function battle(n,ai,seed){
  }
  assert.equal(state,'win');assert.equal(kills,N);
  if(n===5&&TRACE_VERSION.startsWith('0.18.'))assert(firstBoss&&firstGuard&&scout===2&&ram.size>=1);
+ if(ironSeries){
+  traceEvent=trace;
+  const types=events.map(x=>x[0]),guard=types.indexOf('guard_end'),down=types.indexOf('ace_down');
+  assert.equal(types[0],'ace_phase');assert(guard>0&&down>guard);
+  const post=types.slice(guard+1);
+  console.log(JSON.stringify({seed,ai,win:state==='win',entry:events[0][1],seconds:events[down][1]-events[0][1],
+   charge:post.includes('ram_lock'),fold:post.includes('return_ram'),cannon:types.includes('ace_burst'),bank:types.includes('iron_bank')}));
+  return
+ }
  console.log([seed,n,ai?'AI':'solo',state,time.toFixed(1),kills,p.hp,baseMin(),city.feat,firstBoss?.toFixed(1)||'-',scout,ram.size,firstGuard?.toFixed(1)||'-'].join(' '));
 }
-for(const seed of [18,182])for(const ai of [false,true])for(let n=1;n<=5;n++)battle(n,ai,seed);
+if(ironSeries){
+ for(const seed of [18,182,36,54,72,90,108,126])for(const ai of [false,true])battle(5,ai,seed);
+}else for(const seed of [18,182])for(const ai of [false,true])for(let n=1;n<=5;n++)battle(n,ai,seed);
 `;
 const footer=chapter.slice(chapter.indexOf("const fs=require('fs')"));
 new Function('checks','require','process','__dirname',footer)(checks,require,process,__dirname);

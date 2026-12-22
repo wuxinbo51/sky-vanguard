@@ -160,7 +160,7 @@ console.log('5 paths, 6 event rewards, timeout, energy, 3 counters, guest, ram a
  loadCity(5);base.hp=2;lastStand(base.x+24,base.y);assert(base.shield>=3&&p.splitUntil>time)
  const iron=leader(5);iron.x=165;iron.y=45;iron.dir=Math.PI/2;time=iron.runAt;
  const before=walls.length;for(let i=0;i<16&&iron.runAt;i++)cityBoss(iron,.016);
- assert(walls.length<before&&iron.hp===16&&iron.aceRecover>2)
+ assert(walls.length<before&&iron.maxHp===22&&iron.hp===iron.maxHp-2&&iron.aceRecover>2)
  for(let k=0;k<5;k++){
   loadCity(k+1);city.school=k;kills=23;rankUp();assert(city.apex);walls=[];spawn(144);spawn(228);
   const [a,b]=foes;Object.assign(a,{hp:0,shield:0});Object.assign(b,{hp:3,shield:0});
