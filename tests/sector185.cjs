@@ -8,6 +8,72 @@ function mirror(){
  link=mock('guest');link.connected=true;applyLinkSnapshot(link,JSON.parse(JSON.stringify(snapshot)));
  assert(link.started);draw()
 }
+// Tower charge and human co-op relay. Never write a save or contact the lobby.
+function raidFixture(k){
+ loadCity(6,true);time=64;kills=spawned=k;
+ for(const o of missionObjects)o.done=true;
+ incomingLane=k===45?792:144;
+ const other=wingLane();
+ assert.equal(other,936-incomingLane);
+ assert(spawn(incomingLane)&&spawn(other));incomingLane=null;
+ assert.deepEqual(foes.map(e=>e.tower),[0,1]);
+ assert(foes[0].jamAt<foes[1].jamAt);
+}
+for(const hz of [20,30,60]){
+ raidFixture(45);
+ const x=468,y=20+(198-20)*(792-x)/(792-270);
+ assert(navSafe(p,x,y));
+ Object.assign(ally,{x,y,alt:1,boost:.2});
+ towerTick();assert.equal(foes.length,2);
+ ally.alt=0;ally.boost=0;towerTick();assert.equal(foes.length,2);
+ Object.assign(ally,{dir:Math.PI/2,y:y-37,boost:.26});
+ for(let i=0;i<4&&foes.length;i++){time+=1/hz;steerPilot(ally,1,1/hz);towerTick()}
+ assert.equal(kills,47);assert.equal(city.saved,2);assert(base.shield>=3&&city.cross);
+ const points=score;towerTick();assert.equal(score,points);
+ assert(spawn(468));towerTick();assert(!city.cross);
+}
+raidFixture(35);
+kill(foes[0],'player');towerTick();
+assert(city.cross&&foes.length===1);time=foes[0].jamAt;towerTick();
+assert(city.muted[1]>time&&city.cross&&objectiveDone());time+=6;towerTick();
+assert(!city.cross&&objectiveDone());
+raidFixture(45);mirror();assert(foes.every(e=>e.jamAt>time)&&foes[1].tower===1);
+loadCity(6);kills=spawned=35;missionObjects[0].done=true;
+assert(!doubleRaid(7));spawn(144);spawn(792);assert.equal(foes.filter(e=>e.jamAt).length,1);
+
+function flightFixture(gold){
+ loadCity(7,true);time=55;kills=spawned=gold?45:25;
+ for(const o of missionObjects.slice(0,gold?4:3))o.done=true;
+ assert(spawn(144));foes[0].hp=4;relayTick();
+ assert(city.relay&&city.relay.gold===gold);
+}
+for(const hz of [20,30,60])for(const gold of [false,true])for(const side of [-1,1]){
+ flightFixture(gold);
+ const before=score;
+ for(let i=0;i<3;i++){
+  const gate=relayPoint(city.relay,side*(1-i)),pilot=i===1?ally:p;
+  assert(navSafe(p,gate.x,gate.y));
+  Object.assign(pilot,{x:gate.x,y:gate.y,dash:2});
+  relayTick();assert.equal(pilot.dash,0);
+  time+=1/hz;
+  if(i<2){assert.equal(city.relay.step,i+1);assert.equal(city.relay.dir,-side)}
+ }
+ assert(!city.relay&&score-before===(gold?300:200)&&foes[0].hp===3);
+ assert.equal(!!city.fleet,gold);
+ relayTick();assert(!city.relay&&foes[0].hp===3);
+}
+flightFixture(false);let pt=relayTargets()[1];Object.assign(ally,{x:pt.x,y:pt.y});relayTick();
+const gateBefore=relayTargets()[0];mirror();assert.deepEqual(relayTargets()[0],gateBefore);
+assert.equal(city.relay.dir,-1);assert.equal(city.relay.step,1);
+flightFixture(false);time=city.relay.end;relayTick();assert(!city.relay);relayTick();assert(!city.relay);
+assert.equal(escortProgress,0);assert(!missionObjects[3].done);
+flightFixture(true);foes=[];for(let i=0;i<3;i++){
+ const o=relayTargets()[0];Object.assign(p,{x:o.x,y:o.y});relayTick()
+}
+assert(city.bolt);assert(spawn(792));foes[0].hp=5;relayTick();assert(!city.bolt&&foes[0].hp===4);
+loadCity(7);kills=spawned=25;assert(spawn(144));relayTick();assert(!city.relay);
+Object.assign(p,{x:missionObjects[0].x,y:missionObjects[0].y});receiveCargo();relayTick();assert(cargo&&!city.relay);
+
 function bossStage10(){
  loadCity(10,true);kills=spawned=N-1;
  for(const q of missionObjects)q.done=true;

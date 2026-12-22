@@ -1,4 +1,4 @@
-// node tests/flights185.cjs campaign.html 6,7,8,9,10 8 [front|bait]
+// node tests/flights185.cjs campaign.html 6,7,8,9,10 8 [front|bait|active]
 // Use the game's normal controls with exact positions. No injected damage,
 // objective completions or health. "front" deliberately follows the train nose.
 const fs=require('node:fs'),path=require('node:path');
@@ -9,14 +9,14 @@ const source=fs.readFileSync(file,'utf8');
 const nav=source.slice(source.indexOf('function routeToFire('),source.indexOf('function steerEnemy('))
  .replace('function routeToFire(e,target)','function headTo(e,target,rad)')
  .replace(/if\(dist>=\(isBase\(target\).*?\{end=i;break\}/,'if(dist<=rad){end=i;break}');
-const options={stages:(process.argv[3]||'6,7,8,9,10').split(',').map(Number),rounds:Number(process.argv[4]||8),bait:process.argv[5]==='bait',front:process.argv[5]==='front'};
-const checks='sound=musicOn=cloudEnabled=false;const {stages,rounds,front,bait}='+JSON.stringify(options)+';'+nav+String.raw`
+const options={stages:(process.argv[3]||'6,7,8,9,10').split(',').map(Number),rounds:Number(process.argv[4]||8),bait:process.argv[5]==='bait',front:process.argv[5]==='front',active:process.argv[5]==='active'};
+const checks='sound=musicOn=cloudEnabled=false;const {stages,rounds,front,bait,active}='+JSON.stringify(options)+';'+nav+String.raw`
 function battle(n,ai,seed){
  let rng=seed;Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
  level=n;state='play';coopMode=ai;link=null;reset();clearTouch();
  const trace=traceEvent,events=[];
  traceEvent=(type,data)=>{
-  if(['ace_phase','ace_down','guard_end','guard_launch','core_exposed','ace_burst','capacitor_break','wave_lock','wave_surf','echo_wave','ram_lock','ram_crash','cargo_chain','gold_delivery','rail_boost','siege_bait','strike_warn','beacon_capture','cargo_deliver','escort_arrive','generator_destroy','damage','base_damage','rival_down','apex','tower_save','tower_jam','convoy_clear','storm_practice','practice_clear','gate_shift','relay_gate'].includes(type))events.push([type,+time.toFixed(3),kills]);
+  if(['tower_lock','line_cut','tower_pair','tower_volley','relay_start','relay_pass','relay_finish','relay_bolt','relay_miss','enemy_shot','ace_phase','ace_down','guard_end','guard_launch','core_exposed','ace_burst','capacitor_break','wave_lock','wave_surf','echo_wave','ram_lock','ram_crash','cargo_chain','gold_delivery','rail_boost','siege_bait','strike_warn','beacon_capture','cargo_deliver','escort_arrive','generator_destroy','damage','base_damage','rival_down','apex','tower_save','tower_jam','convoy_clear','storm_practice','practice_clear','gate_shift','relay_gate'].includes(type))events.push([type,+time.toFixed(3),kills]);
   trace(type,data)
  };
  let nav=[],goal,until=0,done=0,at=0;
@@ -46,6 +46,17 @@ function battle(n,ai,seed){
    if(n===7&&!objectiveDone()){
     task=missionObjects.find(v=>taskReady(v)&&v!==cargo&&!(city.tow&(1<<v.i)));
     if(!task&&cargo){task=base;rad=REPAIR_RADIUS-22}
+   }
+   if(active&&n===6&&!task){
+    const raid=foes.find(e=>e.jamAt>time);
+    if(raid){
+     const o=missionObjects[raid.tower];task={x:(o.x+raid.x)*.5,y:(o.y+raid.y)*.5};rad=10;
+     if(!p.dash&&d(p,task)<85&&Math.abs(angleDelta(p.dir,angle(p,task)))<.48)dash()
+    }
+   }
+   if(active&&n===7&&city.relay){
+    task=relayTargets().sort((a,b)=>d(a,p)-d(b,p))[0];rad=14;
+    if(task&&d(p,task)>88&&d(p,task)<177&&!p.dash&&Math.abs(angleDelta(p.dir,angle(p,task)))<.3)dash()
    }
    if(n===8&&!objectiveDone()){
     const stop=typeof railStop==='function'?railStop():kills<10?303:kills<20?199:kills<30?127:72;
@@ -81,7 +92,7 @@ function battle(n,ai,seed){
  traceEvent=trace;
  const first=t=>events.find(e=>e[0]===t)?.[1]||0;
  const entry=first('ace_phase'),boss=first('ace_down')-entry;
- console.log(JSON.stringify({n,ai,seed,state,t:+time.toFixed(1),kills,hp:p.hp,b:baseMin(),done,at,entry,boss:+boss.toFixed(2),events}));
+ console.log(JSON.stringify({n,ai,seed,state,t:+time.toFixed(1),kills,score,hp:p.hp,b:baseMin(),done,at,entry,boss:+boss.toFixed(2),events}));
 }
 for(const seed of [18,182,36,54,72,90,108,126].slice(0,rounds))for(const ai of [false,true])for(const n of stages)battle(n,ai,seed);
 `;

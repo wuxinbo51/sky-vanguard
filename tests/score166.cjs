@@ -198,7 +198,7 @@ return (async()=>{
  // Exercise the shipped PCM, not the fallback oscillators.
  const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
  const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
- assert.equal(TRACE_VERSION,'0.18.5');
+ assert.equal(TRACE_VERSION,'0.18.6');
  const bank=window.skyFx167;
  assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
  assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
