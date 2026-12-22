@@ -84,6 +84,32 @@ def ending(won):
   s.note('bow',.57,54,2.3,.106,-.2)
  s.master()
 
+def laurels():
+ # Leave room for the confirmed kill. Wings, the two words and the crown
+ # land on the four ascending notes. A higher brass answer closes in D.
+ s=Song('laurels',120,1,2.70)
+ s.hit('wing',.04,.097,-.21)
+ s.hit('tom',.36,.155,.23)
+ s.hit('taiko',.78,.255,-.1)
+ s.hit('taiko',1.95,.28,.08)
+ s.hit('crash',1.95,.076)
+ call=[(.78,69,.34),(1.17,74,.35),(1.56,76,.35),(1.95,78,1.04),
+       (3.12,81,.31),(3.51,86,1.44)]
+ phrase(s,0,call,'horn',.168,-12,-.13)
+ phrase(s,0,call,'bow',.112,0,.16)
+ phrase(s,0,call,'piano',.121,0,-.31)
+ for t,ns in [(.78,[45,52,57]),(1.95,[38,45,50,54,62]),(3.51,[38,45,54,57,66])]:
+  for i,n in enumerate(ns):
+   s.note('air',t,n,1.64,.085,.53-i*.21)
+   if i<3:s.note('horn',t,n,1.16,.068,-.4+.41*i)
+ for j,n in enumerate([62,66,69,74,78,81,86,90]):
+  s.note('harp',1.95+j*.13,n,.92,.081,-.62+.17*j)
+ for j,n in enumerate([78,81,86]):
+  s.note('star',3.51+j*.115,n+12,1.08,.056,.4-.34*j)
+ s.hit('tom',3.12,.145,-.22)
+ s.hit('boom',3.51,.19)
+ s.master()
+
 # Middle eight and answering phrases give each section an independent contour.
 drift=[
  [(0,66,1.4),(1.5,71,.88),(2.5,73,.47),(3,74,.74)],
@@ -216,10 +242,11 @@ def sortie(key):
  s.master()
 if __name__=='__main__':
  parser=argparse.ArgumentParser(description='Render the original Sky Vanguard score with NumPy, SciPy and FFmpeg.')
- tracks=['hangar','flight','summit','ace','storm','gold','silver']
+ tracks=['hangar','flight','summit','ace','storm','gold','silver','laurels']
  parser.add_argument('cue',choices=['all']+tracks,default='all',nargs='?')
  selected=parser.parse_args().cue
  for cue in (tracks if selected=='all' else [selected]):
   if cue=='hangar':lobby()
+  elif cue=='laurels':laurels()
   elif cue in ('gold','silver'):ending(cue=='gold')
   else:sortie(cue)

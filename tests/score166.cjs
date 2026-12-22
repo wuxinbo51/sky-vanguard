@@ -174,6 +174,7 @@ return (async()=>{
  campaignMenu();await settle();stopMusic(true);cueCache.clear();cueBytes.clear();offline(true);
  level=1;startMode(false);await settle();playing('flight',true);
  for(const key of Object.keys(cueLengths)){const b=sketch(key);assert(b.getChannelData(0).some(x=>Math.abs(x)>.05));assert.equal(b,sketch(key))}
+ medalMusic(true,true);playing('laurels',true);ac.advance(3);assert(!musicSource);
  offline(false);ac.advance(16);syncMusic();await settle();playing('flight');ac.advance(1);assert.equal(scoreVoices.size,1);
  cueBytes.clear();cueCache.clear();delay(true);kills=N-1;syncMusic();await tick();playing('summit',true);
  $('music').onclick();delay(false);await settle();assert(!musicSource&&!scoreVoices.size);
@@ -187,14 +188,17 @@ return (async()=>{
  const keep=musicSource;applyLinkSnapshot(link,one);syncMusic();assert.equal(keep,musicSource);
  applyLinkSnapshot(link,two);syncMusic();await settle();playing('storm');visibility(true);assert.equal(state,'play');assert(!musicSource);
  visibility(false);await settle();playing('storm');warmScore();await settle();
- const result={...two,state:'win',seq:two.seq+1};applyLinkSnapshot(link,result);playing('gold');
+ assert(cueCache.has('laurels'));
+ const result={...two,state:'win',kills:two.N,aceDown:true,foes:[],finalHit:[144,80,1.57,12,0],seq:two.seq+1};
+ applyLinkSnapshot(link,result);playing('laurels');assert(salute.crowned&&salute.shot);
  const fanfare=musicSource;applyLinkSnapshot(link,{...result,seq:result.seq+1});assert.equal(fanfare,musicSource);
+ ac.advance(2.9);assert(!musicSource);
  assert(requests.every(s=>s.includes('audio/sky166/')));
  console.log('Co-op host/guest transitions, duplicate snapshots, focus and single medal OK');
  // Exercise the shipped PCM, not the fallback oscillators.
  const kinds=()=>[...fxVoices].map(v=>v.kind).sort().join(',');
  const expectFX=(want,fn)=>{ac.advance(1);fn();assert.equal(kinds(),want)};
- assert.equal(TRACE_VERSION,'0.18.1');
+ assert.equal(TRACE_VERSION,'0.18.2');
  const bank=window.skyFx167;
  assert.equal(Object.keys(bank).length,12);assert.equal(bank.shot.length,16);
  assert.equal(MUSIC_GAIN,.32);assert.equal(audioBus.gain.value,.82);
