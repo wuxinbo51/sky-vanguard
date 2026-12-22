@@ -30,7 +30,12 @@ loadCity(4);walls=[{x:240,y:110,k:'m',hp:2}];spawn(200);Object.assign(foes[0],{y
 function leader(n){loadCity(n);kills=spawned=N-1;assert(spawn());const e=foes[0];assert(e.ace);time=1;e.nextCity=.1;assert(cityBoss(e,.016));return e}
 let boss=leader(5);assert(boss.runAt);assert.equal(boss.x,468);time=boss.runAt;for(let i=0;i<150&&boss.runAt;i++)cityBoss(boss,.016);assert(boss.aceRecover>2&&navSafe(boss,boss.x,boss.y));assert.equal(p.hp,4);
 loadCity(6);let obj=missionObjects[0];Object.assign(p,{x:obj.x,y:obj.y});updateObjectives(2);assert(obj.done);spawn(270);foes[0].y=145;cityTick(.02);assert(shots.some(b=>b.team==='turret'))
-loadCity(7);assert(!taskReady(missionObjects[1]));kills=15;for(const o of missionObjects){Object.assign(p,{x:o.x,y:o.y});cityTick(.01);receiveCargo()}assert.equal(city.tow,6);p.x=base.x-52;p.y=base.y;receiveCargo();assert(objectiveDone());assert.equal(city.tow,0);assert.equal(cargo,null)
+loadCity(7);assert(!taskReady(missionObjects[1]));kills=15;for(const o of missionObjects.slice(0,3)){Object.assign(p,{x:o.x,y:o.y});cityTick(.01);receiveCargo()}
+assert.equal(city.tow,6);p.x=base.x-52;p.y=base.y;receiveCargo();
+assert.equal(city.tow,0);assert.equal(cargo,null);assert(!objectiveDone());
+kills=39;assert(!taskReady(missionObjects[3]));kills=40;assert(taskReady(missionObjects[3]));
+p.x=missionObjects[3].x;p.y=missionObjects[3].y;receiveCargo();
+p.x=base.x-52;p.y=base.y;receiveCargo();assert(objectiveDone()&&city.fleet>time&&p.splitUntil>time);
 loadCity(8);p.x=base.x-62;p.y=base.y;dash();cityTick(.01);advanceConvoy(.1);assert(city.rail>0&&base.y<384&&base.shield>0)
 loadCity(9);obj=missionObjects[0];time=5;Object.assign(p,{x:obj.x,y:obj.y});cityTick(.01);assert(strike);p.alt=1;time+=2;cityTick(.01);assert(obj.done);assert.equal(p.hp,4);
 for(let how of ['hit','safe','fly','dash']){
@@ -73,7 +78,7 @@ loadCity(3);Object.assign(p,skyKeys[0],{alt:1});cityTick(.01);Object.assign(p,sk
 loadCity(6);assert(!cityActive(missionObjects[1]));kills=15;assert(cityActive(missionObjects[1]))
 loadCity(8);base.y=303;p.x=base.x-52;p.y=303;spawn(144);foes[0].hp=1;dash();cityTick(.01);assert.equal(kills,1)
 loadCity(9)
-for(const [i,k] of [0,15,30].entries()){
+for(const [i,k] of [0,20,40].entries()){
  const o=missionObjects[i]
  if(k){kills=k-1;assert(!taskReady(o));kills=k}
  assert(taskReady(o));assert.equal(missionObjects.filter(taskReady).length,1)
@@ -130,7 +135,9 @@ link=mock('guest');link.connected=true;applyLinkSnapshot(link,update160)
 assert(link.started&&city.op&&shots.some(b=>b.turn));draw()
 boss=leader(5);city.breaks=1;boss.left=0;time=boss.runAt;cityBoss(boss,.016)
 assert(boss.returning&&boss.runAt>time);time=boss.runAt;boss.left=0;cityBoss(boss,.016);assert(boss.aceRecover>0)
-boss=leader(10);city.breaks=2;time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.echo&&boss.surgeAt>time)
+boss=leader(10);city.breaks=2;time=boss.surgeAt+5;cityBoss(boss,.016);
+for(let j=0;j<80&&boss.shift;j++){time+=.016;cityBoss(boss,.016)}
+assert(boss.echo&&boss.surgeAt>time)
 time=boss.surgeAt+5;cityBoss(boss,.016);assert(boss.aceRecover>2)
 console.log('5 paths, 6 event rewards, timeout, energy, 3 counters, guest, ram and echo passed')
 // V0.16.1. Use game ticks for movement, direct fixtures for proc boundaries.
@@ -201,7 +208,7 @@ console.log('5 paths, 6 event rewards, timeout, energy, 3 counters, guest, ram a
 for(let n=1;n<=10;n++){
  loadCity(n);spawnCD=.1;escortArrived=true;
  for(const o of missionObjects)o.done=true;
- assert.equal(N,[45, 50, 50, 50, 65, 55, 55, 55, 55, 70][n-1])
+ assert.equal(N,[45, 50, 50, 50, 65, 55, 55, 55, 55, 60][n-1])
  assert.equal(attackPlan.length,waveCount())
  let prizes=0;
  for(let i=0;i<8000&&state==='play';i++){
