@@ -314,3 +314,11 @@
 - 设计参考 [Riot 的游戏视觉辨识度复盘](https://www.leagueoflegends.com/en-us/news/dev/clarity-in-league/) 和 [视觉效果课程](https://www.riotgames.com/en/artedu/visual-effects)。借鉴轮廓区分和信息主次，金色集中在边缘，保留功能色和不同形状。采用本项目设计的贴图。没有进行跨游戏同设备测试。
 - 使用同一时间和镜头对照 0.18.7 与新版本。第 7 关同时放置四箱的测试场景发现黄金补给提示挡住白箱，修正后提示移至下方。连续绘制时发现爆破箱误画在主画布，已改画到地形缓存并复测。新增一张 81,392 字节的 WebP，加载失败时保留原道具并延迟重试。
 - 两个源码入口均运行 tests/sky187.cjs 与 tests/viewport147.cjs。检查 16 个道具图标、计时、任务、钢墙所在关卡、爆破箱缓存、按键投影、减少动态效果、五种比例、进入第 11 关与返回。设置 SKY_NO_PROPS=1 在正式入口脚本模拟图集请求失败。两入口均通过 sector185、chapter150、opening180、finale182、combat149、score166、signals164、sight163、rewards183、link170 回归。以上为本地渲染及模拟测试，iPhone 实机小尺寸辨识度和双机公网体验待验证。
+
+## V0.18.9 海外安卓全屏（2026-12-23）
+
+- 安卓截图中浏览器保留顶栏和底栏，游戏可用长边约占屏幕的 84%。以 393 × 715 可视区和 393 × 854 整屏模拟。仅在安卓分支执行自动全屏，普通网页、安卓桌面独立窗口共用原网址和横屏玩法。苹果端沿用 V0.16.2 的控制布局、启动与手动全屏逻辑。大陆站点及 cn-stable 不更新。
+- 在用户启动单人、AI 或房主开局，以及明确接受邀请或输入有效房间码加入时，向未旋转的根节点申请全屏，请求隐藏导航栏。由链接自动加入不强制申请。全屏生效后尝试锁定横屏，退出时释放，每次页面打开最多自动尝试一次，退出后可手动重进。游戏不等待全屏或方向 API。已有桌面安装清单继续使用 standalone 与 landscape。
+- 内置浏览器不允许全屏时保留模拟横屏，按可见范围定位，左右操作区根据宽高比和安全区调整。暂停菜单提示可改用系统浏览器，点击“复制网址”仅复制当前站点和路径。393 × 715 测试中摇杆、开火键各外移约 13 CSS 像素，触摸尺寸与布局存档不变。发现安卓桌面模式转屏后可能保留上次长边宽度，已限制安卓外框并复测两次来回旋转。
+- 参考 [Unity 网页游戏输入](https://docs.unity3d.com/Manual/webgl-input.html)、[全屏请求](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)、[横屏锁定](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)、[可视视口](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) 和 [Android WebView](https://developer.android.com/reference/android/webkit/WebChromeClient)。浏览器决定是否允许隐藏工具栏，自动进入失败不阻断游戏。
+- 两个入口都通过 viewport147、sky187、sector185、chapter150、opening180、finale182、combat149、score166、signals164、sight163、rewards183、link170。新增 tests/android189.cjs 使用本地 Playwright 与 Chromium 实际请求、退出及恢复全屏，模拟横屏锁定、拒绝、异常、桌面和嵌入窗口。普通 iPhone 网页模拟与 0.18.8 同尺寸下各控件边界相同。Chromium 伪装 iOS 独立窗口时两个版本都出现战场布局为零，苹果主屏幕以原有布局测试为准，未调整苹果代码。安卓实际浏览器工具栏、物理转屏、iPhone 实机及双机公网仍待实测。

@@ -2,7 +2,9 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert')
 // Run with node tests/viewport147.cjs from the project root.
 for (const entry of ['campaign.html','mobile-offline/index.html']) {
 const source=fs.readFileSync(require('node:path').resolve(__dirname,'..',entry),'utf8')
-assert.deepEqual(source.match(/safe-area-inset-\w+/g),['safe-area-inset-top'],entry)
+const androidInsets=source.match(/html\[data-sky-android\]\{[^}]*\}/)?.[0]||''
+assert.deepEqual(androidInsets.match(/safe-area-inset-\w+/g),['safe-area-inset-left','safe-area-inset-right','safe-area-inset-bottom'],entry)
+assert.deepEqual(source.replace(androidInsets,'').match(/safe-area-inset-\w+/g),['safe-area-inset-top'],entry)
 assert(source.includes('padding-inline:max(6cqw,var(--sky-clear))'))
 assert(source.includes('Math.max(sw*.06,statusClear)+joy/2'))
 assert(source.includes('html.sky-installed body{overflow:visible}'),entry)
@@ -46,7 +48,8 @@ function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false,inset=0,ua='iPhone',
  assert(center-parseFloat(stage.style['--joy-size'])/2>=.06*w-1e-6)
  const unit=Math.min(1.3,w/736,h/350)
  const locked=mode!=='browser'&&iw<ih&&iw<550&&(mode==='app'||ua==='iPhone')
- const rail=locked?Math.min(w*.115,Math.max(w*.095,inset+w*.019)):0
+ const androidClear=ua==='Android'&&ih>iw&&inset>0?Math.min(.14*w,inset+6):0
+ const rail=locked?Math.min(w*.115,Math.max(w*.095,inset+w*.019)):androidClear
  const initial=()=>parseFloat(ctx.document.documentElement.style['--sky-clear'])
  assert.equal(initial(),rail)
  assert(center-parseFloat(stage.style['--joy-size'])/2>=rail-1e-6)
@@ -82,7 +85,7 @@ function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false,inset=0,ua='iPhone',
  ctx.innerHeight=iw;ctx.innerWidth=ih;hooks.orientationchange()
  assert.equal(parseFloat(st['--vv-w']),before[0]);assert.equal(parseFloat(st['--vv-h']),before[1])
  doc.clientHeight=iw;doc.clientWidth=ih;hooks.orientationchange();
- if(locked){
+ if(locked||androidClear){
   assert.equal(initial(),0);assert(turretLeft()<oldLeft)
   assert.equal(stage.style['--map-w'],mapWidth)
  }
@@ -111,7 +114,9 @@ for(const inset of [0,47,59,62,75,130]){
   assert.deepEqual(check('app',402,874,402,874,402,874,1,false,inset),[874,402])
   assert.deepEqual(check('app',874,402,874,402,402,874,1,false,inset),[874,402])
 }
-check('standalone',402,874,402,874,402,874,1,false,62,'Android')
+for(const inset of [0,62,170]){
+ check('standalone',402,874,402,874,402,874,1,false,inset,'Android')
+}
 check('app',402,874,402,874,402,874,1,false,62,'iPhone',true)
 console.log(entry,'60 phone simulations, 12 status bar cases, Android, browser, keyboard, tablet OK')
 
