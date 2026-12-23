@@ -14,10 +14,19 @@ async function load(b,mode,src=file){
  const apple=mode.startsWith('apple'),app=mode.endsWith('App');
  const p=await b.newPage({viewport:{width:393,height:app?854:715},screen:{width:393,height:854},isMobile:true,hasTouch:true,userAgent:apple?ios:android});
  p.setDefaultTimeout(9000);
+ let failedPlate=false;
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
  await p.route('**/*',route=>{
   const u=new URL(route.request().url());
   if(u.origin!==origin)return route.abort();
+  if(mode==='legacy'){
+   if(/sky(hall|logo|actions)\.webp$/.test(u.pathname))return route.abort();
+   if(u.pathname.endsWith('/tiles190.webp')&&!failedPlate){failedPlate=true;return route.abort()}
+   if(u.pathname===entry){
+    const html=fs.readFileSync(src,'utf8').replace(/(?<!webkit-)(?<![(])\bmask[-\w]*:[^;}]+/g,'');
+    return route.fulfill({contentType:'text/html',body:html})
+   }
+  }
   const f=path.resolve(root,u.pathname===entry?src:'.'+u.pathname);
   if(!f.startsWith(root+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile())return route.fulfill({status:404,body:''});
   return route.fulfill({path:f})
@@ -30,6 +39,7 @@ async function load(b,mode,src=file){
    window.matchMedia=q=>q==='(display-mode: standalone)'?{matches:true,addEventListener(){}}:mm(q);
    if(apple)Object.defineProperty(navigator,'standalone',{value:true})
   }
+  if(mode==='legacy')Object.defineProperty(HTMLImageElement.prototype,'decode',{value:undefined});
   const native=Element.prototype.requestFullscreen;
   if(mode==='embedded')Object.defineProperty(document,'fullscreenEnabled',{value:false});
   Element.prototype.requestFullscreen=function(opts){
@@ -88,6 +98,33 @@ async function checkPause(p,label){
   return a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top
  });
  assert(!overlap)
+}
+// Compare actual pixels instead of accepting a painted placeholder or a loaded <img>.
+async function legacy(b){
+ const {loadImage,createCanvas}=require('@napi-rs/canvas');
+ const read=async mode=>{
+  const {p,close}=await load(b,mode);
+  await p.setViewportSize({width:826,height:400});
+  await p.waitForFunction(()=>document.documentElement.style.getPropertyValue('--sky-logical-w')==='826px');
+  await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(360);
+  const canvas=createCanvas(826,400),g=canvas.getContext('2d');
+  g.drawImage(await loadImage(await p.screenshot({animations:'disabled'})),0,0);
+  await shot(p,'hangar-'+mode);
+  const data=g.getImageData(0,0,826,400).data;
+  let bright=0;
+  for(let y=72;y<280;y++)for(let x=290;x<730;x++)if(data[(y*826+x)*4]>175)bright++;
+  assert(bright>12000,'missing hangar cockpit');
+  if(mode==='legacy'){
+   await play(p);await checkFrame(p,826,400);
+   assert(await p.evaluate(()=>document.getElementById('s21canvas').style.transform.startsWith('matrix3d(')))
+  }
+  await close();return data
+ };
+ const reference=await read('native'),lost=await read('legacy');
+ let different=0;
+ for(let i=0;i<reference.length;i+=4)if(Math.abs(lost[i]-reference[i])>20)different++;
+ assert(different<120,'unexpected differences in masked artwork: '+different);
+ console.log('legacy Android lobby pixels OK, missing decode() and transient combat atlas failure recovered')
 }
 async function fullscreen(b,mode){
  const {p,close}=await load(b,mode);
@@ -168,8 +205,9 @@ async function appleCheck(b,mode,source){
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
-  for(const name of (process.env.SKY_CASES||'native,portrait,androidApp,embedded,denied,throw,apple,appleLateApp,appleColdApp').split(',')){
-   if(name.startsWith('apple')){
+  for(const name of (process.env.SKY_CASES||'legacy,native,portrait,androidApp,embedded,denied,throw,apple,appleLateApp,appleColdApp').split(',')){
+   if(name==='legacy')await legacy(browser);
+   else if(name.startsWith('apple')){
     const now=await appleCheck(browser,name,file);
     if(before)assert.deepEqual(now,await appleCheck(browser,name,before));
     if(name.endsWith('App')&&now.some(d=>d[0]===0))console.warn(name,'iOS spoof has no layout in Chromium',before?'on both builds':'','— use real Safari for this check');

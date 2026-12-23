@@ -88,7 +88,13 @@ const checks=String.raw`
   const initial=snap();draw();assert.equal(snap(),initial);assert(bplus.active);
   if(n===1&&saveFrame)fs.writeFileSync(saveFrame,image());
   const first=c.style.transform;assert(first.startsWith('matrix3d('));assert(!first.includes('NaN'));
-  time+=.12;p.x=185;p.y=110;p.alt=1;p.dash=3.68;draw();assert.notEqual(c.style.transform,first);
+  const layer=id=>$(id).toBuffer('image/png');
+  const far=n===1&&layer('horizon'),near=n===1&&layer('air');
+  time+=.12;p.x=185;p.y=110;p.alt=1;p.dash=3.68;draw();assert.equal(c.style.transform,first);
+  if(n===1){
+   assert(!far.equals(layer('horizon')),'stationary background');
+   assert(!near.equals(layer('air')),'stationary foreground')
+  }
   const hit=walls.find(w=>w.k==='b');if(hit){hit.hp=1;draw();walls.splice(walls.indexOf(hit),1);draw()}
   const s={shot:[p.x,p.y,0,2,0],won:true};freezeBattle(s,820,375);
   assert(s.projected.scale>0&&s.projected.x>0&&s.projected.y>0);

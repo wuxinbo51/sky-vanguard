@@ -322,3 +322,10 @@
 - 内置浏览器不允许全屏时保留模拟横屏，按可见范围定位，左右操作区根据宽高比和安全区调整。暂停菜单提示可改用系统浏览器，点击“复制网址”仅复制当前站点和路径。393 × 715 测试中摇杆、开火键各外移约 13 CSS 像素，触摸尺寸与布局存档不变。发现安卓桌面模式转屏后可能保留上次长边宽度，已限制安卓外框并复测两次来回旋转。
 - 参考 [Unity 网页游戏输入](https://docs.unity3d.com/Manual/webgl-input.html)、[全屏请求](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)、[横屏锁定](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)、[可视视口](https://developer.mozilla.org/en-US/docs/Web/API/VisualViewport) 和 [Android WebView](https://developer.android.com/reference/android/webkit/WebChromeClient)。浏览器决定是否允许隐藏工具栏，自动进入失败不阻断游戏。
 - 两个入口都通过 viewport147、sky187、sector185、chapter150、opening180、finale182、combat149、score166、signals164、sight163、rewards183、link170。新增 tests/android189.cjs 使用本地 Playwright 与 Chromium 实际请求、退出及恢复全屏，模拟横屏锁定、拒绝、异常、桌面和嵌入窗口。普通 iPhone 网页模拟与 0.18.8 同尺寸下各控件边界相同。Chromium 伪装 iOS 独立窗口时两个版本都出现战场布局为零，苹果主屏幕以原有布局测试为准，未调整苹果代码。安卓实际浏览器工具栏、物理转屏、iPhone 实机及双机公网仍待实测。
+
+## V0.18.10 海外第一章轻透视与安卓大厅（2026-12-23）
+
+- 按确认的 02 云海构图更新第 1～10 关。远处保留浅云、岛屿和瀑布，双塔退到晶壁后，墙体和道具在同一战斗平面，近处为云雾、光束及尘粒。晶墙与白金墙使用新图集，琥珀星与冰晶、火箭共用悬浮底座。设计图展示全部道具，实战保留原掉落条件、判定和地图。
+- 以冲刺和飞越后仍能对准同一缺口为验收动作。参考 [God of War Ragnarök 的动态镜头与减少动态效果设置](https://www.playstation.com/en-ae/games/god-of-war-ragnarok/accessibility/) 对镜头运动的处理。透视参数从 0.154 改为固定 0.044，飞越、冲刺时战斗层不再额外平移、缩放。远景和近景随飞行分别移动，保留减少动态效果选项。仅参考镜头控制思路，未做跨设备体验评分。
+- 安卓大厅在屏蔽主图和无前缀 CSS 遮罩后可复现缺图、矩形底和方块奖杯。按 [Chrome 遮罩说明](https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/shaped-cutouts) 区分装饰与交互区域。用 scripts/pack-hangar.cjs 从原画生成带透明通道的内嵌 WebP，奖杯直接画 SVG。更换大厅原图后用安装了 sharp 的 Node 运行该脚本，再同步入口。大厅三张原图只在非安卓预载，触控热区独立。战斗图加载兼容无 decode 的浏览器，临时失败后可重试。
+- 本地 Chromium 在 826 × 400 对比正常状态与屏蔽三张大厅图片、无标准遮罩的状态。检查驾驶舱、像素差异、单人开局和图集重试。模拟全屏、旋转、拒绝和内嵌浏览器。两个入口均检查 viewport147、sky187、chapter150、sector185、战斗结算、音频和双端同步。iPhone 浏览器模拟画面与旧版一致。Chromium 模拟 iOS 主屏幕启动时新旧版均可能出现零尺寸网格，不能代替 Safari 真机验收。未修改 iOS 全屏逻辑，未同步大陆版。

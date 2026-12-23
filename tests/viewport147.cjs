@@ -13,9 +13,14 @@ assert(source.includes('html.sky-installed #skyGlass{display:block;position:fixe
 assert(source.includes('html body #visibleViewport[data-virtual-landscape="1"],html body{padding:0}'),entry)
 assert(source.includes('data-sky-boot>') && source.includes('html[data-sky-boot] #visibleViewport{opacity:0;pointer-events:none}'))
 assert(source.indexOf('id="s21overlay" data-home="flight"')>0)
-for(const image of ['skyhall','skylogo','skyactions']){
- const href=(entry.startsWith('mobile')?'../':'')+'art-v112/'+image+'.webp'
- assert(source.includes('<link rel="preload" as="image" href="'+href+'">'))
+const preloader=source.split('<script data-hangar-preload>')[1].split('</script>')[0]
+for(const userAgent of ['Android','iPhone','Desktop']){
+ const links=[]
+ vm.runInNewContext(preloader,{navigator:{userAgent},document:{createElement:()=>({}),head:{appendChild:l=>links.push(l)}}})
+ const expected=userAgent==='Android'?[]:['skyhall','skylogo','skyactions'].map(name=>({
+  rel:'preload',as:'image',href:(entry.startsWith('mobile')?'../':'')+'art-v112/'+name+'.webp'
+ }))
+ assert.deepStrictEqual(links,expected)
 }
 const code=source.split('<script>').at(-1).split('</script>')[0]
 function check(mode,iw,ih,vw,vh,sw,sh,scale=1,editing=false,inset=0,ua='iPhone',custom=false){
