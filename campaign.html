@@ -903,6 +903,9 @@ html body #visibleViewport,html body #visibleViewport[data-virtual-landscape="1"
 #sky21 #battleStage{grid-row:2;grid-column:1;border-radius:0;background:#084365}
 #s21horizon{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
 #sky21 #s21canvas{border-radius:0}
+#s21air{position:absolute;inset:0;width:100%;height:calc(100% - var(--captionH,18px));object-fit:fill;pointer-events:none}
+#battleStage[data-scene="bplus"] #s21horizon{object-fit:fill}
+#sky21 #battleStage[data-scene="bplus"] #s21canvas{width:var(--map-w);height:var(--map-h);inset:auto;left:calc(50% - var(--map-w)*.5);top:calc((100% - var(--captionH,18px) - var(--map-h))*.5);object-fit:fill;transform-origin:center center;will-change:transform}
 #sky21 #s21repairInfo{position:absolute;bottom:0;left:26%;width:48%;z-index:3;pointer-events:none;text-shadow:0 1px 3px #031831;font-size:min(1.56cqw,3.3cqh);background:linear-gradient(90deg,transparent,#021c32ac 22% 78%,transparent)}
 #sky21 #s21repairInfo[data-heal-ready="1"]{pointer-events:auto;background:#126c52}
 #sky21 .hud.flightstrip{border-radius:0;grid-template-columns:2.6fr 1.25fr 1.25fr .85fr .82fr .67fr 1.12fr 1.55fr 1.08fr repeat(5,.68fr);font-size:clamp(8px,1.45cqw,16px);background:linear-gradient(#143959,#061932);box-shadow:inset 0 -1px #f7d18d}
@@ -1177,7 +1180,7 @@ html dialog#sky-rank-dialog .sr-row{font-variant-numeric:tabular-nums}
 html[data-sky-status="1"] #sky21 #s21overlay[data-home=flight] #s21modeSelect{width:min(calc(100cqw - 2 * var(--sky-clear)),225cqh);height:min(calc((100cqw - 2 * var(--sky-clear)) * .09082),20.43cqh)}
 html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief nav{left:calc(var(--sky-clear) + 10.5cqw)}
 html[data-sky-status="1"] #sky21 #s21overlay:is([data-result=win],[data-result=lost]) #s21debrief nav button{padding-inline:.18em}
-</style></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash"><span id="s21labeldash">冲刺</span><canvas class="skillRim" id="s21ringdash" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能"><span id="s21labelheight">飞越 · 免费</span><canvas class="skillRim" id="s21ringheight" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久"><span id="s21labelrepair">修复基地</span><span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span><canvas class="skillRim" id="s21ringrepair" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret"><span id="s21labelturret">炮塔 · 4</span><canvas class="skillRim" id="s21ringturret" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量"><span id="s21labelheal">回血 · 4</span><canvas class="skillRim" id="s21ringheal" aria-hidden="true" hidden width="160" height="160"></canvas></button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
+</style></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><canvas id="s21air" width="842" height="389" aria-hidden="true" hidden></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash"><span id="s21labeldash">冲刺</span><canvas class="skillRim" id="s21ringdash" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能"><span id="s21labelheight">飞越 · 免费</span><canvas class="skillRim" id="s21ringheight" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久"><span id="s21labelrepair">修复基地</span><span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span><canvas class="skillRim" id="s21ringrepair" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret"><span id="s21labelturret">炮塔 · 4</span><canvas class="skillRim" id="s21ringturret" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量"><span id="s21labelheal">回血 · 4</span><canvas class="skillRim" id="s21ringheal" aria-hidden="true" hidden width="160" height="160"></canvas></button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
  <div role="status" id="padNote"></div><div class="padLine"><button id="padReset">重置</button><button id="padCancel">取消</button><button id="padSave">保存</button></div>
@@ -1792,7 +1795,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.6';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.7';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -3936,7 +3939,7 @@ function drawCity(){
  if(level===1){
   const o=prism();
   if(o){
-   cityHalo(o,'#ffe48c',23,'','✦');
+   if(bplus.active)bplus.pickup(g,o);else cityHalo(o,'#ffe48c',23,'','✦');
    actionPlate(o,23,'fire','或低空拾取 · '+(city.feat===2?'五向':'三向'))
   }
   if(p.splitUntil>time)worldArt.textAt((p.novaUntil>time?'五向 ':'三向 ')+((p.novaUntil>time?p.novaUntil:p.splitUntil)-time).toFixed(1),p.x,Math.max(16,p.y-34),'#ffdf86',13)
@@ -4215,7 +4218,10 @@ function freezeBattle(s,w,h){
  b.fillStyle='#0c3455';b.fillRect(0,0,w,h);
  if(sky.width>0)b.drawImage(sky,0,0,w,h);
  const k=Math.min(w/W,h/H);
- b.drawImage(c,(w-W*k)/2,(h-H*k)/2,W*k,H*k);
+ if(bplus.active){
+  bplus.lens.capture(b,w,h);
+  if(s.shot)s.projected=bplus.lens.project(s.shot[0],s.shot[1],w,h)
+ }else b.drawImage(c,(w-W*k)/2,(h-H*k)/2,W*k,H*k);
  if(s.shot&&!s.quiet)s.sharp=bg;
  const layer=endSurface(w,h),l=layer.getContext('2d');
  l.filter='blur(1.65px)';l.drawImage(bg,-3,-3,w+6,h+6);l.filter='none';
@@ -4233,7 +4239,7 @@ function paintFinalStrike(b,s,ms,w,h){
  const [x,y,dir,tile,angle]=s.shot,large=tile>=12;
  const span=s.lead+188;
  if(ms>=span){s.sharp=null;return}
- const k=Math.min(w/W,h/H),px=w/2+(x-W/2)*k,py=h/2+(y-H/2)*k;
+ const k=s.projected?.scale??Math.min(w/W,h/H),px=s.projected?.x??(w/2+(x-W/2)*k),py=s.projected?.y??(h/2+(y-H/2)*k);
  const t=ms/span,tail=clamp((ms-s.lead+65)/239,0,1),fade=1-tail*tail*(3-2*tail);
  // A brief arrest on impact, then a slower drift before the fragments release.
  const u=Math.max(0,(ms-36)/(span-36)),travel=.16*(1-(1-u)**4)+u*.30+u*u*u*.54;
@@ -5988,6 +5994,369 @@ for(const e of foes){const ox=e.x,oy=e.y;updateEnemy(e,level<=10&&city.slow>time
  const reach=!v.recall&&distance<126&&thumbZone(v,12)&&clearShot(collector,v)?126:76;
  if(collector.hp>0&&distance>27&&(v.recall||distance<reach)){let a=angle(v,collector),speed=v.recall?495:100+(reach-distance)*4;v.x+=Math.cos(a)*speed*dt;v.y+=Math.sin(a)*speed*dt}if(collector.hp>0&&d(collector,v)<27){collector.energy+=v.value;score+=20*v.value;traceEvent('pickup',{p:coord(collector),amount:v.value,energy:collector.energy,team:collector===p?'player':'ally'});if(recording)recording.metrics.energyCollected+=v.value;floatText(collector,'+'+v.value+' 能量','#a7ffbe');say('能量 +'+v.value);pickupSound(collector);loot.splice(i,1)}else if(v.life<=0){traceEvent('pickup_expire',{p:coord(v),amount:v.value});loot.splice(i,1)}}for(let f of fx){f.life-=dt;f.x+=f.vx*dt;f.y+=f.vy*dt}fx=fx.filter(f=>f.life>0);if(refreshHud)hud()}
 function poly(pts,fill,stroke){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.3;g.stroke()}}function circ(x,y,r,fill,stroke){g.beginPath();g.arc(x,y,r,0,Math.PI*2);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}}// Render-only world skins. All coordinates, snapshots and input stay in 936 x 432.
+
+// B+ city: preload only the first chapter, keeping the original scene as a
+// complete fallback. Projection never changes game, replay or network positions.
+const bplus=(()=>{
+ const field=document.getElementById('battleStage'),env=$('horizon'),air=$('air');
+ const make=(w,h)=>{const el=document.createElement('canvas');el.width=w;el.height=h;return el};
+ const imgs={},stamps=imgs;
+ let ready=false,pending=false,enabled=false,view=null,points=[],retryAt=0;
+ let lens=null,low=false;
+ function preload(){
+  if(ready||pending||level>10||!field.skyView?.mw||typeof Image==='undefined'||performance.now()<retryAt)return;
+  pending=true;
+  Promise.all('Bcap Bcorner Bice Bice2 Bice3 Bnear Bpair Bstone cloud1 cloud2 haze home sky socket spires star'.split(' ').map(async key=>{
+   const im=new Image();im.decoding='async';im.src='art-v112/bplus/'+key+'.webp';
+   await im.decode();imgs[key]=im
+  })).then(()=>{lens=createLens();lens.init();ready=true}).catch(()=>{retryAt=performance.now()+30000}).finally(()=>{pending=false})
+ }
+ function off(){
+  if(!enabled)return;
+  enabled=false;air.hidden=true;delete field.dataset.scene;c.style.transform='';
+  for(const pad of points)Object.assign(pad.ref,pad.base);
+  view=null;points=[];env.width=1404;env.height=648
+ }
+ function update(){
+  if(!ready)preload();
+  const layout=field.skyView;
+  if(!ready||!layout?.mw||layout.h<=0||level>10||state==='ready'||!worldArt.active){off();return}
+  if(view!==layout){
+   view=layout;
+   // Start from the unprojected positions produced by fit(), including custom layouts.
+   points=(field.skyPads||[]).map(ref=>({ref,base:{x:ref.x,y:ref.y,r:ref.r},ux:ref.x*view.mw/W+view.sx,uy:ref.y*view.mh/H+view.sy,size:2*(ref.r-17)*view.mw/W}));
+   lens.resize({...view,points})
+  }
+  if(!enabled){enabled=true;field.dataset.scene='bplus';air.hidden=false}
+  lens.track()
+ }
+ function blit(ctx,k,x,y,w,h,mirror=false){
+  const part=stamps[k];if(!part)throw Error('missing stamp '+k);
+  if(mirror){ctx.save();ctx.translate(x+w,y);ctx.scale(-1,1);ctx.drawImage(part,0,0,w,h);ctx.restore()}
+  else ctx.drawImage(part,x,y,w,h)
+ }
+ function terrain(ctx,drawSpecial){
+  const ordinary=w=>w&&!w.explosive&&(w.k==='b'||w.k==='m'),all=new Map(walls.filter(ordinary).map(w=>[w.x/36+26*w.y/36,w]));
+  const done=new Set();
+  ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.shadowColor='#00133070';ctx.shadowOffsetY=9;ctx.shadowOffsetX=3;ctx.shadowBlur=13;
+  // Intact corners have continuous sculpted sides. Broken ones use the
+  // same separated caps to keep the holes, shots and collision map identical.
+  for(const mirror of [false,true]){
+   const pos=[3,4,5,6,32,58].map(v=>52+26*Math.floor(v/26)+(mirror?25-v%26:v%26));
+   if(!pos.every(i=>all.get(i)?.k==='b'))continue;
+   blit(ctx,'Bcorner',mirror?19*36-4:3*36-5,68,153,125,mirror);
+   for(const i of pos)done.add(i)
+  }
+  for(const w of [...walls].sort((a,b)=>a.y-b.y||a.x-b.x)){
+   const i=w.x/36+26*w.y/36;if(done.has(i))continue;
+   if(!ordinary(w)){ctx.save();drawSpecial(w);ctx.restore();continue}
+   const glass=w.k==='m',mirror=w.x>468;
+   const next=off=>(off===26||w.x+off*36<W)&&all.get(i+off)?.k===w.k&&!done.has(i+off);
+   let wide=1,key,height,dx,dy;
+    if(glass){wide=next(1)?(next(2)?3:2):1;key=wide===1?'Bice':'Bice'+wide;dx=wide>1?3:1;dy=5;height=50}
+    else if(next(1)&&w.y>=216){wide=2;key=w.y>=288?'Bnear':'Bpair';dx=key==='Bnear'?5:1.9;dy=5;height=w.y>=288?53:50}
+    else{key=w.y===72&&(w.x===108||w.x===792)?'Bcap':'Bstone';height=next(26)?48:50;dy=5;dx=1.2}
+
+   for(let n=0;n<wide;n++)done.add(i+n);
+   blit(ctx,key,w.x-dx,w.y-dy,wide*36+2*dx,height,mirror)
+  }
+  ctx.restore();
+  for(const w of walls){
+   if(w.hp===1&&w.k==='b'&&!w.explosive){
+    ctx.save();ctx.translate(w.x,w.y);const cracks=()=>{ctx.beginPath();for(const path of [[[7,1],[16,8],[12,13],[19,15],[17,23],[26,30]],[[17,23],[9,21],[6,24]],[[19,15],[27,11]]]){ctx.moveTo(...path[0]);for(const p of path.slice(1))ctx.lineTo(...p)}ctx.stroke()};
+    ctx.strokeStyle='#fff0c6';ctx.lineWidth=2.5;cracks();ctx.translate(.4,-.8);
+    ctx.strokeStyle='#562e2c';ctx.lineWidth=1.65;cracks();ctx.restore()
+   }
+  }
+ }
+ function light(ctx,x,y,r,color){
+  const a=ctx.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,color);a.addColorStop(1,'transparent');ctx.fillStyle=a;ctx.fillRect(x-r,y-r,r*2,r*2)
+ }
+ function pickup(ctx,o){
+  if(!ready)return;
+  let r=23,a=reduceArt()?0:time,off=Math.sin(a*3.6)*2.3;
+  ctx.save();ctx.translate(o.x,o.y);
+  light(ctx,0,0,r*1.62,'#ffac287a');
+  ctx.save();ctx.shadowColor='#03173980';ctx.shadowBlur=10;ctx.shadowOffsetY=9;
+  blit(ctx,'socket',-r,3,r*2,31);ctx.restore();
+  ctx.globalCompositeOperation='screen';
+  light(ctx,0,11,16,'#ffbc29ba');
+  ctx.fillStyle='#ffe68f70';ctx.beginPath();ctx.moveTo(-7,15);ctx.lineTo(-11,-7);ctx.lineTo(11,-7);ctx.lineTo(7,15);ctx.fill();
+  for(let i=0;i<11;i++){
+   const v=a*1.6+i*2.4,k=Math.cos(v);ctx.globalAlpha=.55+.42*Math.cos(v*2);
+   ctx.beginPath();ctx.arc(k*(r+4),Math.sin(v)*7-8+5*Math.cos(i*13+a*3),i%3===0?1.1:.62,0,Math.PI*2);ctx.fillStyle='#ffe696';ctx.fill()
+  }
+  ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+  ctx.translate(0,off-(12));ctx.scale(.97+.06*Math.cos(a*3),1);ctx.shadowColor='#ffb328dc';ctx.shadowBlur=13;
+  blit(ctx,'star',-r,-r*.9,r*2,r*1.8);
+  ctx.restore()
+ }
+ function fortress(ctx,x,y){
+  if(!ready)return;const s=72;
+  ctx.save();ctx.shadowColor='#021836bb';ctx.shadowBlur=12;ctx.shadowOffsetY=8;blit(ctx,'home',x-s/2,y-s*.56,s,s*.94);ctx.restore();
+  ctx.save();ctx.globalCompositeOperation='screen';light(ctx,x,y,16,'rgba(3,255,130,'+(.18+.15*Math.cos(time*4))+')');ctx.restore()
+ }
+ const reduceArt=()=>quietSignals.matches;
+
+ function createLens(){
+  const ctx=env.getContext('2d');
+  const fxLayer=air,fog=fxLayer.getContext('2d');
+  const still=matchMedia('(prefers-reduced-motion: reduce)');
+  const U=1550,V=716;
+  const haze=make(U,V),sun=make(1440,946);
+  const spires=[],clouds=[],sprites=[];
+  const cam={x:0,y:0,rise:0,last:-1,boost:0};
+  let prevPaint=-1,layout=null,resetView=true,wasQuiet=still.matches,airTime=-1,slow=0,sceneTime=-1;
+  const o1=(x)=>Math.max(0,Math.min(x,1));
+  const mix=(a,b,t)=>a+(b-a)*t;
+  const ramp=(l,stops)=>{for(const [q,color] of stops)l.addColorStop(q,color);return l};
+  function bloom(b,x,y,rx,ry,palette){
+   b.save();b.translate(x,y);b.scale(rx,ry);
+   b.fillStyle=ramp(b.createRadialGradient(0,0,0,0,0,1),palette);b.fillRect(-1,-1,2,2);b.restore()
+  }
+  function buildDistance(){
+   const a=haze.getContext('2d');
+
+
+   a.imageSmoothingQuality='high';
+   a.drawImage(imgs.haze,0,0,U,V);
+   const horizonCity=make(U,V),s=horizonCity.getContext('2d');
+   // The original B horizon stays in the distance. Its side columns are outside this frustum.
+   s.drawImage(imgs.sky,imgs.sky.width*.097,0,imgs.sky.width*.80,imgs.sky.height,0,0,U,V);
+   s.globalCompositeOperation='destination-in';
+   s.fillStyle=ramp(s.createLinearGradient(0,0,U,0),[[0,'#fff2'],[.10,'#fff4'],[.255,'#fffc'],[.35,'#ffff'],[.73,'#ffff'],[.91,'#fffb'],[1,'#fff3']]);s.fillRect(0,0,U,V);
+   a.drawImage(horizonCity,0,0);
+   a.fillStyle=ramp(a.createLinearGradient(0,0,0,V),[[0,'#729ddd05'],[.16,'#578fec25'],[.43,'#3171b843'],[.78,'#21599940'],[1,'#a7cfee13']]);
+   a.fillRect(0,0,U,V);
+   
+   bloom(a,U*.51,V*.55,U*.53,V*.535,[[0,'#08193eca'],[.40,'#001747a0'],[.71,'#10265246'],[1,'#0d294200']]);
+   const island=(cx,cy,spread,bright,side)=>{
+    const tex=make(420,275),m=tex.getContext('2d'),src=imgs.haze;
+    m.drawImage(src,src.width*(side?.687:.035),src.height*(side?.026:.09),src.width*.31,src.height*.50,0,0,420,275);
+    m.globalCompositeOperation='destination-in';
+    m.save();m.translate(210,137.5);m.scale(210,137.5);
+    m.fillStyle=ramp(m.createRadialGradient(0,0,.01,0,0,1),[[0,'#fff'],[.35,'#fffd'],[.62,'#fff6'],[.9,'#fff1'],[1,'#fff0']]);
+    m.fillRect(-1,-1,2,2);m.restore();
+    a.save();a.globalAlpha=bright;a.drawImage(tex,cx-spread/2,cy-.32*spread,spread,spread*.65);a.restore()
+   };
+   island(U*.760,V*.752,280,.74,false);island(U*.175,V*.584,216,.74,true);
+   island(U*.38,V*.101,225,.48,true);
+   bloom(a,U*.57,V*.035,498,120,[[0,'#ffcda12d'],[1,'#ffdbc800']]);
+   bloom(a,0,0,514,406,[[0,'#ffffe0e6'],[.32,'#ffbf7d8d'],[.7,'#ffb79033'],[1,'#ffad6800']]);
+   bloom(a,U*.96,V*.64,400,340,[[0,'#6cdfff38'],[1,'#97eaff00']]);
+   const rays=sun.getContext('2d');
+   rays.translate(144,114);rays.save();rays.translate(-27,-41);
+   for(const [slope,width,strength,len]of [[.255,.041,.10,1070],[.295,.017,.14,979],[.335,.008,.21,749],[.413,.091,.24,1140],[.50,.010,.18,864],[.55,.025,.21,876],[.67,.09,.30,1100],[.745,.015,.13,960],[.87,.05,.119,930],[1.05,.027,.145,835],[1.24,.14,.13,780]]){
+    rays.save();rays.rotate(slope);
+    const beam=ramp(rays.createLinearGradient(0,0,len,0),[[0,'#fff9e1'],[.2,'#ffebb7ce'],[.55,'#ffd69856'],[.8,'#ffd48b18'],[1,'#fff00000']]);rays.fillStyle=beam;
+    for(let j=1;j<=9;j++){
+     const w=len*width*j/8;
+     rays.globalAlpha=strength*(10-j)/26;
+     rays.beginPath();rays.moveTo(0,0);rays.lineTo(len,-w);rays.lineTo(len,w);rays.fill()
+    }
+    rays.restore()
+   }
+   rays.restore();
+   bloom(rays,38,13,400,317,[[0,'#fffedce8'],[.10,'#fff1bbb0'],[.37,'#ffc36e52'],[.7,'#ffca8216'],[1,'#ffd28b00']]);
+   for(const id of [0,1]){
+    const sp=make(372,742),b=sp.getContext('2d');
+    const f=imgs.spires.width/1278;
+    b.imageSmoothingQuality='high';
+    b.drawImage(imgs.spires,(id?665:0)*f,0,613*f,imgs.spires.height,0,0,372,742);
+    b.globalCompositeOperation='source-atop';
+    b.fillStyle=ramp(b.createLinearGradient(0,0,0,742),[[0,id?'#6d9dd441':'#ffdebe49'],[.27,'#659bcd43'],[.50,'#5c92cb65'],[.72,'#6a9bc787'],[1,'#82b0dacc']]);
+    b.fillRect(0,0,372,742);
+    b.globalCompositeOperation='destination-in';b.fillStyle=ramp(b.createLinearGradient(0,0,0,742),[[0,'#fff'],[.55,'#fff'],[.74,'#fffe'],[.92,'#fff5'],[1,'#fff0']]);b.fillRect(0,0,372,742);
+    spires.push(sp);
+    const cloud=make(410,218),d=cloud.getContext('2d');d.drawImage(imgs['cloud'+(id+1)],0,0,410,218);
+    d.globalCompositeOperation='source-atop';d.fillStyle=id?'#76beed47':'#9fc6e859';d.fillRect(0,0,410,218);
+    
+    d.globalCompositeOperation='destination-in';
+    d.fillStyle=ramp(d.createLinearGradient(0,0,410,0),[[0,'#fff0'],[.075,'#fffb'],[.15,'#fff'],[.82,'#fff'],[.93,'#fff9'],[1,'#fff0']]);d.fillRect(0,0,410,218);
+    d.fillStyle=ramp(d.createLinearGradient(0,0,0,218),[[0,'#fff0'],[.18,'#fff'],[.75,'#fff'],[.93,'#fff9'],[1,'#fff0']]);d.fillRect(0,0,410,218);
+    clouds.push(cloud)
+   }
+   for(const r of [0,1]){
+    const mote=make(56,56),b=mote.getContext('2d');
+    bloom(b,28,28,27,27,r?[[0,'#fff8c8cf'],[.3,'#ffda908f'],[.59,'#ffcf813f'],[1,'#fdff8d00']]:[[0,'#fffbe3ff'],[.20,'#fff9befe'],[.35,'#ffe7988a'],[1,'#ffd58500']]);sprites.push(mote)
+   }
+   fog.setTransform(fxLayer.width/U,0,0,fxLayer.height/V,0,0);
+  }
+
+  function resize(next){
+   layout=next;cam.last=-1;resetView=true;prevPaint=airTime=sceneTime=-1;
+   env.width=widthForStage();env.height=Math.round(env.width*V/U);
+   ctx.setTransform(env.width/U,0,0,env.height/V,0,0);
+  }
+  function widthForStage(){return layout.w>520?1440:1220}
+  function track(){
+   if(!layout)return;
+   const {w,h,mw,mh,points,sx,sy}=layout;
+   const moving=!still.matches;
+   if(wasQuiet!==still.matches){wasQuiet=still.matches;resetView=true;airTime=sceneTime=prevPaint=-1}
+   const start=cam.last<0||time<cam.last;
+   const dt=start?0:clamp(time-cam.last,0,.06);
+   if(start){cam.x=cam.y=cam.rise=cam.boost=0;airTime=sceneTime=prevPaint=-1}
+   if(!moving){cam.x=cam.y=cam.rise=cam.boost=0}
+   const oldX=cam.x,oldY=cam.y,oldZ=cam.rise,oldBoost=cam.boost;
+   if(moving&&dt>0){
+    slow=mix(slow,dt>.025?1:0,.075);
+    const v=pilotInput(),speed=v.throttle/Math.max(1,v.m);
+    const hx=clamp(.79*(p.x-W*.5)/(W*.5)+.31*v.x*speed,-1,1);
+    const hy=clamp(.78*(p.y-H*.5)/(H*.5)+.30*v.y*speed,-1,1);
+    const easing=1-Math.exp(-dt*6.6);
+    cam.x=mix(cam.x,hx,easing);cam.y=mix(cam.y,hy,easing);
+    cam.rise=mix(cam.rise,p.alt?1:0,1-Math.exp(-dt*(p.alt?6.9:5.9)));
+    cam.boost=mix(cam.boost,p.dash>3.34?1:0,1-Math.exp(-dt*10));
+   }
+   cam.last=time;
+   const changed=Math.abs(cam.x-oldX)+Math.abs(cam.y-oldY)+Math.abs(cam.rise-oldZ)+Math.abs(cam.boost-oldBoost);
+   if(!resetView&&!start&&changed<.000002)return;
+   resetView=false;
+   const u=.154-.036*cam.rise;
+   const k=Math.min(1-u*.55,(1-u)*w/mw),d=1-u/2;
+   const z=Math.min(1,.924*w*(1-u)/(mw*k),.935*h/mh)*(1-cam.rise*.049-cam.boost*.018);
+   const dx=-cam.x*w*.037,dy=-cam.y*h*.031;
+   // A single projective transform carries the terrain, ships, aim cues and every projectile.
+   layout.proj={u,k,z,dx,dy,d};
+   const coefficients=[k*z,0,0,0,-dx*u/mh,(z*d-dy*u/mh),0,-u/mh,0,0,1,0,dx*d,dy*d-z*u*mh/4,0,d];
+   c.style.transform='matrix3d('+coefficients.join(',')+')';
+   for(const pad of points){
+    const yn=(pad.uy-sy-mh*.5-dy)/(mh*z)+.5;
+    const v=yn/(1-u+yn*u);
+    pad.ref.x=W*(.5+(pad.ux-sx-mw*.5-dx)*(1-u*v)/(mw*z*k));
+    pad.ref.y=H*v;
+    pad.ref.r=pad.size*.5*W/(mw*z*k)*(1-u*v)+17
+   }
+  }
+  function envPass(t){
+   const b=ctx,{x,y,rise,boost}=cam;
+   const {ratio}=layout;
+   const aspect=ratio*U/V;
+   const horizonK=1.032-rise*.004;
+   b.drawImage(haze,U*(.5-horizonK*.5-x*.0038),V*(.5-horizonK*.5-y*.0046),U*horizonK,V*horizonK);
+   const drift=Math.sin(t*.23),swell=Math.sin(t*.36+.98);
+   b.save();b.globalAlpha=.44;
+   b.drawImage(clouds[0],-124+drift*30-x*15,327-y*10+swell*10,690,333);
+   b.drawImage(clouds[1],1100+drift*45-x*14,311-y*10-swell*6,582,310);
+   b.restore();
+   for(let side=0;side<=1;side++){
+    const depth=side?.57:.64;
+    const zoom=1-depth*(rise*.049+boost*.018);
+    const height=V*(side?.798:.868)*zoom;
+    const width=height*(372/742)*aspect;
+    const anchor=side ? .91 : .114;
+    const mx=U*(.5+(anchor-.5)*zoom-x*.037*depth);
+    const my=V*(.5+((side?.026:.075)-.5)*zoom-y*.031*depth);
+    b.save();b.globalAlpha=.93;b.drawImage(spires[side],mx-width*.50,my,width,height);b.restore();
+   }
+   b.save();b.globalAlpha=.61;
+   b.drawImage(clouds[0],-219-x*46+drift*57,365-y*19+swell*13,623,265);
+   b.drawImage(clouds[1],1117-x*46+drift*60,354-y*20-swell*11,602,263);
+   b.globalAlpha=.52;
+   b.drawImage(clouds[0],-116-x*47-32*swell,447-y*18+drift*11,659,313);
+   b.drawImage(clouds[1],1120-x*46-55*swell,428-y*20-drift*9,658,304);
+   b.restore();
+  }
+  function nearPass(t){
+   const a=fog,{x,y,rise,boost}=cam;
+   a.clearRect(0,0,U,V);
+   a.save();
+   // This veil sits in front of the projective field and behind all hit targets.
+   const drift=Math.sin(t*.33)*41,free=Math.cos(t*.29)*37;
+   a.globalAlpha=.91;
+   a.drawImage(clouds[0],-171-124*x+drift,497-39*y+12*Math.sin(.46*t)+22*rise,635,374);
+   a.drawImage(clouds[1],U-427-122*x+free,490-35*y+14*Math.cos(.36*t)+22*rise,624,365);
+   a.globalCompositeOperation='lighter';
+   a.globalAlpha=.93+Math.sin(t*.48)*.056;
+   a.translate(-21-81*x,-20-33*y);
+   a.rotate(-.042*x+.035*y+.024*rise+Math.sin(.32*t)*.012);
+   a.drawImage(sun,-144,-114);
+   a.restore();
+   a.save();
+   for(let i=0;i<(low?25:79);i++){
+    const depth=1.4+(i*239%101)/46;
+    const close=depth>3.11;
+    const speed=(8+i%13)*depth*.40;
+    const u=(i*853.71+Math.sin(.083*t+1.4*i)*42+t*speed+1812)%1812-120;
+    const v=(i*613.15-t*speed*.61+Math.cos(t*.53+2*i)*7+91200)%912-92;
+    const xx=u-x*depth*55,yy=v-y*depth*28;
+    if(xx<-20||xx>U+20||yy<-30||yy>V+20)continue;
+    const edge=o1(1-Math.hypot(xx*.00083,yy*.0014));
+    const distance=Math.abs(xx-U*.5)/(U*.5);
+    const lightAmount=Math.max(edge,.48*o1((distance-.55)*2.2));
+    if(lightAmount<.04)continue;
+    const r=(close?7.9+2*(i%3):3.26+i%3*.87)*(.9+.14*depth)*(1+.30*boost);
+    a.globalAlpha=lightAmount*(.81+.18*Math.cos(i*.61+t*1.9))*(close?.69:1);
+    a.drawImage(sprites[close?1:0],xx-r,yy-r,r*2,r*2)
+   }
+   a.restore();
+   // Feather the nearest cloud and sunlight in the flight path. Touch controls never inherit camera motion.
+   if(!layout.proj)return;
+   const {mw,mh,w,h,proj}=layout,{u,k,z,dx,dy}=proj;
+   a.save();a.globalCompositeOperation='destination-out';
+   function breathingRoom(o,r,opacity){
+    const v=o.y/H,q=1-u*v;
+    const ex=.5+(dx+z*mw*k*(o.x/W-.5)/q)/w;
+    const ey=.5+(dy+z*mh*((1-u)*v/q-.5))/h;
+    const weight=Math.max(o1((ey-.64)*6)*o1((Math.abs(ex-.50)-.11)*7),o1((.59-ex-ey*.62)*3));
+    if(weight<.025)return;
+    a.globalAlpha=weight*opacity;
+    bloom(a,U*ex,V*ey,r,r,[[0,'#fff'],[.32,'#ffff'],[.67,'#fff7'],[1,'#fff0']])
+   }
+   breathingRoom(p,99,.88);
+   if(ally?.hp>0)breathingRoom(ally,88,.84);
+   for(const o of foes)breathingRoom(o,68,.78);
+   for(const o of shots)if(o.team==='enemy')breathingRoom(o,39,.81);
+   a.restore()
+  }
+  function paint(){
+   const t=still.matches?0:time;
+   if(prevPaint>=0&&t>=prevPaint&&t-prevPaint<.0159&&!still.matches)return;
+   prevPaint=t;
+   const minWait=low?.064:slow>.42?.041:.031;
+   if(sceneTime<0||t-sceneTime>=minWait){sceneTime=t;envPass(t)}
+   if(airTime<0||t-airTime>=minWait||still.matches&&time-airTime>=.065){airTime=still.matches?time:t;nearPass(t)}
+  }
+  function sheen(b){
+   if(low)return;
+   const t=still.matches?0:time;
+   b.save();b.globalCompositeOperation='source-atop';
+    
+   const sx=166+cam.x*175+cam.y*57+Math.sin(.53*t)*54;
+   const band=ramp(b.createLinearGradient(sx,0,sx+143,-119),[[0,'#ffdd8a00'],[.39,'#fff4b119'],[.50,'#fffbd94f'],[.56,'#fff2c427'],[1,'#ffcf6800']]);
+   b.fillStyle=band;b.beginPath();b.moveTo(sx-1,0);b.lineTo(sx+245,0);b.lineTo(sx+606,H);b.lineTo(sx+358,H);b.fill();
+   if(cam.rise>.04){
+    b.globalAlpha=.72*cam.rise;b.translate(p.x+cam.rise*19,p.y+cam.rise*22);b.rotate(p.dir+Math.PI/2);
+    b.shadowBlur=9;b.shadowColor='#001233';b.fillStyle='#03204d';
+    b.beginPath();b.moveTo(0,-19);b.lineTo(6,-2);b.lineTo(21,9);b.lineTo(5,6);b.lineTo(7,16);b.lineTo(-7,16);b.lineTo(-5,6);b.lineTo(-21,9);b.lineTo(-6,-2);b.fill()
+   }
+   b.restore()
+  }
+  function tint(b){
+   
+   b.save();b.globalCompositeOperation='source-atop';b.fillStyle=ramp(b.createLinearGradient(0,0,0,H),[[0,'#ffca722a'],[.4,'#ffe9c000'],[1,'#03144b22']]);b.fillRect(0,0,W,H);b.restore()
+  }
+
+  // Capture the projected field in strips once at victory. Keep the final
+  // strike and the downed aircraft aligned with the frozen image.
+  function project(x,y,w,h){
+   const {mw,mh,proj:{u,k,z,dx,dy}}=layout,v=y/H,q=1-u*v;
+   return {x:w*(.5+(dx+z*mw*k*(x/W-.5)/q)/layout.w),y:h*(.5+(dy+z*mh*((1-u)*v/q-.5))/layout.h),scale:w*z*mw*k/(layout.w*W*q)}
+  }
+  function capture(b,w,h){
+   const n=108;
+   for(let i=0;i<n;i++){
+    const top=project(0,i*H/n,w,h),bot=project(W,(i+1)*H/n,w,h);
+    b.drawImage(c,0,i*c.height/n,c.width,c.height/n,top.x,top.y,bot.x-top.x,bot.y-top.y+.45)
+   }
+   b.drawImage(air,0,0,w,h)
+  }
+  return {tint,init:buildDistance,resize,track,paint,sheen,capture,project}
+ }
+ return {preload,update,terrain,pickup,fortress,get active(){return enabled},get lens(){return lens},detail(v){low=v}}
+})();
 const worldArt=(()=>{
  const prefix='art-v112/';
  const reduceArtMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -6081,6 +6450,7 @@ const worldArt=(()=>{
  const horizon=$('horizon');
  let skySource=null,dragon=null,dragonPending=false;
  function fillHorizon(){
+  if(bplus.active){skySource=null;bplus.lens.paint();return}
   if(!loaded||skySource===loaded)return;
   skySource=loaded;
   const brush=horizon.getContext('2d');
@@ -6110,10 +6480,14 @@ const worldArt=(()=>{
  }
  function drawWalls(){
   // Guest snapshots replace arrays, so compare values rather than object identity.
-  if(oldWorld!==current||walls.length!==previous.length||!walls.every(same)){
+  const styleKey=bplus.active?'bplus':current;
+  if(oldWorld!==styleKey||walls.length!==previous.length||!walls.every(same)){
    g=cache;g.save();
    try{
     g.clearRect(0,0,W,H);
+    if(bplus.active){
+     bplus.terrain(g,w=>wall({...w,hitAt:-1}));bplus.lens.tint(g)
+    }else{
     g.shadowColor='#00132d96';g.shadowBlur=5*scaleFactor;
     g.shadowOffsetX=2*scaleFactor;g.shadowOffsetY=5*scaleFactor;
     for(const w of walls)wall({...w,hitAt:-1});
@@ -6130,12 +6504,24 @@ const worldArt=(()=>{
      }g.restore()
     }
     g.restore();
-    previous=walls.map(({x,y,k,hp,explosive})=>({x,y,k,hp,explosive}));oldWorld=current
+    }
+    previous=walls.map(({x,y,k,hp,explosive})=>({x,y,k,hp,explosive}));oldWorld=styleKey
    }finally{g.restore();g=main}
   }
   fillHorizon();
   if(level===20&&dragon){const boss=foes.find(o=>o.ace);if(boss)dragonArt(boss)}
   g.drawImage(layer,0,0,W,H);
+  if(bplus.active){
+   bplus.lens.sheen(g);
+   for(const w of walls){
+    const flash=1-(time-(w.hitAt??-1))/.18;
+    if(flash>0)glow(w.x+18,w.y+17,26,'rgba(255,205,104,'+(.81*flash)+')');
+    if(!light&&!reduceArtMotion.matches&&w.k==='m'){
+     const r=Math.sin(time*2.95+w.x*.03+w.y);
+     if(r>.5)glow(w.x+8+15*(1-r),w.y+3,8,'rgba(135,255,255,'+(r-.5)+')')
+    }
+   }
+  }
   // Keep both the architectural silhouette and the collision boundaries legible.
   if(level===20&&dragon){
    const boss=foes.find(o=>o.ace);
@@ -6157,7 +6543,7 @@ const worldArt=(()=>{
  function drawBase(b){
   const {x,y}=b;
   glow(x,y,44,b.hp<=2?'#ff4f28bb':current==='jade'?'#00ffd799':'#00beff99');
-  stamp(11,x,y-4,60,57);
+  if(bplus.active)bplus.fortress(g,x,y-3);else stamp(11,x,y-4,60,57);
   for(let i=0;i<5;i++){g.fillStyle='#092339';g.fillRect(x-22+i*9,y+25,9,6);g.fillStyle=i<b.hp?(b.hp<=2?'#ff8869':'#86ffd5'):'#673b36';g.fillRect(x-21+i*9,y+26,7,4)}
   textAt('基地 '+b.hp+'/5',x,y-39,b.hp<=2?'#ffb18e':'#d9f8ff')
  }
@@ -6287,7 +6673,7 @@ function tracer(b){
  }
  function detail(reduced){
   if(light===reduced)return;
-  light=reduced;const ratio=light?1:scaleFactor;
+  light=reduced;bplus.detail(light);const ratio=light?1:scaleFactor;
   c.width=W*ratio;c.height=H*ratio;
   main.setTransform(ratio,0,0,ratio,0,0)
  }
@@ -6457,6 +6843,7 @@ function drawPadHints(pads){
  }
 }
 function draw(){
+ bplus.update();
  plateAreas.length=0;
  const pads=document.getElementById('battleStage').skyPads;
  if(Array.isArray(pads))updatePadSight(pads,performance.now());
@@ -6469,7 +6856,7 @@ function draw(){
   if(salute.bg&&salute.fieldWidth===c.width&&salute.fieldHeight===c.height)return;
   salute.fieldWidth=c.width;salute.fieldHeight=c.height;
   g.save();g.clearRect(0,0,W,H);worldArt.walls();
-  for(const site of targets())worldArt.preview(g,11,site.x,site.y-4,60);
+  for(const site of targets())if(bplus.active)bplus.fortress(g,site.x,site.y-3);else worldArt.preview(g,11,site.x,site.y-4,60);
   if(ally?.hp>0)worldArt.plane(ally,false);
   if(p.hp>0)worldArt.plane(p,true);
   g.restore();return
@@ -7919,6 +8306,8 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
     stage.skyStickX=Math.max(sw*.136,Math.max(sw*.06,statusClear)+joy/2);
     stage.style.setProperty('--stick-x',stage.skyStickX+'px');
     placeControls(sw,sh);
+    // Keep a stable reference for projecting visibility checks. Input stays in screen coordinates.
+    stage.skyView={w:sw,h:playH,mw,mh,sx:(sw-mw)/2,sy:(playH-mh)/2,ratio:playH/sw};
     // Cache control hit regions in playfield units only on resize.
     stage.skyPads=Array.from(stage.querySelectorAll('.action'),el=>({
      el,x:(el.offsetLeft+el.offsetWidth/2-(sw-mw)/2)*936/mw,
