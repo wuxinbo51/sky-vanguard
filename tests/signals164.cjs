@@ -51,7 +51,8 @@ for(const id of signalIds){
  assert.equal(brush.getImageData(80,80,1,1).data[3],0)
 }
 console.log('Five cues, two priorities, free skills, dual bases, guest packet, 300 mode/level cases, animated and static pixels OK')
-stage(12);Object.assign(p,{x:missionObjects[0].x,y:missionObjects[0].y});expect('height','ice')
+stage(12);assert(jade.run&&!missionObjects.length);expect('height');
+stage(12,'host');assert(!jade.run&&missionObjects.length===3);Object.assign(p,{x:missionObjects[0].x,y:missionObjects[0].y});expect('height','ice')
 stage(1);p.energy=4;foes=[{x:base.x,y:base.y-140,hp:1,vy:20}];expect('turret','gold');
 foes[0].vy=-5;time=.2;expect('turret','gold');time=.51;expect('turret');
 stage(1);p.energy=0;base.hp=1;let ctrl=$('repair');

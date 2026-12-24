@@ -25,7 +25,8 @@ loadCity(1);assert(labels(drawCity).includes('或低空拾取'));
 loadCity(3);Object.assign(p,skyKeys[0]);cityTick(.01);
 assert(!city.taken&&labels(drawSkyRoute).includes('飞越'));
 p.alt=1;cityTick(.01);assert(ringTarget());
-loadCity(12);Object.assign(p,{x:missionObjects[0].x,y:missionObjects[0].y});
+loadCity(12);assert(jade.run&&!missionObjects.length);spawn(468);kill(foes[0],'player');assert.equal(jade.run.weapon.kind,'laser');
+loadCity(12,true);assert(!jade.run&&missionObjects.length===3);Object.assign(p,{x:missionObjects[0].x,y:missionObjects[0].y});
 tickSkyRings();assert(!p.twinUntil);p.alt=1;tickSkyRings();assert.equal(p.twinUntil,time+4);
 {
  const z=eventAt(2,true);
