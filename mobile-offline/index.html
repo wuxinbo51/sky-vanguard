@@ -1870,7 +1870,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.11';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.12';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -6113,7 +6113,7 @@ function poly(pts,fill,stroke){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p)
 // Some embedded browsers can paint a loaded WebP even if decode() is absent or rejects.
 function loadPainting(path){
  return new Promise((resolve,reject)=>{
-  const im=new Image();im.decoding='async';
+  const im=new Image();im.decoding=path.includes('/bplus/')?'sync':'async';
   const accept=()=>im.width>0&&im.height>0?resolve(im):reject(Error('Empty image '+path));
   im.onload=accept;im.onerror=()=>reject(Error('Missing image '+path));
   im.src=path;
@@ -6208,13 +6208,52 @@ const skyProps=(()=>{
 const bplus=(()=>{
  const field=document.getElementById('battleStage'),env=$('horizon'),air=$('air');
  const make=(w,h)=>{const el=document.createElement('canvas');el.width=w;el.height=h;return el};
- const imgs={},stamps=imgs;
+ const imgs={};
+ let stamps={},checkOnResume=false,revision=0;
+ // An image with valid dimensions may have left an empty canvas. Sample the
+ // actual cached pixels on construction and restoration, never on each frame.
+ let sampler;
+ function sample(layer,w=16,h=12){
+  if(!sampler)sampler=make(78,36).getContext('2d',{willReadFrequently:true});
+  sampler.clearRect(0,0,w,h);
+  sampler.drawImage(layer,0,0,w,h);
+  return sampler.getImageData(0,0,w,h).data
+ }
+ function painted(layer,opaque=false){
+  const data=sample(layer);
+  let count=0;
+  for(let i=3;i<data.length;i+=4){
+   if(opaque&&data[i]<245)return false;
+   if(data[i]>80)count++
+  }
+  return count>=8
+ }
+ function recheck(){checkOnResume=true}
+ window.addEventListener?.('pageshow',recheck);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
+ for(const el of [env,air,c])el?.addEventListener?.('contextrestored',recheck);
+ function watch(el){el.addEventListener?.('contextrestored',recheck);return el}
+ function valid(pack,scene){
+  return scene.valid()&&Object.keys(parts).every(key=>painted(pack[key]))
+ }
+ // Validate every wall center in one tiny readback after terrain changes.
+ // Solid silhouettes keep collision tiles visible if even the final cache failed.
+ function ensureWalls(layer,brush){
+  const data=sample(layer,78,36);
+  for(const w of walls){
+   const ix=Math.floor((w.x+18)/12),iy=Math.floor((w.y+18)/12);
+   if(data[4*(iy*78+ix)+3]>150)continue;
+   brush.save();brush.translate(w.x+2,w.y+2);brush.fillStyle=w.explosive?'#ad3b25':w.k==='m'?'#3ed7ed':w.k==='s'?'#214671':'#ede2d3';
+   brush.strokeStyle='#efbe62';brush.lineWidth=2;brush.fillRect(0,0,32,32);brush.strokeRect(0,0,32,32);
+   brush.strokeStyle=w.k==='b'?'#95522c':'#fff5cb';
+   brush.beginPath();brush.moveTo(6,25);brush.lineTo(26,7);
+   if(w.k==='s'||w.explosive){brush.moveTo(6,7);brush.lineTo(26,25)}
+   brush.stroke();brush.restore()
+  }
+ }
  let ready=false,pending=false,enabled=false,view=null,points=[],retryAt=0;
  let lens=null,low=false;
- function preload(){
-  if(ready||pending||level>10||!field.skyView?.mw||typeof Image==='undefined'||performance.now()<retryAt)return;
-  pending=true;
-  const parts={
+ const parts={
    Bcorner:[2,2,240,195],
    Bstone:[254,3,70,81],
    Bcap:[334,3,81,81],
@@ -6225,15 +6264,44 @@ const bplus=(()=>{
    Bice3:[2,300,186,77],
    star:[322,202,164,160]
   };
-  Promise.all('tiles190 cloudsea190 cloud1 cloud2 home socket spires'.split(' ').map(async key=>{
-   if(!imgs[key])imgs[key]=await loadPainting('../art-v112/bplus/'+key+'.webp')
-  })).then(()=>{
-   for(const [key,[x,y,w,h]] of Object.entries(parts)){
-    const piece=make(w,h);piece.getContext('2d').drawImage(imgs.tiles190,x,y,w,h,0,0,w,h);
-    stamps[key]=piece
+ function prepare(source){
+  const next={home:imgs.home,socket:imgs.socket};
+  for(const [key,[x,y,w,h]] of Object.entries(parts)){
+   const piece=watch(make(w,h));
+   piece.getContext('2d').drawImage(source.tiles190,x,y,w,h,0,0,w,h);
+   next[key]=piece
+  }
+  const scene=createLens();
+  scene.init(source);
+  if(!valid(next,scene))return false;
+  stamps=next;lens=scene;ready=true;revision++;
+  return true
+ }
+ async function preload(){
+  if(ready||pending||level>10||!field.skyView?.mw||typeof Image==='undefined'||performance.now()<retryAt)return;
+  pending=true;
+  const keys='tiles190 cloudsea190 cloud1 cloud2 home socket spires'.split(' ');
+  try{
+   await Promise.all(keys.map(async key=>{
+    if(!imgs[key])imgs[key]=await loadPainting('../art-v112/bplus/'+key+'.webp')
+   }));
+   if(prepare(imgs))return;
+   // Retry through decoded bitmaps, then discard them. The old complete
+   // city stays visible while the replacement artwork is being prepared.
+   const decoded={};
+   try{
+    for(const key of ['tiles190','cloudsea190','cloud1','cloud2','spires']){
+     if(typeof createImageBitmap==='function')decoded[key]=await createImageBitmap(imgs[key]);
+     else {await imgs[key].decode?.();decoded[key]=imgs[key]}
+    }
+    if(!prepare(decoded))throw Error('Empty city textures')
+   }finally{
+    for(const value of Object.values(decoded))value.close?.()
    }
-   lens=createLens();lens.init();ready=true
-  }).catch(()=>{retryAt=performance.now()+5000}).finally(()=>{pending=false})
+  }catch{
+   for(const key of keys)delete imgs[key];
+   retryAt=performance.now()+5000
+  }finally{pending=false}
  }
  function off(){
   if(!enabled)return;
@@ -6243,6 +6311,14 @@ const bplus=(()=>{
  }
  function update(){
   if(field.skyView?.mw)skyProps.preload();
+  if(checkOnResume&&level<=10){
+   checkOnResume=false;retryAt=0;
+   if(ready){
+    off();revision++;
+    try{ready=valid(stamps,lens)}catch{ready=false}
+    if(!ready){stamps={};lens=null}
+   }
+  }
   if(!ready)preload();
   const layout=field.skyView;
   if(!ready||!layout?.mw||layout.h<=0||level>10||state==='ready'||!worldArt.active){off();return}
@@ -6340,7 +6416,7 @@ const bplus=(()=>{
    b.save();b.translate(x,y);b.scale(rx,ry);
    b.fillStyle=ramp(b.createRadialGradient(0,0,0,0,0,1),palette);b.fillRect(-1,-1,2,2);b.restore()
   }
-  function buildDistance(){
+  function buildDistance(imgs){
    const a=haze.getContext('2d');
    // Low-contrast islands and waterfalls supply scale behind the unobstructed firing lanes.
    a.drawImage(imgs.cloudsea190,0,0,U,V);
@@ -6381,12 +6457,14 @@ const bplus=(()=>{
     const mote=make(56,56),b=mote.getContext('2d');
     bloom(b,28,28,27,27,r?[[0,'#fff8c8cf'],[.3,'#ffda908f'],[.59,'#ffcf813f'],[1,'#fdff8d00']]:[[0,'#fffbe3ff'],[.20,'#fff9befe'],[.35,'#ffe7988a'],[1,'#ffd58500']]);sprites.push(mote)
    }
+   for(const el of [haze,...spires,...clouds])watch(el);
    fog.setTransform(fxLayer.width/U,0,0,fxLayer.height/V,0,0);
   }
 
   function resize(next){
    layout=next;cam.last=-1;resetView=true;prevPaint=airTime=sceneTime=-1;
    env.width=widthForStage();env.height=Math.round(env.width*V/U);
+   fog.setTransform(fxLayer.width/U,0,0,fxLayer.height/V,0,0);
    ctx.setTransform(env.width/U,0,0,env.height/V,0,0);
   }
   function widthForStage(){return layout.w>520?1440:1220}
@@ -6433,6 +6511,8 @@ const bplus=(()=>{
    const {ratio}=layout;
    const aspect=ratio*U/V;
    const horizonK=1.032-rise*.004;
+   // Replace the previous frame, including its vignette.
+   b.clearRect(0,0,U,V);
    b.drawImage(haze,U*(.5-horizonK*.5-x*.0038),V*(.5-horizonK*.5-y*.0046),U*horizonK,V*horizonK);
    const drift=Math.sin(t*.23),swell=Math.sin(t*.36+.98);
    // Smaller spires behind the walls, with a separate moving bank of mist at their bases.
@@ -6545,9 +6625,10 @@ const bplus=(()=>{
    }
    b.drawImage(air,0,0,w,h)
   }
-  return {tint,init:buildDistance,resize,track,paint,sheen,capture,project}
+  const valid=()=>painted(haze,true)&&[...spires,...clouds].every(el=>painted(el));
+  return {tint,init:buildDistance,valid,resize,track,paint,sheen,capture,project}
  }
- return {preload,update,terrain,pickup,fortress,stamp:blit,get active(){return enabled},get lens(){return lens},detail(v){low=v}}
+ return {preload,update,terrain,pickup,fortress,stamp:blit,watch,ensureWalls,get revision(){return revision},get active(){return enabled},get lens(){return lens},detail(v){low=v}}
 })();
 const worldArt=(()=>{
  const prefix='../art-v112/';
@@ -6559,6 +6640,7 @@ const worldArt=(()=>{
  main.setTransform(scaleFactor,0,0,scaleFactor,0,0);
  const layer=document.createElement('canvas');layer.width=c.width;layer.height=c.height;
  const cache=layer.getContext('2d');
+ bplus.watch(layer);
  cache.setTransform(scaleFactor,0,0,scaleFactor,0,0);
  let g=main,sprites=[],current=null,loaded=null,previous=[],oldWorld=null;
  const assets=new Map();
@@ -6669,13 +6751,14 @@ const worldArt=(()=>{
  }
  function drawWalls(){
   // Guest snapshots replace arrays, so compare values rather than object identity.
-  const styleKey=skyProps.active?'bplus188':bplus.active?'bplus':current;
+  const styleKey=bplus.active?(skyProps.active?'bplus188:':'bplus:')+bplus.revision:current;
   if(oldWorld!==styleKey||walls.length!==previous.length||!walls.every(same)){
    g=cache;g.save();
    try{
     g.clearRect(0,0,W,H);
     if(bplus.active){
-     bplus.terrain(g,w=>wall({...w,hitAt:-1}));bplus.lens.tint(g)
+     bplus.terrain(g,w=>wall({...w,hitAt:-1}));bplus.lens.tint(g);
+     bplus.ensureWalls(layer,g)
     }else{
     g.shadowColor='#00132d96';g.shadowBlur=5*scaleFactor;
     g.shadowOffsetX=2*scaleFactor;g.shadowOffsetY=5*scaleFactor;
