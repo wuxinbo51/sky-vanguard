@@ -329,3 +329,10 @@
 - 以冲刺和飞越后仍能对准同一缺口为验收动作。参考 [God of War Ragnarök 的动态镜头与减少动态效果设置](https://www.playstation.com/en-ae/games/god-of-war-ragnarok/accessibility/) 对镜头运动的处理。透视参数从 0.154 改为固定 0.044，飞越、冲刺时战斗层不再额外平移、缩放。远景和近景随飞行分别移动，保留减少动态效果选项。仅参考镜头控制思路，未做跨设备体验评分。
 - 安卓大厅在屏蔽主图和无前缀 CSS 遮罩后可复现缺图、矩形底和方块奖杯。按 [Chrome 遮罩说明](https://developer.chrome.com/docs/modern-web-guidance/guides/visual-design/shaped-cutouts) 区分装饰与交互区域。用 scripts/pack-hangar.cjs 从原画生成带透明通道的内嵌 WebP，奖杯直接画 SVG。更换大厅原图后用安装了 sharp 的 Node 运行该脚本，再同步入口。大厅三张原图只在非安卓预载，触控热区独立。战斗图加载兼容无 decode 的浏览器，临时失败后可重试。
 - 本地 Chromium 在 826 × 400 对比正常状态与屏蔽三张大厅图片、无标准遮罩的状态。检查驾驶舱、像素差异、单人开局和图集重试。模拟全屏、旋转、拒绝和内嵌浏览器。两个入口均检查 viewport147、sky187、chapter150、sector185、战斗结算、音频和双端同步。iPhone 浏览器模拟画面与旧版一致。Chromium 模拟 iOS 主屏幕启动时新旧版均可能出现零尺寸网格，不能代替 Safari 真机验收。未修改 iOS 全屏逻辑，未同步大陆版。
+
+## V0.18.11 海外战斗顶栏与双指操作（2026-12-24）
+
+- 第 3 关双机协作、812 × 393。旧版禁用按钮伪元素的背景图后出现四个空框和看不见的退出按钮，与安卓截图一致。无法仅凭截图确认具体浏览器故障。参照 [MDN 的内嵌 SVG](https://developer.mozilla.org/en-US/docs/Web/SVG/Guides/SVG_in_HTML)、[Android 图标操作说明](https://developer.android.com/codelabs/basic-android-kotlin-compose-test-accessibility) 和 [Fortnite 移动版按键布局](https://www.fortnite.com/news/getting-started---fortnite-for-mobile)，保留原触控框和自定义位置，五个图标直接放入按钮并禁用图形自身的触摸。切换声音、全屏、暂停时更新图形与操作说明。独立窗口仍按原规则隐藏全屏按钮。
+- 旧版模拟按住摇杆后用第二指点修复、炮塔、暂停，收到按下和松开事件但缺少点击事件。现在在对应按钮内松开触发，拖出和取消不触发，同时避免重复处理浏览器补发的点击。保留鼠标和键盘操作。旧版 1 点装甲和 12 能量时长按回血可扣 8 能量，两次快速轻点却只扣 4。改为每次按下处理一次，长按只扣 4，连续两次可回到满装甲，保留能量与满血限制。
+- tests/controls191.cjs 在两个入口分别模拟安卓横屏、竖向窗口内横屏、安卓独立窗口及 iPhone 浏览器。检查五个顶栏图标的亮色像素与触点命中，用真实触摸事件检查七个战斗操作、暂停继续、回放返回、双指并用、长按及快速点击。费用测试仅在浏览器隔离页临时设置受损与能量条件。补测大厅、选关、榜单切换、设置、按键编辑、联机大厅进退。回归覆盖战斗、音频、存档、章节、模拟联机与全屏。
+- 真实设备和双人网络仍待验证。Chromium 模拟 iOS 独立窗口的零尺寸现象在旧版和新版均能遇到，iPhone 浏览器模拟的控制布局与旧版一致。全屏申请仍由浏览器决定，未改主屏幕布局与关卡，未更新大陆分支。

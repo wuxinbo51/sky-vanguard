@@ -10,7 +10,7 @@ const ios='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/60
 const origin='https://game.test';
 const shot=async(p,name)=>{if(process.env.SKY_SHOTS)await p.screenshot({path:path.join(process.env.SKY_SHOTS,name+'.png')})};
 const tap=async(p,id)=>p.locator('#'+id).tap({timeout:8000});
-async function load(b,mode,src=file){
+async function load(b,mode,src=file,fixture){
  const apple=mode.startsWith('apple'),app=mode.endsWith('App');
  const p=await b.newPage({viewport:{width:393,height:app?854:715},screen:{width:393,height:854},isMobile:true,hasTouch:true,userAgent:apple?ios:android});
  p.setDefaultTimeout(9000);
@@ -19,6 +19,7 @@ async function load(b,mode,src=file){
  await p.route('**/*',route=>{
   const u=new URL(route.request().url());
   if(u.origin!==origin)return route.abort();
+  if(fixture&&u.pathname===entry)return route.fulfill({contentType:'text/html',body:fixture.html});
   if(mode==='legacy'){
    if(/sky(hall|logo|actions)\.webp$/.test(u.pathname))return route.abort();
    if(u.pathname.endsWith('/tiles190.webp')&&!failedPlate){failedPlate=true;return route.abort()}
@@ -57,6 +58,7 @@ async function load(b,mode,src=file){
   Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>lab.links.push(t)}});
   document.addEventListener('pointerdown',e=>lab.taps.push(e.target.id),true)
  },{mode,app,apple});
+ if(fixture)await p.addInitScript(fixture.init);
  await p.goto(origin+entry+'?build=test',{waitUntil:'load'});
  // A home-screen launch can report standalone after the first render.
  if(mode==='appleLateApp'){
@@ -202,7 +204,8 @@ async function appleCheck(b,mode,source){
  assert.equal(await p.evaluate(()=>!!window.SkyAndroid||!!document.getElementById('s21androidFull')||!!lab.requests.length),false);
  await close();return rects
 }
-(async()=>{
+module.exports={load,file,play,checkFrame,tap,shot};
+if(require.main===module)(async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-dev-shm-usage','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
  try{
   for(const name of (process.env.SKY_CASES||'legacy,native,portrait,androidApp,embedded,denied,throw,apple,appleLateApp,appleColdApp').split(',')){

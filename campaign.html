@@ -494,7 +494,22 @@ html[data-compact-landscape="1"] #s21modeSelect .mode-card{min-height:42px;paddi
  background:transparent;box-shadow:none;border:0;outline-offset:-2px;text-shadow:none;
  font-size:0;position:relative;isolation:isolate
 }
-#sky21 .hud.flightstrip>button.tool:before{content:"";width:100%;height:100%;background:var(--pic) center / min(2.48cqw,64%) auto no-repeat;filter:drop-shadow(0 1px 1px #020d29)}
+/* Paint the controls like the gauges. No generated content, image URI or CSS size expression
+   is required for an icon to be visible. Pointer events must reach the button itself. */
+#sky21 .hud.flightstrip>button.tool>svg{
+ display:block;flex:none;width:66%;height:76%;max-width:24px;max-height:24px;
+ pointer-events:none
+}
+#sky21 .hud.flightstrip>button.tool>svg *{pointer-events:none}
+#sky21 .hud .tool .alt-icon,
+#s21sound[data-audio=off] .main-icon,
+#s21pause[data-resume="1"] .main-icon,
+#s21full[data-expanded="1"] .main-icon{display:none}
+#sky21 .hud #s21sound[data-audio=off] .alt-icon,
+#sky21 .hud #s21pause[data-resume="1"] .alt-icon,
+#sky21 .hud #s21full[data-expanded="1"] .alt-icon{display:inline}
+#sky21 .hud.flightstrip #s21exit.tool{border:1px solid #ffaf704f;border-radius:5px}
+#sky21 .hud.flightstrip>button.tool:active>svg{transform:scale(.88)}
 #sky21 .hud.flightstrip>button.tool:active{background:#68caff3b}
 #sky21 .hud.flightstrip #s21exit.tool{background:linear-gradient(120deg,transparent,#ff86621d)}
 #sky21 .hud.flightstrip #s21pause.tool{background:linear-gradient(160deg,#eec75c2e,#eca3390a);border-block:1px solid #ffe5985e}
@@ -604,13 +619,6 @@ html dialog#sky-rank-dialog,html dialog#sky-rank-identity{width:var(--sky-logica
 #sky21 #battleStage .instrument#s21fire:after{left:0;right:0;width:auto;padding-left:.12em}
 html[data-virtual-landscape="1"] #sky-rank-dialog [data-sr="rows"]{max-height:none;touch-action:auto}
 html[data-virtual-landscape="1"] #sky-rank-dialog [data-sr="rows"] *{touch-action:auto}
-#s21sound{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23d3edff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M3%209H7L12%205V19L7%2015H3Z%20M16%209Q19%2012%2016%2015%20M19%206Q25%2012%2019%2018%22/%3E%3C/svg%3E")}
-#s21full{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23d3edff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M3%209V4H9M15%204H21V9M21%2015V20H15M9%2020H3V15%22/%3E%3C/svg%3E")}
-#s21pause{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ffdd83%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.8%22%20d%3D%22M8%205V19%20M16%205V19%22/%3E%3C/svg%3E")}
-#s21reportHud{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23d3edff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%223.8%22%20d%3D%22M5%2019V11%20M12%2019V4%20M19%2019V8%22/%3E%3C/svg%3E")}
-#s21exit{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23ff987b%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M11%204H4V20H11%20M10%2012H22%20M17%207L22%2012L17%2017%22/%3E%3C/svg%3E")}
-#s21sound[data-audio=off]{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%2392a4b4%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M3%209H7L12%205V19L7%2015H3Z%20M16%209L22%2015%20M16%2015L22%209%22/%3E%3C/svg%3E")}
-#s21pause[data-resume="1"]{--pic:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20fill%3D%22none%22%20stroke%3D%22%23d3edff%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%222%22%20d%3D%22M6%204L20%2012L6%2020Z%22/%3E%3C/svg%3E")}
 #s21report{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%205H21V19H3Z%20M10%209L15%2012L10%2015Z%22%20fill%3D%22none%22%20stroke%3D%22%23ffda89%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 #s21uploadLatest{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M6%2018H4A4%204%200%200%201%204%2010A8%208%200%200%201%2020%2010A4%204%200%200%201%2019%2018H18%20M12%2021V11M8%2015L12%2011L16%2015%22%20fill%3D%22none%22%20stroke%3D%22%23ffda89%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
 #s21audioTest{--icon:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M3%2011V13M7%206V18M11%203V21M15%208V16M19%206V18M22%2011V13%22%20fill%3D%22none%22%20stroke%3D%22%23ffda89%22%20stroke-width%3D%221.8%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22/%3E%3C/svg%3E")}
@@ -1247,7 +1255,7 @@ html.sky-installed[data-sky-android],html.sky-installed[data-sky-android] body{
 html[data-sky-android] #s21androidFull[data-copy="1"]:before{
  width:.72em;height:.88em;box-shadow:-.2em -.2em 0 -.09em #061c32,-.2em -.2em 0 .02em currentColor
 }
-</style></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音">音效：开</button><button class="tool" id="s21full" aria-label="全屏" title="全屏">全屏</button><button class="tool" id="s21pause" aria-label="暂停" title="暂停">暂停</button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录">记录</button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅">退出</button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><canvas id="s21air" width="842" height="389" aria-hidden="true" hidden></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash"><span id="s21labeldash">冲刺</span><canvas class="skillRim" id="s21ringdash" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能"><span id="s21labelheight">飞越 · 免费</span><canvas class="skillRim" id="s21ringheight" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久"><span id="s21labelrepair">修复基地</span><span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span><canvas class="skillRim" id="s21ringrepair" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret"><span id="s21labelturret">炮塔 · 4</span><canvas class="skillRim" id="s21ringturret" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量"><span id="s21labelheal">回血 · 4</span><canvas class="skillRim" id="s21ringheal" aria-hidden="true" hidden width="160" height="160"></canvas></button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
+</style></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18"/><path class="alt-icon" fill="none" stroke="#92a4b4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M16 15L22 9"/></svg></button><button class="tool" id="s21full" aria-label="全屏" title="全屏"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/><path class="alt-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/></svg></button><button class="tool" id="s21pause" aria-label="暂停" title="暂停"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#ffdd83" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" d="M8 5V19 M16 5V19"/><path class="alt-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4L20 12L6 20Z"/></svg></button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" d="M5 19V11 M12 19V4 M19 19V8"/></svg></button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#ff987b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4H4V20H11 M10 12H22 M17 7L22 12L17 17"/></svg></button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><canvas id="s21air" width="842" height="389" aria-hidden="true" hidden></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash"><span id="s21labeldash">冲刺</span><canvas class="skillRim" id="s21ringdash" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能"><span id="s21labelheight">飞越 · 免费</span><canvas class="skillRim" id="s21ringheight" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久"><span id="s21labelrepair">修复基地</span><span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span><canvas class="skillRim" id="s21ringrepair" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret"><span id="s21labelturret">炮塔 · 4</span><canvas class="skillRim" id="s21ringturret" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量"><span id="s21labelheal">回血 · 4</span><canvas class="skillRim" id="s21ringheal" aria-hidden="true" hidden width="160" height="160"></canvas></button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
  <div role="status" id="padNote"></div><div class="padLine"><button id="padReset">重置</button><button id="padCancel">取消</button><button id="padSave">保存</button></div>
@@ -1282,7 +1290,7 @@ html[data-sky-android] #s21androidFull[data-copy="1"]:before{
 (()=>{const root=document.getElementById('sky21'),$=id=>root.querySelector('#s21'+id),c=$('canvas'),g=c.getContext('2d'),W=936,H=432,T=36;let N=15,p,base,walls,foes,shots,loot,fx,turrets,keys={},joy=[0,0],fire=false,auto=false,sound=true,ac,state='ready',kills=0,spawned=0,score=0,spawnCD=0,time=0,note='',noteT=0,shake=0,last=performance.now(),repairPulse=0,repairMsg="",repairMsgT=0,repairMode="";let floaters=[],alarmAt=0,interceptCount=0,waveWait=0,attackPlan=[],streak=0,lastKillAt=-100,bestStreak=0,streakBonus=0;const FLIGHT_TIME=1.1,FLIGHT_COOLDOWN=4;let navCache=null,aimGuide=null,shotFlash=0,hitFlash=0,audioBus=null,audioNoise=null,musicBus=null,musicSource=null,musicOffset=0,musicOn=true,musicFailed=false,musicRetryAt=0,musicAttempts=0;const REPAIR_RADIUS=135,REPAIR_COST=3,TURRET_COST=4;let link=null;const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),d=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),angle=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);function audioLabel(){
  $('sound').dataset.audio=!sound?'off':repairPending?'repair':'on';
  $('sound').setAttribute('aria-label',!sound?'开启声音':repairPending?'恢复声音':'关闭声音');
- $('sound').textContent=!sound?'声音关':repairPending?'恢复声音':ac?.state==='running'?'声音开':'开启声音';
+ $('sound').title=!sound?'开启声音':repairPending?'恢复声音':'关闭声音';
 }
 let meter=null,probe=null,clockMark=0,probeAt=0,quietTicks=0,repairPending=false,repairAfter=0;
 let fastProbeUntil=0,retryProbeAt=0,pulseContext=null,softTried=false,goodTicks=0,repairCount=0;
@@ -1862,7 +1870,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.10';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.18.11';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -4810,7 +4818,7 @@ function campaignMenu(){
  state='ready';stopMusic(true);clearTouch();traceClose();reset();
  $('title').textContent=String(level).padStart(2,'0')+' · '+mission().name;
  $('desc').textContent=mission().tip+(level===1?' 左手移动，右手按住开火，飞越免费。':'');
- $('start').textContent='开始第'+level+'关';$('overlay').style.display='grid';$('pause').dataset.resume='0';$('pause').textContent='暂停';$('campaignMenu').hidden=true;
+ $('start').textContent='开始第'+level+'关';$('overlay').style.display='grid';setPauseControl(false);$('campaignMenu').hidden=true;
  renderLevels();modeUI();updateUploadUI();setTimeout(checkBuild,1000);syncMusic()
 }
 function modeUI(){clearDebrief();const ready=state==='ready';
@@ -4879,7 +4887,7 @@ function reset(){
  lastStrike=null;
  stopEffects();fxTakes.clear();lastAlarm='';guestPickups=0;
  dashCooling=false;dashGlint=-1;defendUntil=-1;signalState.clear();for(const id of signalIds){$("ring"+id).hidden=true;delete $(id).dataset.signal}resetTempo();fireOrigin=dragAngle=null;markers=[];guestCue=null;tapUntil=-1;guestPress=0;pursuits=new WeakMap();if(link){link.pendingPress=false;link.tapTo=-1}impacts=[];arcLines=[];arcCharge=arcReady=0;gateUsed=false;N=onlineEnemyCount(level,mission().n,!!link?.started);secondary=null;escortProgress=0;escortArrived=false;shieldBreaks=0;aceDown=false;navCache=null;attackPlan=chooseAttackPlan();incomingLane=null;previousLane=null;streak=bestStreak=streakBonus=0;lastKillAt=-100;walls=[];layoutRows().forEach((r,j)=>[...r].forEach((k,i)=>{if(k!=='.')walls.push({x:i*T,y:j*T,k,hp:2})}));p={x:323,y:393,r:13,hp:4,dir:-Math.PI/2,alt:0,energy:0,cd:0,boost:0,dash:0,inv:0,flight:0,flightCD:0,groundX:323,groundY:393};base={x:432,y:394,r:23,hp:5,shield:0,alertAt:-10};if(level===2||mod('b')){base.x=210;secondary={x:726,y:394,r:23,hp:5,shield:0,alertAt:-10};p.x=p.groundX=coopMode?300:468}if(level===3){base.x=468;const home=launchPoint(-1);p.x=p.groundX=home.x;p.y=p.groundY=home.y;p.blockadeCrosses=0;p.blockadeRewardWave=-1}if(level===4||level===5){p.x=p.groundX=323;p.energy=2}setupObjectives();if(level<=10)cityReset();if(level>=14)locateSites();aimGuide=null;shotFlash=hitFlash=0;foes=[];shots=[];loot=[];powerItems=[];powerDrops=0;nextPowerAt=0;resetExperiments();fx=[];turrets=[];kills=spawned=score=time=shake=noteT=0;spawnCD=.7;keys={};joy=[0,0];fire=false;auto=false;$('auto').textContent="自动射击：关";repairPulse=repairMsgT=0;repairMsg="";repairMode="";floaters=[];alarmAt=0;interceptCount=0;waveWait=0;ally=coopMode?makeAlly():null;if(link?.role==='host'&&link.started&&ally)prepareRemotePlane(ally);hud()}
-let healPromptKey=0,lastHealTouch=-10000;
+let healPromptKey=0;
 function emergencyHealReady(hp,energy,active){return active&&hp>0&&hp<=2&&energy>=4}
 function dangerStatus(hp,energy,bhp,near,active){
  if(!active)return null;
@@ -5005,7 +5013,7 @@ instrument('dash',catchHint?'吸弹':'冲刺',p.dash,3.5);
   $('repair').setAttribute('aria-label',stormFree()?'免费修复基地':'修复基地，消耗3点能量，恢复1点耐久')
  }
  instrument('heal',stormFree()?'免费回血':urgentHeal?'回血 +2':'回血 4');
- $('dash').style.opacity=p.dash>0?'.65':''}function start(retryStage=false){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.peerSnap=0;link.ackAt=null;link.waiting=false;link.guestStats=null;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;beginLinkClock(link);}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'&&retryStage!==true){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();window.SkyAndroid?.enter();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true,.09);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';clearTouch();c.focus({preventScroll:true});say(level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+ $('dash').style.opacity=p.dash>0?'.65':''}function start(retryStage=false){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.peerSnap=0;link.ackAt=null;link.waiting=false;link.guestStats=null;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;beginLinkClock(link);}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'&&retryStage!==true){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();window.SkyAndroid?.enter();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true,.09);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';setPauseControl(false);clearTouch();c.focus({preventScroll:true});say(level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
  if(link?.role==='host'){traceFinish(win?'win':'lost',reason||'真人协作通关');showLinkResult(win?'win':'lost',reason);return}
  const medalNote=awardMedals(win);$('upgrade').hidden=true;traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true,.09);keys={};joy=[0,0];fire=false;
@@ -7145,12 +7153,23 @@ function loop(t){
  }
  if(salute)drawSalute(performance.now());traceTick(t);if(root.isConnected)requestAnimationFrame(loop)
 }
-function pause(){if(link){say('联机战斗不可单方暂停 · 可返回大厅退出');return}if(state==='play'){traceEvent('pause');traceCapture(true);traceStore();state='paused';$('upgrade').hidden=true;stopEffects();stopMusic();clearTouch();keys={};joy=[0,0];fire=false;$('campaignMenu').hidden=false;$('title').textContent='战斗暂停';$('desc').textContent='可以随时继续，也可返回关卡选择退出本局';$('start').textContent='继续战斗';$('overlay').style.display='grid';$('pause').dataset.resume='1';$('pause').textContent='继续';debrief('pause')}else if(state==='paused'){clearDebrief();state='play';$('upgrade').hidden=!upgradeChoices.length;void audio();syncMusic();traceEvent('resume');$('overlay').style.display='none';$('pause').dataset.resume='0';$('pause').textContent='暂停';c.focus({preventScroll:true})}}$('start').onclick=()=>state==='paused'?pause():start();$('restart').onclick=start;$('pause').onclick=pause;$('full').onclick=()=>{if(window.SkyAndroid)return window.SkyAndroid.toggle(say);try{if(document.fullscreenElement)document.exitFullscreen();else if(document.getElementById('visibleViewport').requestFullscreen)document.getElementById('visibleViewport').requestFullscreen().catch(()=>say('当前窗口不支持全屏'));else say('当前窗口不支持全屏')}catch{say('当前窗口不支持全屏')}};$('auto').onclick=()=>{auto=!auto;$('auto').textContent='自动射击：'+(auto?'开':'关');c.focus({preventScroll:true})};const heightButton=$('height');let lastHeightPress=-10000;function pressFlight(source){traceEvent('flight_input',{source,p:coord(p),alt:p.alt,cooldown:q(p.flightCD)});toggle()}heightButton.onpointerdown=e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();e.stopPropagation();lastHeightPress=performance.now();heightButton.classList.add('pressed');try{heightButton.setPointerCapture(e.pointerId)}catch{}pressFlight('pointerdown')};heightButton.onpointerup=heightButton.onpointercancel=heightButton.onlostpointercapture=()=>heightButton.classList.remove('pressed');heightButton.onclick=e=>{if(performance.now()-lastHeightPress<850||e.detail>0)return;pressFlight('click')};$('repair').onclick=()=>{repair();c.focus({preventScroll:true})};$('turret').onclick=build;function canTapHeal(from){return state==='play'&&(from==='button'||emergencyHealReady(p.hp,stormFree()?4:p.energy,!(p.frozen>0)))}
-function pressHeal(e,from){if(!canTapHeal(from))return;if(e.cancelable)e.preventDefault();e.stopPropagation();const now=performance.now();if(now-lastHealTouch<450)return;lastHealTouch=now;healPlane(from)}
+function setPauseControl(canResume){
+ const btn=$('pause'),label=canResume?'继续战斗':'暂停';
+ btn.dataset.resume=canResume?'1':'0';
+ btn.title=label;btn.setAttribute('aria-label',label)
+}
+function pause(){if(link){say('联机战斗不可单方暂停 · 可返回大厅退出');return}if(state==='play'){traceEvent('pause');traceCapture(true);traceStore();state='paused';$('upgrade').hidden=true;stopEffects();stopMusic();clearTouch();keys={};joy=[0,0];fire=false;$('campaignMenu').hidden=false;$('title').textContent='战斗暂停';$('desc').textContent='可以随时继续，也可返回关卡选择退出本局';$('start').textContent='继续战斗';$('overlay').style.display='grid';setPauseControl(true);debrief('pause')}else if(state==='paused'){clearDebrief();state='play';$('upgrade').hidden=!upgradeChoices.length;void audio();syncMusic();traceEvent('resume');$('overlay').style.display='none';setPauseControl(false);c.focus({preventScroll:true})}}$('start').onclick=()=>state==='paused'?pause():start();$('restart').onclick=start;$('pause').onclick=pause;$('full').onclick=()=>{if(window.SkyAndroid)return window.SkyAndroid.toggle(say);try{if(document.fullscreenElement)document.exitFullscreen();else if(document.getElementById('visibleViewport').requestFullscreen)document.getElementById('visibleViewport').requestFullscreen().catch(()=>say('当前窗口不支持全屏'));else say('当前窗口不支持全屏')}catch{say('当前窗口不支持全屏')}};$('auto').onclick=()=>{auto=!auto;$('auto').textContent='自动射击：'+(auto?'开':'关');c.focus({preventScroll:true})};const heightButton=$('height');let lastHeightPress=-10000;function pressFlight(source){traceEvent('flight_input',{source,p:coord(p),alt:p.alt,cooldown:q(p.flightCD)});toggle()}heightButton.onpointerdown=e=>{if(e.button!==undefined&&e.button!==0)return;e.preventDefault();e.stopPropagation();lastHeightPress=performance.now();heightButton.classList.add('pressed');try{heightButton.setPointerCapture(e.pointerId)}catch{}pressFlight('pointerdown')};heightButton.onpointerup=heightButton.onpointercancel=heightButton.onlostpointercapture=()=>heightButton.classList.remove('pressed');heightButton.onclick=e=>{if(performance.now()-lastHeightPress<850||e.detail>0)return;pressFlight('click')};$('repair').onclick=()=>{repair();c.focus({preventScroll:true})};$('turret').onclick=build;function canTapHeal(from){return state==='play'&&(from==='button'||emergencyHealReady(p.hp,stormFree()?4:p.energy,!(p.frozen>0)))}
+// Heal on contact. A long press still represents one request, and a second
+// distinct press should never be lost just because it came within 450 ms.
+function pressHeal(e,from){
+ if(!canTapHeal(from))return;
+ if(e.cancelable)e.preventDefault();
+ e.stopPropagation();healPlane(from)
+}
 for(const [el,from] of [[$('heal'),'button'],[$('repairInfo'),'emergency_strip']]){
  el.addEventListener('pointerdown',e=>{if(e.button!==undefined&&e.button!==0)return;pressHeal(e,from)});
- el.addEventListener('click',e=>pressHeal(e,from));
- el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)pressHeal(e,from)});
+ el.addEventListener('click',e=>{if(!e.detail||!window.PointerEvent)pressHeal(e,from)});
+ if(from==='emergency_strip')el.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.repeat)pressHeal(e,from)})
 }
 const dashKey=$('dash');
 let lastDashPress=-Infinity;
@@ -7282,6 +7301,34 @@ document.addEventListener('click',e=>{
 for(const btn of [exitButton,lobbyExit])btn.addEventListener('click',e=>{if(state!=='ready'&&!window.SkyRank?.isBusy())performExit(e,e.clientX,e.clientY)});
 $('rank').hidden=true;$('rank').onclick=()=>{};
 $('report').onclick=traceOpen;$('reportHud').onclick=traceOpen;$('traceClose').onclick=traceClose;$('traceSelect').onchange=()=>traceSelect($('traceSelect').value);
+// A second finger often has no compatibility click while steering / firing.
+// Commit on touch release inside the same control. Keep keyboard and mouse
+// clicks native, and suppress only the duplicate click from this touch.
+function bindBattleTouch(el){
+ const activate=el.onclick;
+ let held=null,suppressUntil=-1;
+ el.addEventListener('pointerdown',e=>{
+  if(state!=='play'||e.pointerType!=='touch'||e.button!==0||held!==null)return;
+  held=e.pointerId;
+  try{el.setPointerCapture(held)}catch{}
+ });
+ const cancel=e=>{if(held===e.pointerId)held=null};
+ el.addEventListener('pointercancel',cancel);
+ el.addEventListener('lostpointercapture',cancel);
+ el.addEventListener('pointerup',e=>{
+  if(held!==e.pointerId)return;
+  held=null;suppressUntil=performance.now()+750;
+  if(state!=='play'||el.disabled||!el.contains(document.elementFromPoint(e.clientX,e.clientY)))return;
+  activate.call(el,e)
+ });
+ el.onclick=e=>{
+  if(e?.detail>0&&e.pointerType!=='mouse'&&performance.now()<suppressUntil){
+   e.preventDefault();e.stopPropagation();return
+  }
+  return activate.call(el,e)
+ }
+}
+for(const id of ['repair','turret','sound','pause','reportHud','full'])bindBattleTouch($(id));
 $('traceSeek').oninput=()=>{tracePlaying=false;$('tracePlay').textContent='播放';traceIndex=Number($('traceSeek').value);traceDraw()};
 $('tracePlay').onclick=()=>{if(!traceView)return;if(tracePlaying){tracePlaying=false;$('tracePlay').textContent='播放';return}if(traceIndex>=traceView.frames.length-1)traceIndex=0;traceClock=traceView.frames[traceIndex].t;traceLast=performance.now();tracePlaying=true;$('tracePlay').textContent='暂停'};
 $('traceExport').onclick=traceExport;
@@ -8427,9 +8474,17 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
   // Android goes fullscreen on the unrotated document. The browser may
   // override transforms on a fullscreen element, so keep rotation on the child.
   const android=/Android/i.test(navigator.userAgent||'')&&!/iPhone|iPad|iPod/i.test(navigator.userAgent||'');
+  function syncFullControl(){
+    const btn=byId('s21full'),active=!!(document.fullscreenElement||document.webkitFullscreenElement);
+    btn.dataset.expanded=active?'1':'0';
+    btn.title=active?'退出全屏':'进入全屏';btn.setAttribute('aria-label',btn.title)
+  }
+  document.addEventListener('fullscreenchange',syncFullControl);
+  document.addEventListener('webkitfullscreenchange',syncFullControl);
+  syncFullControl();
   if(android){
     doc.dataset.skyAndroid='1';
-    const hud=byId('s21full'),pauseButton=document.createElement('button');
+    const pauseButton=document.createElement('button');
     pauseButton.type='button';pauseButton.id='s21androidFull';
     const help=document.createElement('span');help.id='s21androidHelp';help.setAttribute('role','status');
     const parent=byId('openPads').parentNode;
@@ -8450,7 +8505,7 @@ reset();cloudInit();audioLabel();musicLabel();campaignMenu();worldArt.begin();if
     }
     function show(){
       const active=!!fullscreen(),text=active?'退出全屏':'进入全屏';
-      hud.title=text;hud.setAttribute('aria-label',text);
+      syncFullControl();
       pauseButton.dataset.copy=!active&&blocked?'1':'0';
       pauseButton.textContent=!active&&blocked?'复制网址':text;
       help.textContent=active||!blocked?'':hint;
