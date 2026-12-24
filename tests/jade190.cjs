@@ -115,6 +115,50 @@ function hooks(){
   ok(b.course===1&&z.stats.evade===1,'steering evades');
   return [s.stats,z.stats]
  }
+ function pacing(){
+  const lengths=[12,12,13,13,13,13,13,14,14,15];
+  for(let n=11;n<=20;n++){
+   const s=startAt(n),waves=waveCount();
+   ok(waves===lengths[n-11]&&N===5*waves,'wave count');
+   const acts=new Set();
+   for(let i=0;i<waves;i++){
+    jade.beginWave(i);acts.add(s.act);
+    const {cap,interval,rest}=jade.pressure(i);
+    ok(jade.order(i)&&jade.threat(i)&&interval>0&&cap<=4&&rest<3,'wave '+i);
+   }
+   ok(acts.size===3&&s.act===2,'three acts');
+   if(s.nodes.length)ok(s.stats.islands===2,'new island for each act')
+  }
+  const z=startAt(16),a=z.ship;
+  base.hp=3;
+  for(let i=0;i<1100&&!(z.stats.evade>=3);i++){
+   if(a.alarm)place(p,468+171*a.alarm.side,239);
+   tick()
+  }
+  ok(z.stats.evade===3&&a.burst>time&&base.hp===4&&p.rapid>=5,'third evasion rewards');
+  for(const n of [15,20]){
+   const s=startAt(n),e=create(N-1,468,20);
+   ok(e.sections===(n===15?3:4)&&e.section===1,'duel start');
+   for(let j=2;j<=e.sections;j++){
+    e.seal=0;e.hp=e.edge-1;jade.advanceDuel(e);
+    ok(e.section===j&&e.wings?.length===2,'no skipped phase');
+    for(let i=0;i<40;i++){tick();ok(e.y>=e.r,'visible during turn')}
+    ok(e.wings.some(m=>m.aim),'telegraph wing fire');
+    const hud=updateBossHud();
+    ok(hud.phase===j&&hud.status==='locked','actual phase shown');
+    if(n===20)ok($('crownMode').textContent===j+'/4','visible duel progress');
+    const m=e.wings[0];
+    jade.intercept({x:m.x,y:m.y,team:'player',jade:'echo',r:4,alt:0},m.x,m.y+12);
+    ok(!m.hp&&e.wings[1].hp,'echo knocks out one wing');
+    for(let i=0;i<6&&e.wings;i++){time+=.35;jade.hit(e,{team:'player'})}
+    ok(!e.wings&&e.seal>0&&s.stats.wingDown===2*(j-1),'direct fire opens next shield')
+   }
+  }
+  startAt(20);const boss=create(N-1,468,115);
+  boss.seal=0;boss.hp=boss.edge;jade.advanceDuel(boss);
+  for(let i=0;i<40;i++)tick();
+  render();return 'three acts, evasion reward, all boss transitions'
+ }
  function outcome(l,win){
   startAt(l);kills=win?N:3;aceDown=win&&bossStage();time=44;finish(win,win?'':'战机受损');render();return state
  }
@@ -123,7 +167,7 @@ function hooks(){
   let rng=seed;const prior=Math.random;Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
   level=n;state='play';coopMode=ai;link=null;clearTouch();reset();
   let target,route=[],planAt=0,seen=[],shield=false;
-  for(let i=0;i<5400&&state==='play';i++){
+  for(let i=0;i<10800&&state==='play';i++){
    if(i%4===0){
     const pick=q=>d(q,p)+(clearShot(p,q)?0:170)+(q.ace&&q.aceRecover>0?-250:q.lock?-130:q.prizeType?-70:0);
     const obj=foes.slice().sort((a,b)=>pick(a)-pick(b))[0];
@@ -153,7 +197,7 @@ function hooks(){
   return {n,ai,seed,state,kills,N,time:+time.toFixed(1),hp:p.hp,base:base.hp,seen,shield,stats:jade.run.stats}
  }
 
- return {gate,seal,mirrorSeal,weapons,rival,chain,carrier,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
+ return {gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
 }
 async function mechanics(browser){
  const fixture={init:()=>{},html:html.replace('function loop(t){',()=> 'window.gameQA=('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
@@ -166,7 +210,7 @@ async function mechanics(browser){
   const snap=async name=>{if(!process.env.SKY_SHOTS)return;await p.waitForFunction(()=>gameQA.redraw());return shot(p,alias+'-'+name)};
   await p.setViewportSize({width:915,height:412});await checkFrame(p,915,412);
   await p.waitForTimeout(320);
- for(const name of ['gate','weapons','rival','chain','carrier']){
+ for(const name of ['gate','weapons','rival','chain','carrier','pacing']){
   console.log(name,await qa(name));await snap('test-'+name)
  }
  for(const n of [15,20])console.log('shield',n,await qa('seal',n));
@@ -185,7 +229,16 @@ async function mechanics(browser){
   for(let seed=1;seed<=rounds;seed++)for(let n=11;n<=20;n++)for(const ai of [false,true]){
    const x=await qa('battle',n,ai,60+seed);
    assert(['win','lost'].includes(x.state),'stalled '+JSON.stringify(x));
-   if(x.state==='win'){assert.equal(x.kills,x.N);won++}
+   if(x.state==='win'){
+    assert.equal(x.kills,x.N);won++;
+    assert(x.time>80,'short battle '+JSON.stringify(x));
+    if(n===11)assert(x.stats.replays>=3);
+    if(n===13||n===19)assert.equal(x.stats.falcon,3);
+    if(n===15||n===20){
+     assert.equal(x.stats.wingDown,n===15?4:6);
+     assert.equal(x.stats.breaks,n===15?3:4)
+    }
+   }
    if(x.stats.cross)crosses++;
    if(n===11)assert(x.stats.replays&&x.stats.echoShots);
    total++
