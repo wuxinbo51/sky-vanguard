@@ -74,7 +74,12 @@ function hooks(){
    if(k==='nova')ok(shots.filter(b=>b.jade==='nova').length===6,'nova');
    render();tick(8.1);ok(!s.weapon&&!jade.hidden,'expiry '+k)
   }
-  return 'laser, bomb, cloak, mirror, nova'
+  const prism=startAt(12);jade.beginWave(4);kill(create(20),'player');
+  walls=[];place(p,468,320);p.dir=-Math.PI/2;fire=true;dragAngle=p.dir;
+  const group=[468,420,516].map((x,i)=>Object.assign(create(21+i,x,160),{hp:6,shield:0}));
+  tick();
+  ok(prism.laser?.rays.length===3&&group.every(e=>e.hp===5),'three lanes, one hit per target');
+  return 'laser, prism, bomb, cloak, mirror, nova'
  }
  function rival(){
   const s=startAt(13);
@@ -95,6 +100,7 @@ function hooks(){
   const b={x:node.x,y:node.y+4,r:4,team:'player',alt:0};
   for(let i=0;i<2;i++)ok(jade.intercept(b,node.x,node.y+32),'support hit');
   ok(s.falls.length===1,'fall');tick(.9);ok(!foes.includes(e)&&s.stats.linked===1&&s.hot.length,'collapse + pipe');
+  ok(s.stats.buried===1&&!s.battery,'gun under island silenced');
   const pool=s.hot[0];place(p,pool.x,pool.y);p.alt=1;const hp=p.hp;
   tick(.7);ok(p.hp===hp,'fly above leak');p.alt=0;tick(.41);ok(p.hp===hp-1,'leak hurts');
   render();tick(5);ok(!s.hot.length,'leak clears');return s.stats
@@ -159,6 +165,82 @@ function hooks(){
   for(let i=0;i<40;i++)tick();
   render();return 'three acts, evasion reward, all boss transitions'
  }
+ function rescue(){
+  // Both beacons must work from a standstill, including the default heading.
+  for(const side of [-1,1]){
+   const s=startAt(18),a=s.ship;
+   const x=base.x;
+   place(p,468+171*side,239);p.alt=1;tick();
+   ok(!s.stats.steer&&base.x===x,'no high-altitude turn');
+   p.alt=0;tick();
+   ok((base.x-x)*side>0&&!a.parts[0].hp&&s.stats.boosts===1,'immediate thrust');
+   for(let i=0;i<40;i++)tick();
+   ok(s.stats.steer===1&&Math.abs(base.x-x)>114,'held beacon is one crossing')
+  }
+  const s=startAt(18),a=s.ship;
+  for(let i=0;i<175;i++)tick();
+  ok(a.alarm&&a.alarm.side===1,'green beacon first');
+  place(p,639,239);
+  for(let i=0;i<130;i++)tick();
+  ok(s.stats.evade===1&&a.parts[0].hp&&a.parts[1].hp&&s.salvos===3,'emergency rescue and counter');
+  const shoot=()=>{shots=[];p.cd=0;fire=true;dragAngle=-1.57;playerFire();return shots.filter(b=>b.jade==='riposte').length};
+  ok(!shoot()&&s.salvos===3,'no ammo lost between waves');
+  create(3,639,64);tick();
+  for(let i=0;i<3;i++)ok(shoot()===6,'counter shot');
+  ok(!shoot()&&!s.salvos,'three salvos only');
+  const node=s.nodes[0];
+  for(let i=0;i<2;i++)jade.intercept({team:'player',x:node.x,y:node.y,r:4,alt:0},node.x,node.y+20);
+  tick(.91);ok(s.stats.salvage===1&&s.stats.patches===2,'island salvages a damaged module');
+  startAt(18);for(let i=0;i<188;i++)tick();
+  render();return s.stats
+ }
+ function spray(){
+  const s=startAt(19);place(p,468,326);p.dir=-Math.PI/2;dragAngle=p.dir;fire=true;
+  for(let i=0;i<3;i++){
+   const f=create([6,31,56][i]);kill(f,'player');const w=s.weapon;
+   ok(w.kind==='nova'&&w.tier===i+1,'trophy strength');
+   tick(2);ok(w.end-time>5.99,'intermission held');
+   tick(1.5);ok(w.reserve===0&&w.end-time<6,'bounded reserve');
+   const e=create([7,32,57][i],468,86);
+   tick();ok(s.swarm.length>=2,'diving escort');
+   for(let j=0;j<2;j++){
+    p.cd=0;shots=[];playerFire();
+    ok(shots.filter(b=>b.jade==='nova').length===6+i*2,'spread consecutive volleys');
+    tick(.251)
+   }
+   const b=shots.find(b=>b.jade==='nova');
+   for(const m of s.swarm.slice(0,2)){
+    const bullet={...b,x:m.x,y:m.y};jade.intercept(bullet,m.x,m.y+14);
+    jade.intercept(bullet,m.x,m.y+14)
+   }
+   ok(s.stats.drones===2*(i+1)&&s.stats.sweeps===i+1,'two distinct targets');
+   if(i<2){
+    kill(e,'player');tick(6.2);ok(!s.weapon&&!s.swarm.length,'clear trophy and escorts')
+   }
+  }
+  for(const b of shots){b.x+=b.vx*.28;b.y+=b.vy*.28}
+  tick();render();return s.stats
+ }
+ function tactics(){
+  const s=startAt(13),r=create(2);
+  tick(1.5);ok(r.dive?.need===2,'ace tells');
+  jade.hit(r,{team:'player'});jade.hit(r,{team:'player'});
+  ok(!r.dive&&s.stats.interrupts===1,'shoot down the dive');
+  tick(1.8);ok(s.stats.saved===1,'outpost preserved');
+  create(3,466,149);tick(.32);ok(s.stats.reply===1,'outpost fires back');
+  const g=startAt(11),q=g.gate;
+  place(p,q.x,q.y);tick();playerFire();shots=[];
+  place(p,468,318);tick(10.1);tick(10.1);tick(2.01);
+  jade.beginWave(waveCount()-1);
+  place(p,q.x,q.y);tick();tick();
+  ok(g.stats.records===1&&g.stats.relay===1&&q.ghost,'final gate reuses tape');
+  const z=startAt(17);kill(create(0),'player');
+  place(p,468,321);p.dir=-Math.PI/2;
+  const tip={x:468,y:290,vx:0,vy:230,team:'enemy',life:2,alt:0,r:3};
+  shots=[tip,{...tip,x:470}];tick();
+  ok(z.stats.reflect===2&&z.stats.mirrorFan===1&&shots.length===4,'bounded mirror riposte');
+  render();return 'gate relay, rival interruption and mirror fan'
+ }
  function outcome(l,win){
   startAt(l);kills=win?N:3;aceDown=win&&bossStage();time=44;finish(win,win?'':'战机受损');render();return state
  }
@@ -197,7 +279,7 @@ function hooks(){
   return {n,ai,seed,state,kills,N,time:+time.toFixed(1),hp:p.hp,base:base.hp,seen,shield,stats:jade.run.stats}
  }
 
- return {gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
+ return {gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,rescue,spray,tactics,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
 }
 async function mechanics(browser){
  const fixture={init:()=>{},html:html.replace('function loop(t){',()=> 'window.gameQA=('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
@@ -210,7 +292,7 @@ async function mechanics(browser){
   const snap=async name=>{if(!process.env.SKY_SHOTS)return;await p.waitForFunction(()=>gameQA.redraw());return shot(p,alias+'-'+name)};
   await p.setViewportSize({width:915,height:412});await checkFrame(p,915,412);
   await p.waitForTimeout(320);
- for(const name of ['gate','weapons','rival','chain','carrier','pacing']){
+ for(const name of ['gate','weapons','rival','chain','carrier','pacing','rescue','spray','tactics']){
   console.log(name,await qa(name));await snap('test-'+name)
  }
  for(const n of [15,20])console.log('shield',n,await qa('seal',n));
@@ -234,6 +316,7 @@ async function mechanics(browser){
     assert(x.time>80,'short battle '+JSON.stringify(x));
     if(n===11)assert(x.stats.replays>=3);
     if(n===13||n===19)assert.equal(x.stats.falcon,3);
+    if(n===19)assert(x.stats.nova>0&&x.stats.escorts>=2,'no trophy window');
     if(n===15||n===20){
      assert.equal(x.stats.wingDown,n===15?4:6);
      assert.equal(x.stats.breaks,n===15?3:4)
