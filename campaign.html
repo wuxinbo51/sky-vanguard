@@ -1870,7 +1870,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.19.3';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.19.4';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2024,7 +2024,7 @@ function traceDraw(){
  ctx.strokeStyle='#b2d7ed18';for(let x=0;x<W;x+=T){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=T){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  for(const [x,y,k,hp] of f.m){if(worldArt.preview(ctx,k==='m'?9:k==='s'?8:hp===1?7:6,x*T+T/2,y*T+T/2,T-1))continue;ctx.fillStyle=k==='m'?'#56c6d8':k==='s'?'#738b9d':hp===1?'#8b6e56':'#be9775';ctx.fillRect(x*T+2,y*T+2,T-4,T-4)}
  if(!worldArt.preview(ctx,11,f.b[0],f.b[1],55))dot(f.b[0],f.b[1],23,'#68d6d9');ctx.fillStyle='#eaffff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('基地 '+f.b[2]+'/5',f.b[0],f.b[1]-30);
- if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
+ if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
  for(const [x,y,v] of f.l)dot(x,y,7+v,'#9effb3');
  for(const [x,y] of f.u)dot(x,y,11,'#a4e9ff');
  const aircraft=(x,y,a,col,id=0)=>{if(worldArt.preview(ctx,id,x,y,40,a+Math.PI/2))return;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-13,-14);ctx.lineTo(-7,0);ctx.lineTo(-13,14);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()};
@@ -7561,7 +7561,8 @@ function poly(pts,fill,stroke){g.beginPath();pts.forEach((p,i)=>i?g.lineTo(...p)
 // Some embedded browsers can paint a loaded WebP even if decode() is absent or rejects.
 function loadPainting(path){
  return new Promise((resolve,reject)=>{
-  const im=new Image();im.decoding=path.includes('/bplus/')?'sync':'async';
+  const im=new Image();
+  im.decoding=(path.includes('/bplus/')||/\/(squadron|fortress|crowns)\.webp$/.test(path))?'sync':'async';
   const accept=()=>im.width>0&&im.height>0?resolve(im):reject(Error('Empty image '+path));
   im.onload=accept;im.onerror=()=>reject(Error('Missing image '+path));
   im.src=path;
@@ -8183,27 +8184,106 @@ const worldArt=(()=>{
 
  const jetCuts=[[14,3,485,473],[522,35,497,419],[1044,5,484,467],[44,517,410,503],[514,514,506,489],[1040,516,494,496]];
  const fortCuts=[[35,27,452,434],[542,27,453,434],[1050,27,458,436],[32,530,456,446],[542,527,450,451],[1045,528,468,445]];
+ // A successful image load doesn't guarantee that a detached canvas kept its pixels.
+ // Check all thumbnails with one tiny readback on load, resume and low-frequency checks.
+ let checkSprites=true,checkedLevel=0,probe,wasPlaying=false,lastCheck=-1;
+ const recheck=()=>{checkSprites=true};
+ window.addEventListener?.('pageshow',recheck);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
+ c.addEventListener?.('contextrestored',()=>{
+  main.setTransform(c.width/W,0,0,c.height/H,0,0);recheck()
+ });
+ layer.addEventListener?.('contextrestored',()=>{
+  cache.setTransform(scaleFactor,0,0,scaleFactor,0,0);oldWorld=null;recheck()
+ });
+ function paintPiece(piece,source){
+  const {tile,rect,tint}=piece;
+  try{
+   const brush=tile.getContext('2d');
+   if(!brush||brush.isContextLost?.())return false;
+   brush.globalCompositeOperation='source-over';brush.imageSmoothingQuality='high';
+   brush.clearRect(0,0,tile.width,tile.height);
+   brush.drawImage(source,...rect,0,0,tile.width,tile.height);
+   if(tint){
+    brush.globalCompositeOperation='source-atop';
+    brush.fillStyle=tint;brush.fillRect(0,0,tile.width,tile.height)
+   }
+   return true
+  }catch{return false}
+ }
+ // One decode per affected source, not one per aircraft. Keep drawing from the
+ // sheet until the rebuilt surfaces actually pass the next pixel check.
+ async function rebuild(pack,source,missing){
+  let bitmap;
+  try{
+   if(typeof createImageBitmap==='function'){
+    try{bitmap=await createImageBitmap(source)}catch{}
+   }
+   if(!bitmap)await source.decode?.();
+   if(pack!==sprites)return;
+   for(const piece of missing)if(piece.direct)paintPiece(piece,bitmap||source);
+   recheck()
+  }catch{}finally{bitmap?.close?.()}
+ }
+ function verifySprites(){
+  if(!sprites.length)return;
+  checkedLevel=level;checkSprites=false;lastCheck=time;
+  const size=12;
+  try{
+   if(!probe){
+    const out=document.createElement('canvas');out.width=size;out.height=size*sprites.length;
+    probe=out.getContext('2d',{willReadFrequently:true})
+   }
+   probe.clearRect(0,0,size,size*sprites.length);
+   sprites.forEach(({tile},i)=>{try{probe.drawImage(tile,0,i*size,size,size)}catch{}});
+   const data=probe.getImageData(0,0,size,size*sprites.length).data;
+   const missing=new Map();
+   sprites.forEach((piece,i)=>{
+    const start=i*size*size*4;let ink=0;
+    for(let j=start+3;j<start+size*size*4;j+=4)if(data[j]>80)ink++;
+    const empty=ink<6;
+    if(piece.direct!==empty)oldWorld=null;
+    piece.direct=empty;
+    if(!empty){piece.tried=false;return}
+    if(piece.tried)return;
+    piece.tried=true;
+    if(!missing.has(piece.source))missing.set(piece.source,[]);
+    missing.get(piece.source).push(piece)
+   });
+   for(const [source,parts] of missing)void rebuild(sprites,source,parts)
+  }catch{
+   for(const piece of sprites)if(!piece.direct){piece.direct=true;oldWorld=null}
+  }
+ }
+ // Keep the original image as an independent source. A missing sprite can
+ // be drawn in the current frame without reloading the stage or its save.
+ function drawPiece(ctx,piece,x,y,w,h){
+  if(!piece.direct){
+   try{ctx.drawImage(piece.tile,x,y,w,h);return}
+   catch{piece.direct=true;recheck()}
+  }
+  ctx.drawImage(piece.source,...piece.rect,x,y,w,h)
+ }
  function select(key){
   current=key;loaded=null;oldWorld=null;
   for(const path of assets.keys())if(path.includes('-')&&!path.startsWith(key))assets.delete(path);
   Promise.all([load(key==='jade'?'jade-ravine190':key+'-sky'),load('fortress'),load('squadron'),load('crowns')]).then(([sky,fort,jets,aces])=>{
    if(current!==key)return;
-   function cut(img,rect,dim=144){
+   function cut(img,rect,dim=144,tint=null){
     const [x,y,w,h]=rect.map(z=>z*img.width/1536);
     const tile=document.createElement('canvas');tile.width=dim;tile.height=Math.round(dim*h/w);
-    const ctx=tile.getContext('2d');ctx.imageSmoothingQuality='high';
-    ctx.drawImage(img,x,y,w,h,0,0,tile.width,tile.height);
-    return tile
+    tile.addEventListener?.('contextrestored',recheck);
+    tile.addEventListener?.('contextlost',recheck);
+    const piece={tile,source:img,rect:[x,y,w,h],tint,direct:false,tried:false};
+    piece.direct=!paintPiece(piece,img);
+    return piece
    }
    sprites=jetCuts.map(r=>cut(jets,r)).concat(fortCuts.map((r,i)=>{
-    const tile=cut(fort,r,i===5?180:112);
-    if(key.startsWith('w')&&i<3){
-     const ctx=tile.getContext('2d');ctx.globalCompositeOperation='source-atop';
-     ctx.fillStyle=tints[+key.slice(1)]+'34';ctx.fillRect(0,0,tile.width,tile.height)
-    }
-    return tile
+    const tint=key.startsWith('w')&&i<3?tints[+key.slice(1)]+'34':null;
+    return cut(fort,r,i===5?180:112,tint)
    }));
    for(let i=0;i<10;i++)sprites.push(cut(aces,[(i%5)*307.2+1,Math.floor(i/5)*307.2+1,305,305],208));
+   verifySprites();
    if(key.startsWith('w')){
     const panel=document.createElement('canvas');panel.width=W*scaleFactor;panel.height=H*scaleFactor;
     const brush=panel.getContext('2d');brush.scale(scaleFactor,scaleFactor);paintWorld(brush,sky,+key.slice(1));
@@ -8238,6 +8318,11 @@ const worldArt=(()=>{
   if(level===20&&!dragonPending&&typeof Image!=='undefined'){dragonPending=true;load('jade-dragon').then(img=>{dragon=img}).catch(()=>{dragon=null})}
   const key=level>20?'w'+(worldOf(level)+1):level>10?'jade':'city';
   if(current!==key&&performance.now()>=retryWorld)select(key);
+  // Some browsers discard a surface silently. Check again at the start
+  // of a sortie and occasionally during combat, never per network snapshot.
+  const playing=state==='play';
+  if(loaded&&(checkSprites||level!==checkedLevel||playing&&(!wasPlaying||time<lastCheck||time-lastCheck>=3)))verifySprites();
+  wasPlaying=playing;
  }
  function same(w,i){
   const q=previous[i];
@@ -8313,7 +8398,7 @@ const worldArt=(()=>{
   for(let i=0;i<5;i++){g.fillStyle='#092339';g.fillRect(x-22+i*9,y+25,9,6);g.fillStyle=i<b.hp?(b.hp<=2?'#ff8869':'#86ffd5'):'#673b36';g.fillRect(x-21+i*9,y+26,7,4)}
   textAt('基地 '+b.hp+'/5',x,y-39,b.hp<=2?'#ffb18e':'#d9f8ff')
  }
- function stamp(n,x,y,w,h=w){g.drawImage(sprites[n],x-w/2,y-h/2,w,h)}
+ function stamp(n,x,y,w,h=w){drawPiece(g,sprites[n],x-w/2,y-h/2,w,h)}
 function glow(x,y,r,col){let grad=g.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,col);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2)}
 function textAt(txt,x,y,col='#fff',size=11){
  g.save();g.font='bold '+size+'px system-ui';g.textAlign='center';g.strokeStyle='#092037';g.lineWidth=3;g.strokeText(txt,x,y);g.fillStyle=col;g.fillText(txt,x,y);g.restore()
@@ -8435,8 +8520,8 @@ function tracer(b){
 }
 
  function preview(ctx,id,x,y,size,a=0){
-  const tile=sprites[id];if(!tile)return false;
-  ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.drawImage(tile,-size/2,-size/2,size,size);ctx.restore();return true
+  const piece=sprites[id];if(!piece)return false;
+  ctx.save();ctx.translate(x,y);ctx.rotate(a);drawPiece(ctx,piece,-size/2,-size/2,size,size);ctx.restore();return true
  }
  function detail(reduced){
   if(light===reduced)return;
