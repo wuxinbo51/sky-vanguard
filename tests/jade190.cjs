@@ -17,6 +17,55 @@ function hooks(){
   spawned=i;ok(spawn(x),'spawn '+i);
   return place(foes.at(-1),x,y)
  }
+ function growth(){
+  for(const n of [1,6,10,11,12,13,14,15,16,17,18,19,20]){
+   const s=startAt(n);
+   upgrades=[];fire=true;dragAngle=-Math.PI/2;
+   const speed=powerRate(p),counts=[];
+   for(const k of [0,4,11,18]){
+    kills=k;if(k)rankUp();
+    ok((p.tier||0)===counts.length,'tier at '+k);
+    if(k===4)ok(powerRate(p)>speed,'rapid fire');
+    let total=0;
+    for(let j=0;j<12;j++){p.cd=0;shots=[];playerFire();total+=shots.length}
+    counts.push(total)
+   }
+   ok(counts.join(',')==='12,12,16,20','baseline fire counts '+counts);
+   if(n<11)continue;
+   kills=40;rankUp();
+   ok(city.apex&&s.stats.upgrades===3&&s.stats.apex===1,'full growth');
+   const previous=city.school;
+   const fresh=startAt(n);
+   ok(!city.apex&&!p.tier&&!fresh.volley&&!fresh.salvos&&city.school!==previous,'fresh sortie');
+   traceBegin();kills=6;rankUp();
+   ok(city.drop&&recording.events.some(e=>e.type==='sky_drop'&&e.kind===city.drop.type),'named drop');
+   const prize=city.drop.type;
+   place(p,city.drop.x,city.drop.y);tick();
+   ok(!city.drop&&recording.events.some(e=>e.type==='sky_claim'&&e.kind===prize),'auto pickup');
+   recording=null
+  }
+  startAt(12);p.energy=20;waveWait=0;create(2);tick();
+  ok(p.energy===8&&p.driveUntil>time&&p.splitUntil>time,'overdrive reserves repairs');
+  startAt(11);link={started:true};jade.init();kills=4;rankUp();
+  ok(!jade.run&&!p.tier,'linked campaign unchanged');link=null;
+  startAt(21);kills=4;rankUp();ok(!jade.run&&!p.tier,'next chapter unchanged');
+  return 'same tier counts, apex, reroll, drop, overdrive and scope'
+ }
+ function combined(){
+  const s=startAt(11);
+  place(p,468,326);walls=[];upgrades=[];fire=true;dragAngle=-Math.PI/2;
+  const e=create(1,468,90);s.lastEcho={x:322,y:214,dir:-1.2};
+  jade.intercept({team:'player',jade:'echo',x:508,y:67,r:4},508,109);
+  jade.hit(e,{team:'player'});
+  ok(s.volley?.kind==='echo'&&s.stats.blastMarks===1,'ghost tags, pilot detonates');tick();
+  ok(s.swarm.length&&s.volley.armed,'formation enters the firing lane');
+  for(let i=0;i<4;i++){
+   p.cd=0;shots=[];playerFire();
+   ok(shots.filter(b=>b.jade==='link').length===(i<3?3:0),'limited partner shots');
+   ok(shots.filter(b=>b.jade==='riposte').length===(i<3?6:0),'limited pilot fan')
+  }
+  render();return s.stats
+ }
  function gate(){
   const s=startAt(11),q=s.gate;
   joy=[0,-1];
@@ -45,6 +94,9 @@ function hooks(){
   tick();ok(shots.some(b=>b.jade==='echo'),'recall fired');
   jade.hit(boss,{team:'player'});ok(boss.seal>0,'resists one shot');
   jade.hit(boss,shots.at(-1));ok(!boss.seal&&s.stats.cross===1&&boss.aceRecover>0,'crossfire break');
+  ok(s.volley?.kind==='breach'&&s.volley.left===5,'joint break reloads five volleys');
+  p.cd=0;fire=true;shots=[];playerFire();
+  ok(s.stats.twinVolley===1&&(l!==20||s.stats.joined===1),'echo and carrier broadside');
   startAt(l);const ring=create(N-1,468,141);
   jade.intercept({team:'player',jade:'echo',x:379,y:141,r:4},373,144);
   ok(ring.lit>time,'echo charges outer ring');jade.hit(ring,{team:'player'});ok(!ring.seal&&jade.run.stats.cross===1,'follow-up through halo');
@@ -87,6 +139,7 @@ function hooks(){
   ok(e.falcon,'first meeting');e.hp--;tick(1.5);tick(1.42);
   ok(s.outpost.life<=0,'outpost destroyed');tick(1.1);
   ok(!foes.includes(e)&&s.stats.falcon===1,'retreat');
+  ok(s.volley?.kind==='missile','rival unlocks seekers');
   const after=startAt(15),boss=create(N-1);
   ok(after.memory.lane===0&&after.memory.scars>=1&&boss.marks>=1,'persist lane');
   tick(1.6);ok(boss.dive?.x<340,'uses old lane');boss.hp=0;kill(boss,'player');
@@ -101,6 +154,7 @@ function hooks(){
   for(let i=0;i<2;i++)ok(jade.intercept(b,node.x,node.y+32),'support hit');
   ok(s.falls.length===1,'fall');tick(.9);ok(!foes.includes(e)&&s.stats.linked===1&&s.hot.length,'collapse + pipe');
   ok(s.stats.buried===1&&!s.battery,'gun under island silenced');
+  ok(s.volley?.kind==='shock','island shockwave');
   const pool=s.hot[0];place(p,pool.x,pool.y);p.alt=1;const hp=p.hp;
   tick(.7);ok(p.hp===hp,'fly above leak');p.alt=0;tick(.41);ok(p.hp===hp-1,'leak hurts');
   render();tick(5);ok(!s.hot.length,'leak clears');return s.stats
@@ -183,6 +237,7 @@ function hooks(){
   place(p,639,239);
   for(let i=0;i<130;i++)tick();
   ok(s.stats.evade===1&&a.parts[0].hp&&a.parts[1].hp&&s.salvos===3,'emergency rescue and counter');
+  ok(s.stats.overheat===1&&p.rapid>0,'successful dodge gives overdrive');
   const shoot=()=>{shots=[];p.cd=0;fire=true;dragAngle=-1.57;playerFire();return shots.filter(b=>b.jade==='riposte').length};
   ok(!shoot()&&s.salvos===3,'no ammo lost between waves');
   create(3,639,64);tick();
@@ -214,6 +269,9 @@ function hooks(){
     jade.intercept(bullet,m.x,m.y+14)
    }
    ok(s.stats.drones===2*(i+1)&&s.stats.sweeps===i+1,'two distinct targets');
+   ok(w.second,'second escort formation queued');
+   tick(2.87);tick();
+   ok(w.reinforced&&s.swarm.length&&s.stats.escorts===(i+1)*2,'renewed targets during each trophy');
    if(i<2){
     kill(e,'player');tick(6.2);ok(!s.weapon&&!s.swarm.length,'clear trophy and escorts')
    }
@@ -279,7 +337,7 @@ function hooks(){
   return {n,ai,seed,state,kills,N,time:+time.toFixed(1),hp:p.hp,base:base.hp,seen,shield,stats:jade.run.stats}
  }
 
- return {gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,rescue,spray,tactics,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
+ return {growth,combined,gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,rescue,spray,tactics,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
 }
 async function mechanics(browser){
  const fixture={init:()=>{},html:html.replace('function loop(t){',()=> 'window.gameQA=('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
@@ -292,7 +350,7 @@ async function mechanics(browser){
   const snap=async name=>{if(!process.env.SKY_SHOTS)return;await p.waitForFunction(()=>gameQA.redraw());return shot(p,alias+'-'+name)};
   await p.setViewportSize({width:915,height:412});await checkFrame(p,915,412);
   await p.waitForTimeout(320);
- for(const name of ['gate','weapons','rival','chain','carrier','pacing','rescue','spray','tactics']){
+ for(const name of ['growth','combined','gate','weapons','rival','chain','carrier','pacing','rescue','spray','tactics']){
   console.log(name,await qa(name));await snap('test-'+name)
  }
  for(const n of [15,20])console.log('shield',n,await qa('seal',n));
@@ -313,6 +371,7 @@ async function mechanics(browser){
    assert(['win','lost'].includes(x.state),'stalled '+JSON.stringify(x));
    if(x.state==='win'){
     assert.equal(x.kills,x.N);won++;
+     assert.equal(x.stats.upgrades,3);assert.equal(x.stats.apex,1);
     assert(x.time>80,'short battle '+JSON.stringify(x));
     if(n===11)assert(x.stats.replays>=3);
     if(n===13||n===19)assert.equal(x.stats.falcon,3);
