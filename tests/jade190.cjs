@@ -241,7 +241,13 @@ function hooks(){
   const shoot=()=>{shots=[];p.cd=0;fire=true;dragAngle=-1.57;playerFire();return shots.filter(b=>b.jade==='riposte').length};
   ok(!shoot()&&s.salvos===3,'no ammo lost between waves');
   create(3,639,64);tick();
-  for(let i=0;i<3;i++)ok(shoot()===6,'counter shot');
+  for(let i=0;i<3;i++){
+   ok(shoot()===6,'counter shot');
+   if(i<2){
+    ok(!shoot()&&s.salvos===2-i,'regular fire during turn does not spend a charge');
+    tick(.53)
+   }
+  }
   ok(!shoot()&&!s.salvos,'three salvos only');
   const node=s.nodes[0];
   for(let i=0;i<2;i++)jade.intercept({team:'player',x:node.x,y:node.y,r:4,alt:0},node.x,node.y+20);
@@ -299,6 +305,88 @@ function hooks(){
   ok(z.stats.reflect===2&&z.stats.mirrorFan===1&&shots.length===4,'bounded mirror riposte');
   render();return 'gate relay, rival interruption and mirror fan'
  }
+ function pincer(){
+  const s=startAt(11),q=s.gate;
+  place(p,q.x,q.y);walls=[];tick();
+  fire=true;dragAngle=-Math.PI/2;playerFire();shots=[];fire=false;
+  const e=create(1,460,110);place(p,625,315);tick(10.04);
+  ok(q.ghost&&e.paint>time&&s.stats.designated===1,'opening replay tags a new lane');
+  ok(q.log.length===s.stats.echoShots,'tag does not duplicate the tape');
+  jade.hit(e,{team:'ally'});ok(!s.stats.pincer,'wingman cannot spend player tag');
+  jade.hit(e,{team:'player'});
+  ok(s.stats.pincer===1&&s.volley.left===4,'wide angle earns exactly one extra burst');
+  tick();ok(s.volley.left===4&&s.volley.armed,'four bursts ready');
+  render();return s.stats
+ }
+ function ordnance(){
+  const s=startAt(12);walls=[];kill(create(0),'player');
+  place(p,468,314);p.dir=dragAngle=-Math.PI/2;fire=true;
+  const lead=create(1,468,138),side=create(2,615,138);
+  lead.hp=1;side.hp=6;side.shield=lead.shield=0;tick();
+  ok(s.stats.refract===1&&side.hp===5&&!s.prism,'one prism ricochet');
+  kill(create(5),'player');fire=false;
+  s.bombs=[{x:615,y:138,end:time}];side.hp=1;
+  const next=create(6,436,138);next.hp=1;next.shield=0;tick();
+  ok(s.stats.chainBomb===1&&s.bombs.length===1&&s.bombs[0].second,'queued one follow-up');
+  tick(.31);ok(!s.bombs.length&&!s.fuse&&next.hp<=0,'chain stops after second blast');
+  const r=startAt(13),ace=create(2);tick(1.5);
+  for(let i=0;i<3;i++)jade.hit(ace,{team:'player'});
+  ok(r.stats.interrupts===1&&r.stats.pursuit===1&&shots.filter(b=>b.jade==='hunter').length===2,'pursuit after interrupt');
+  const island=startAt(14),n=island.nodes[0];walls=[];
+  const f=create(1,n.x+154,n.y+131),b={team:'player',x:n.x,y:n.y,r:4,alt:0};
+  for(let i=0;i<2;i++)jade.intercept(b,n.x,n.y+17);
+  for(let i=0;i<27;i++)tick();
+  ok(!foes.includes(f)&&island.stats.drawnIn&&island.stats.crush,'fall pulls a nearby enemy into the impact');
+  return 'prism, bounded bombing, pursuit, falling island'
+ }
+ function deflect(){
+  const s=startAt(17);kill(create(0),'player');
+  place(p,440,260);p.dir=Math.PI;fire=true;dragAngle=0;aimGuide=null;
+  const b={x:514,y:260,vx:-189,vy:0,team:'enemy',life:2,alt:0,r:3};
+  const back={...b,x:366,vx:189},away={...b,vx:189},high={...b,alt:1};
+  shots=[b,back,away,high];tick();
+  ok(b.reflected&&[back,away,high].every(z=>z.team==='enemy')&&s.stats.reflect===1,'mirror follows aim and checks approach and altitude');
+  render();return s.stats
+ }
+ function counter(){
+  const s=startAt(18),a=s.ship;
+  walls=[];place(p,468,308);p.hp=1;
+  const resolve=escaped=>{
+   a.next=0;a.alarm={index:1,side:1,end:time,x:base.x+a.parts[1].dx+(escaped?100:0),y:320};tick()
+  };
+  resolve(true);resolve(true);
+  ok(a.streak===2&&s.stats.lastRescue===1&&s.salvos===3,'clutch shield only once');
+  const e=create(2,468,108);
+  const fireAt=angle=>{p.cd=0;fire=true;dragAngle=angle;shots=[];playerFire();return shots};
+  ok(fireAt(Math.PI/2).length>0&&s.salvos===3,'backward fire is still ordinary');
+  for(let i=0;i<3;i++){
+   tick(.53);fireAt(-Math.PI/2);
+   ok(shots.filter(b=>b.jade==='riposte').length===6&&s.salvos===2-i,'aimed counter');
+  }
+  const pellet=shots.find(b=>b.jade==='riposte');
+  const enemy={x:465,y:111,team:'enemy',life:1},heavy={...enemy,heavy:true};
+  shots.push(enemy,heavy);jade.hit(e,pellet);jade.hit(e,pellet);
+  ok(!enemy.life&&heavy.life&&s.stats.counterShock===1,'last spread clears normal rounds only once');
+  resolve(false);ok(!a.streak,'hit resets chain');
+  resolve(true);ok(a.streak===1&&s.salvos===3&&!shots.some(b=>b.jade==='echo'),'recover after missed dodge');
+  render();return s.stats
+ }
+ function focus(){
+  for(const n of [15,20]){
+   const s=startAt(n),e=create(N-1,468,145);
+   e.section=e.sections;e.seal=1;place(p,468,310);walls=[];
+   jade.hit(e,{team:'player'});ok(e.opening?.hits===0,'open target');
+   for(let i=0;i<3;i++){
+    tick(.32);p.cd=0;shots=[];fire=true;dragAngle=-Math.PI/2;playerFire();
+    const b=shots.find(b=>b.pull===time);ok(b,'shot linked to trigger');
+    jade.hit(e,b);jade.hit(e,b);
+    ok(e.opening.hits===i+1,'one pull earns one hit')
+   }
+   ok(s.stats.focusBreak===1&&!!s.stats.finalSalute===(n===20),'distinct last phase');
+   render()
+  }
+  return 'three trigger pulls and final carrier attack'
+ }
  function outcome(l,win){
   startAt(l);kills=win?N:3;aceDown=win&&bossStage();time=44;finish(win,win?'':'战机受损');render();return state
  }
@@ -337,7 +425,7 @@ function hooks(){
   return {n,ai,seed,state,kills,N,time:+time.toFixed(1),hp:p.hp,base:base.hp,seen,shield,stats:jade.run.stats}
  }
 
- return {growth,combined,gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,rescue,spray,tactics,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
+ return {growth,combined,gate,seal,mirrorSeal,weapons,rival,chain,carrier,pacing,rescue,spray,tactics,pincer,ordnance,deflect,counter,focus,outcome,get:()=>[level,state],redraw(){draw();return worldArt.active&&(level<=10||level>20||bplus.masonry)},battle}
 }
 async function mechanics(browser){
  const fixture={init:()=>{},html:html.replace('function loop(t){',()=> 'window.gameQA=('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
@@ -350,7 +438,7 @@ async function mechanics(browser){
   const snap=async name=>{if(!process.env.SKY_SHOTS)return;await p.waitForFunction(()=>gameQA.redraw());return shot(p,alias+'-'+name)};
   await p.setViewportSize({width:915,height:412});await checkFrame(p,915,412);
   await p.waitForTimeout(320);
- for(const name of ['growth','combined','gate','weapons','rival','chain','carrier','pacing','rescue','spray','tactics']){
+ for(const name of ['growth','combined','gate','weapons','rival','chain','carrier','pacing','rescue','spray','tactics','pincer','ordnance','deflect','counter','focus']){
   console.log(name,await qa(name));await snap('test-'+name)
  }
  for(const n of [15,20])console.log('shield',n,await qa('seal',n));
