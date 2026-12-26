@@ -25,15 +25,43 @@ async function inFrame(p,selector){
 async function waitArt(p,key){
  await p.waitForFunction(k=>document.querySelector('#skyPort').style.getPropertyValue('--fp-'+k).includes('.webp'),key)
 }
+async function checkDisplay(p,i){
+ const plate='flying'+Math.floor(i/4);
+ await waitArt(p,plate);
+ await waitArt(p,'portraits');
+ const shown=await p.evaluate(()=>{
+  const model=document.querySelector('.fpModel'),preview=document.querySelector('.fpPreview');
+  const style=getComputedStyle(model),showing=el=>el.offsetWidth>0;
+  return {
+   name:document.querySelector('.fpFile h2').textContent,
+   profile:document.querySelector('.fpSkill').textContent,
+   art:style.backgroundImage,pos:style.backgroundPosition,grid:style.backgroundSize,
+   hidden:!showing(preview)&&!showing(document.querySelector('.fpWaiting')),
+   rendered:showing(model),drag:typeof document.querySelector('.fpInspect').onpointerdown,
+   extra:document.querySelectorAll('#fpView,#fpTest,#fpSky,#fpBurst,.fpSpin,.fpRing,.isTop,.fpRotatable').length,
+   old:performance.getEntriesByType('resource').filter(r=>/(fleet200|range201|rift200)\.webp/.test(r.name)).length
+  }
+ });
+ assert.equal(shown.extra,0);assert.equal(shown.old,0);assert.equal(shown.rendered,true);assert.equal(shown.hidden,true);
+ assert.notEqual(shown.drag,'function');assert.ok(shown.art.includes(plate+'201.webp'));
+ assert.equal(shown.pos,(i%2*100)+'% '+(Math.floor(i%4/2)*100)+'%');
+ assert.equal(shown.grid,i>=12?'200% 100%':'200% 200%');
+ assert.match(shown.profile,/机体档案.{8}/);assert.doesNotMatch(shown.profile,/undefined|试飞/);
+ assert.doesNotMatch(await txt(p,'#skyPort'),/试飞|俯视|旋转/);
+ return shown
+}
 async function first(b){
  const {p,close}=await load(b,'appleApp',file,{html,init:()=>{localStorage.setItem('sky-vanguard.fleet.v1','bad-json')}});
  await checkFrame(p,393,854);
- assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/(fleet|docks|rift|orbs)200\.webp/.test(r.name))),false);
+ assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/((fleet|docks|rift|orbs)200|(flying\d|portraits|aerie\d|range|atrium)201)\.webp/.test(r.name))),false);
  await inFrame(p,'#fleetNav button,#s21modeSelect button,#s21route');
  const before=await saved(p);
  await tap(p,'fleetHangar');assert.match(await txt(p,'#fpStat'),/1 \/ 14/);
- await waitArt(p,'fleet');await inFrame(p,'#skyPort button');
- await touch(p,'[data-wing="4"]');assert.equal(await p.locator('#fpTest').count(),0);
+ await checkDisplay(p,0);await inFrame(p,'#skyPort button');
+ assert.equal(await p.locator('#fpPin').isEnabled(),true);await tap(p,'fpPin');
+ assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sky-vanguard.fleet.v1')).pin),0);
+ assert.equal(await p.locator('#fpPin').isDisabled(),true);
+ await touch(p,'[data-wing="4"]');await checkDisplay(p,4);assert.equal(await p.locator('#fpPin').count(),0);
  assert.match(await txt(p,'.fpLog'),/19/);await tap(p,'fpLocate');
  assert.equal(await p.locator('#fpEnter').isDisabled(),true);assert.equal(await p.locator('[data-mode=fog]').count(),9);
  await tap(p,'fpTab1');assert.match(await txt(p,'#fpBody h2'),/停机坪/);
@@ -55,19 +83,13 @@ async function mixed(b){
  assert.match(await txt(p,'#fpBody h2'),/翡翠龙王/);assert.match(await txt(p,'.fpLog'),/双机.*联机/);
  await touch(p,'[data-wing="4"]');assert.match(await txt(p,'.fpLog'),/联机/);
  await tap(p,'fpPin');
+ const selected=await checkDisplay(p,4);
+ assert.match(selected.name,/赤隼改装机/);assert.equal(await p.locator('#fpPin').isDisabled(),true);
  const grip=await p.locator('.fpInspect').boundingBox();
  await p.mouse.move(grip.x+50,grip.y+40);await p.mouse.down();await p.mouse.move(grip.x+50,grip.y+180);await p.mouse.up();
- assert.match(await p.locator('.fpSpin').getAttribute('style'),/rotate/);
- await tap(p,'fpTest');await waitArt(p,'rift');await inFrame(p,'#skyPort button');
- await p.waitForFunction(()=>document.querySelector('#fpSky')?.getContext('2d').getImageData(600,360,1,1).data[3]>0);
- const cv=await p.locator('#fpSky').boundingBox();
- const x=cv.x+cv.width*.4,y=cv.y+cv.height*.29;
- await p.mouse.move(x,y);await p.mouse.down();
- await p.waitForFunction(()=>document.querySelector('#fpSky').getContext('2d').getImageData(348,235,1,1).data[3]>0);
- await p.mouse.up();await tap(p,'fpBurst');assert.match(await txt(p,'#fpBurst'),/九重散射/);
- await p.waitForFunction(()=>document.querySelector('#fpBurst').disabled);
- await p.waitForFunction(()=>+document.querySelector('#fpStat').textContent.match(/\d+/)[0]>=3);
- await p.keyboard.press('Escape');assert.equal(await p.locator('#fpSky').count(),0);
+ assert.deepEqual(await checkDisplay(p,4),selected);await inFrame(p,'#skyPort button');
+ await p.keyboard.press('Escape');assert.equal(await p.locator('#skyPort').isVisible(),false);await tap(p,'fleetHangar');
+ await touch(p,'[data-wing="4"]');await checkDisplay(p,4);
  await tap(p,'fpTab1');assert.match(await txt(p,'#fpBody h2'),/翡翠母舰/);
  assert.equal(await p.locator('.fpDeck [data-dock]').first().getAttribute('data-dock'),'4');
  assert.equal(await p.locator('[data-prize][data-locked=false]').count(),2);
@@ -94,16 +116,18 @@ async function complete(b){
  await tap(p,'fleetChart');await waitArt(p,'orbs');assert.equal(await p.locator('[data-mode=free]').count(),10);
  await tap(p,'fpTab1');assert.match(await txt(p,'#fpBody h2'),/天空之城/);assert.equal(await p.locator('[data-prize][data-locked=false]').count(),10);
  await tap(p,'fpTab0');assert.match(await txt(p,'#fpStat'),/14 \/ 14/);
+ const profiles=new Set();
  for(let i=13;i>=0;i--){
   if(i===6)await tap(p,'fpPrev');await touch(p,'[data-wing="'+i+'"]');
-  await tap(p,'fpTest');await tap(p,'fpBurst');await p.waitForFunction(()=>document.querySelector('#fpBurst')?.disabled);
-  await tap(p,'fpBack')
+  const displayed=await checkDisplay(p,i);profiles.add(displayed.profile);
+  assert.equal(await p.locator('#fpPin').count(),1);await inFrame(p,'#skyPort button')
  }
+ assert.equal(profiles.size,14);
  await tap(p,'fpBack');
  for(const [w,h] of [[568,320],[667,375],[926,428],[960,360],[1024,768],[1366,768]]){
   await p.setViewportSize({width:w,height:h});await checkFrame(p,w,h);
   await inFrame(p,'#fleetNav button,#s21modeSelect button,#s21route');
-  await tap(p,'fleetHangar');await inFrame(p,'#skyPort button');
+  await tap(p,'fleetHangar');await checkDisplay(p,13);await inFrame(p,'#skyPort button');
   await tap(p,'fpTab1');await inFrame(p,'#skyPort button');
   await tap(p,'fpTab2');await inFrame(p,'#skyPort button');
   await tap(p,'fpBack')
@@ -115,9 +139,14 @@ async function recover(b){
   localStorage.setItem('sky-vanguard.campaign.v1',JSON.stringify({selected:19,unlocked:19,cleared:{10:{score:10}}}))
  }});
  let failed=0;
- await p.route(/fleet200\.webp/,route=>++failed<=2?route.abort():route.fallback());
+ await p.route(/flying0201\.webp/,route=>++failed<=2?route.abort():route.fallback());
  await tap(p,'fleetHangar');await p.locator('#fpRetry').waitFor({state:'visible'});
- await tap(p,'fpRetry');await waitArt(p,'fleet');assert.ok(failed>=3);
+ await waitArt(p,'portraits');
+ const fallback=p.locator('.fpPreview');
+ assert.ok(await fallback.isVisible());assert.equal(await p.locator('.fpModel').isVisible(),false);
+ assert.match(await fallback.evaluate(el=>getComputedStyle(el).backgroundImage),/portraits201\.webp/);
+ assert.equal(await fallback.evaluate(el=>getComputedStyle(el).backgroundPosition),await p.locator('[data-wing="2"] .fpJet').evaluate(el=>getComputedStyle(el).backgroundPosition));
+ await tap(p,'fpRetry');await checkDisplay(p,2);assert.ok(failed>=3);assert.ok(await p.locator('#fpRetry').isHidden());
  assert.match(await txt(p,'#fpStat'),/2 \/ 14/);await tap(p,'fpBack');
  await tap(p,'s21soloMode');await p.waitForFunction(()=>flightLab.state()[0]==='play');await p.evaluate(()=>flightLab.win());
  assert.match(await p.locator('#s21rSave').textContent(),/赤隼改装机/);
