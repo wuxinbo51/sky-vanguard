@@ -2123,7 +2123,7 @@ function pickupSound(collector){
 }
 function say(s){note=s;noteT=2}function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.21.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.21.1';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2277,7 +2277,7 @@ function traceDraw(){
  ctx.strokeStyle='#b2d7ed18';for(let x=0;x<W;x+=T){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke()}for(let y=0;y<H;y+=T){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
  for(const [x,y,k,hp] of f.m){if(worldArt.preview(ctx,k==='m'?9:k==='s'?8:hp===1?7:6,x*T+T/2,y*T+T/2,T-1))continue;ctx.fillStyle=k==='m'?'#56c6d8':k==='s'?'#738b9d':hp===1?'#8b6e56':'#be9775';ctx.fillRect(x*T+2,y*T+2,T-4,T-4)}
  if(!worldArt.preview(ctx,11,f.b[0],f.b[1],55))dot(f.b[0],f.b[1],23,'#68d6d9');ctx.fillStyle='#eaffff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('基地 '+f.b[2]+'/5',f.b[0],f.b[1]-30);
- if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
+ if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0','0.21.1'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
  for(const [x,y,v] of f.l)dot(x,y,7+v,'#9effb3');
  for(const [x,y] of f.u)dot(x,y,11,'#a4e9ff');
  const aircraft=(x,y,a,col,id=0)=>{if(worldArt.preview(ctx,id,x,y,40,a+Math.PI/2))return;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-13,-14);ctx.lineTo(-7,0);ctx.lineTo(-13,14);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()};
@@ -2859,9 +2859,11 @@ const jade=(()=>{
  function partner(){
   if(incomingLane===null||spawned>=N-1)return null;
   const w=Math.floor(spawned/5),i=spawned%5;
-  const pair=i===0&&!first(w)&&(w%3!==1||act(w)===2)||
+  if(level===15&&w<4)return null;
+  const flank=i===0&&base.hp>2&&(level===12&&[4,7,10].includes(w)||level===13&&w===4||level===17&&w===7);
+  const pair=flank||i===0&&!first(w)&&(w%3!==1||act(w)===2)||
     i===2&&act(w)>0&&w%4===2&&w<waveCount()-1;
-  if(level===12){
+  if(level===12&&!flank){
    if(i!==2||![2,5,6,9,11].includes(w))return null;
    return nearbyLane(incomingLane)
   }
@@ -2874,7 +2876,7 @@ const jade=(()=>{
    if(near!==null)return near
   }
   const x=incomingLane===468?(p.x<468?792:144):W-incomingLane;
-  return foes.some(e=>d(e,{x,y:20})<36)?null:x
+  return (flank&&d(p,{x,y:20})<96)||foes.some(e=>d(e,{x,y:20})<36)?null:x
  }
  function beginWave(w){
   const a=act(w);
@@ -2957,7 +2959,7 @@ const jade=(()=>{
   const left=e.x>468?e.x-202:e.x+202;
   const anchors=e.section%2? [216,720]:[clamp(e.x-155,158,418),clamp(e.x+155,518,778)];
   e.wings=anchors.map((x,i)=>({x:Math.abs(e.x-x)<72?clamp(left,124,812):x,
-   y:i===e.section%2?122:212,hp:life,max:life,next:time+1.1+i*1.55}));
+   y:i===e.section%2?122:212,hp:life,max:life,next:time+(level===20&&e.section>=3?.72+i*1.24:1.1+i*1.55)}));
   for(const m of e.wings)walls=walls.filter(b=>!rect(m.x,m.y,33,b));
   navCache=null;
   if(e.section===2)traceEvent('ace_shift',{kind:e.special});
@@ -3005,7 +3007,7 @@ const jade=(()=>{
    if(m.aim&&time>=m.aim.end){
     const a=angle(m,m.aim);
     for(const off of (e.section>=3?[-.22,0,.22]:[-.1,.1]))hostile(m,a+off);
-    m.aim=null;m.next=time+(level===20?2.4:3.2);
+    m.aim=null;m.next=time+(level===20?(e.section>=3?1.94:2.4):3.2);
     traceEvent('jade_volley',{phase:e.section})
    }
   }
@@ -3487,7 +3489,7 @@ const jade=(()=>{
   if(rival){
    e.falcon=true;e.pass=(s.stats.falcon||0)+1;
    if(!e.ace)e.hp=e.maxHp=level===13?4+e.pass:level===19?5+e.pass:6;
-   e.nextDive=time+((level===13||level===19) ? .82 : 1.4);e.role=e.ace?'ace':'hunter';e.kind=1;e.special=null;e.lock=null;
+   e.nextDive=time+((level===13||level===19)?(e.pass===1?.82:.48):1.4);e.role=e.ace?'ace':'hunter';e.kind=1;e.special=null;e.lock=null;
    e.marks=level===13?0:s.memory.scars;
    e.modified=level>=19;
    e.plan=level===13?'炮塔':s.memory.style;
@@ -3511,7 +3513,7 @@ const jade=(()=>{
    e.prizeType=bank[wave%bank.length];e.hp=Math.max(2,e.hp);e.armAt=time+2.6;
    if(e.prizeType==='mirror')e.shield=1;
    if(e.prizeType==='cloak')e.role='hunter'
-  }else if(level===17&&bank[wave]==='mirror'&&i===3){
+  }else if(i===3&&(level===17&&bank[wave]==='mirror'||level===19&&[7,10,12].includes(wave))){
    e.retaliate=time+.88;e.aimAt={x:p.x,y:p.y,end:e.retaliate};
   }else if(level===12&&wave>2&&i===3){
    e.shield=1;e.hp=Math.max(2,e.hp)
@@ -3831,7 +3833,7 @@ const jade=(()=>{
  }
  function collapse(n){
   if(n.fired)return;n.fired=true;n.hp=0;stat('chain');
-  if(n.pipe){s.hot.push({x:n.x,y:n.y+(n.relay?0:48),start:time+.64,end:time+5.2,next:0});notify(n.relay?'连锁过载 · 飞越泄漏区':'能量泄漏 · 飞越红区，诱敌入场')}
+  if(n.pipe){s.hot.push({x:n.x,y:n.y+(n.relay?0:48),start:time+(level===14?1.08:.64),end:time+(level===14?3.52:5.2),next:0});notify(n.relay?'连锁过载 · 飞越泄漏区':'能量泄漏 · 飞越红区，诱敌入场')}
   else {s.falls.push({x:n.x,y:n.y,end:time+.85});notify('支架断裂 · 撞击区即将清空')}
   burst(n.x,n.y,gold,15)
  }
@@ -7303,7 +7305,7 @@ function shoot(o,team,alt=0,heavy=false){if(team==='player'&&o.alt)return;const 
    if(o.splitUntil>time)splitFire(o,a);else wingFire(o,a)
   }
  }else if(team==='turret')beep(520,.045,.045,220)}let incomingLane=null,previousLane=null;
-function flankMission(l){return l===6||l===7||l===9||l>=11}
+function flankMission(l){return l===6||l===7||l===9||l>=11||!link&&l===8&&rushWaves[8].includes(Math.floor(spawned/5))}
 function selectIncomingLane(player,wing,active,last,preferred){
  const lanes=[144,468,792];
  const open=lanes.filter(x=>active.every(e=>Math.hypot(e.x-x,e.y-20)>=34));
@@ -7507,6 +7509,10 @@ const early=n=>n>=1&&n<=33;
 const forceAt=n=>beats[n]+(link?.started?1.35:coopMode?1:0);
 function threatFor(n,w){const t=n<=10&&w>=2?['','--F','-F-L','L--F','FL-L','LF-MF','LMFLM-L-F','F-LMF-LLF','L-FML-FML','MFLFM-LFM','FLMFM--LF'][n][w-2]:raidPlans[n]?.[w];return t==='-'?'':t}
 function wingLane(){
+ if(!link&&(level===7||level===8)&&incomingLane!==null&&spawned%5===2&&rushWaves[level].includes(Math.floor(spawned/5))&&baseMin()>2){
+  const x=incomingLane===468?(p.x<468?792:144):W-incomingLane;
+  return d(p,{x,y:20})<96||foes.some(e=>d(e,{x,y:20})<36)?null:x
+ }
  if(jade.run)return jade.partner();
  if((incomingLane===144||incomingLane===792)&&spawned%5===0&&doubleRaid(spawned/5))return W-incomingLane;
  if(!early(level)||level<9||incomingLane===null||(spawned%5!==0&&!(level>=16&&level<=30&&spawned%5===2&&(spawned>=5||level>=26||link?.started)))||forceAt(level)<6&&spawned===0)return null;
@@ -7519,12 +7525,16 @@ function assignThreat(e,wave,index){
   e.special=level===5?'F':level===10||level===15||level===25?'L':'X';
   e.specialAt=time+1.6;return
  }
+ // A marked follow-up can be intercepted. Only one special can lock at once.
+ if(!link&&index===3&&[7,8,12,13].includes(level)&&rushWaves[level].includes(wave)&&baseMin()>2){
+  e.special=wave%2?'F':'L';e.specialAt=time+(level===7?(coopMode?.28:.44):(coopMode?.56:.78));e.cd=1.6;return
+ }
  const extra=level>=11&&level<=30 ? wave===waveCount()-1||level>=26||level>=21&&wave===0||link?.started&&wave===1 : forceAt(level)>=8.5&&wave===2;
  if(e.support||index!==1&&!(index===3&&extra))return;
  const skill=jade.run?(jade.threat(wave)==='-'?'':jade.threat(wave)):threatFor(level,wave);
  if(!skill)return;
  e.special=index===1?skill:skill==='F'&&level<=30?'L':skill==='M'?'L':'F';
- e.specialAt=time+(index===1?.8:level<=30?1.05:1.45);e.cd=1.6;
+ e.specialAt=time+(!link&&level===7&&wave>=3&&base.hp>2?.51:index===1?.8:level<=30?1.05:1.45);e.cd=1.6;
  if(e.hp===1&&level>=6)e.hp=2;
 }
 const learnMoves=Object.fromEntries(LEVELS.slice(0,10).map((m,i)=>[i+1,m.tip]));
@@ -7656,7 +7666,20 @@ function drawEmber(z){
  worldArt.textAt('↑',z.x,z.y+6,'#ffdc87',26);worldArt.textAt('飞越破冰 '+Math.ceil(Math.max(0,z.at-time))+'s',z.x,z.y-55,'#ffdc87',14);g.restore()
 }
 
-function wavePressure(l,w){if(l===level&&jade.run)return jade.pressure(w);
+// Wave numbers here start at zero. Keep five contacts and the full rest after a rush.
+const rushWaves={
+ 4:[5,8],7:[3,6,8,10],8:[2,5,7,9],12:[3,5,7,10],13:[3,4,7,10,12],
+ 17:[3,6,9,11],18:[7,10,12],19:[5,7,10,12,13],20:[6,9,12]
+};
+function wavePressure(l,w){
+ const v=normalPressure(l,w);
+ if(link||l!==level||!rushWaves[l]||w<2||baseMin()<=2)return v;
+ const peak=rushWaves[l].includes(w);
+ if(peak)v.interval=Math.max(1.14,v.interval-(coopMode?.42:.29));
+ else if(coopMode&&w%3===2)v.interval-=.12;
+ return v
+}
+function normalPressure(l,w){if(l===level&&jade.run)return jade.pressure(w);
  if(l===6&&w>=5)return {cap:4,interval:[1.63,1.52,1.72,1.55,1.68,1.43][w-5],rest:w===6||w===8?2.4:2.12};
  if(l===7&&w>=4)return {cap:4,interval:[1.57,1.68,1.46,1.58,1.57,1.55,1.39][w-4],rest:w===7?2.4:2.13};
  if(l===8&&w>=5)return {cap:4,interval:w===10?1.22:w===8?1.44:1.7,rest:2.2};
@@ -7701,7 +7724,7 @@ function spawn(overrideLane=null){const wave=Math.min(attackPlan.length-1,Math.f
  }
  if(level===5&&index===0&&(wave===5||wave===9))startScout(foes[foes.length-1]);
  if(jade.run)jade.spawnOne(foes[foes.length-1],wave,index);
- traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');const warned=(base.hp===2||base.hp===1)&&battleAlarm('base');shake=7;burst(base.x,base.y,'#ff986b',18);if(!warned)beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other',remote=false){if(jade.run)jade.fallen(e);if(level<=10&&e.rival)rivalDown(e);
+ traceEvent('enemy_spawn',{wave:wave+1,kind,role,lane:x});spawned++;return true}function baseHit(team,base=nearBase(p)){if(team==='enemy'&&base.shield>0){traceEvent('base_shield',{hp:base.hp,p:coord(base)});burst(base.x,base.y,'#92eaff',10);floatText(base,'护盾抵挡','#a9ecff');return}base.hp--;if(team==='enemy')base.shield=!link&&(level===2||level===3)?3.8:!link&&level===15&&kills<20?3.3:2.2;traceEvent('base_damage',{team,hp:base.hp,p:coord(p),target:coord(base)});floatText(base,'-1 基地','#ff9b82');const warned=(base.hp===2||base.hp===1)&&battleAlarm('base');shake=7;burst(base.x,base.y,'#ff986b',18);if(!warned)beep(125,.18,.08,45);say(team==='player'?'警告：你误伤了自己的基地！':'警告：基地遭到攻击！');if(base.hp<=0)finish(false,team==='player'?'你摧毁了自己的基地':'能源基地被摧毁')}function kill(e,team='other',remote=false){if(jade.run)jade.fallen(e);if(level<=10&&e.rival)rivalDown(e);
  if(level===6&&e.jamAt>time){
   traceEvent('tower_save',{target:e.tower,team});featStep();city.cross=true;
   city.saved=(city.saved||0)+1;
@@ -7803,6 +7826,15 @@ function navGrid(e){
  const stamp=targets().map(b=>Math.round(b.x/18)+':'+Math.round(b.y/18)).join(',');if(!navCache||navCache.count!==walls.length||navCache.stamp!==stamp)navCache={count:walls.length,stamp,grids:{}};
  return navCache.grids[e.r]||(navCache.grids[e.r]=Array.from({length:NW*NH},(_,i)=>{const a=navPoint(i);return navSafe(e,a.x,a.y)}))
 }
+// Approach before firing on a city. Path search and actual lock use the same range.
+function siegeRange(fallback=300){
+ if(!link){
+  if(level===2)return 211;
+  if(level===3)return 222;
+  if(level===15&&kills<20)return 240
+ }
+ return fallback
+}
 function routeToFire(e,target){
  const grid=navGrid(e);let start=-1,best=Infinity;
  const sx=clamp(Math.round(e.x/NS)-1,0,NW-1),sy=clamp(Math.round(e.y/NS)-1,0,NH-1);
@@ -7818,7 +7850,7 @@ function routeToFire(e,target){
  for(let h=0;h<queue.length;h++){
   const i=queue[h],a=navPoint(i),dist=d(a,target);
   if(dist<near){near=dist;closest=i}
-  if(dist>=(isBase(target)?115:85)&&dist<=(isBase(target)?300:170)&&clearShot(a,target)){end=i;break}
+  if(dist>=(isBase(target)?115:85)&&dist<=(isBase(target)?siegeRange():170)&&clearShot(a,target)){end=i;break}
   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
    if(i%NW+dx<0||i%NW+dx>=NW||Math.floor(i/NW)+dy<0||Math.floor(i/NW)+dy>=NH)continue;
    const j=i+dx+dy*NW;if(!grid[j]||par[j]!==-2||!navLine(e,a,navPoint(j)))continue;
@@ -7930,11 +7962,16 @@ function updateEnemy(e,dt){if(level===5&&!e.ace&&e.runAt){scoutRush(e,dt);return
  const raid=level>=11&&level<=30;
  const hunting=!jade.hidden&&e.role==='hunter'&&pilot.hp>0&&!pilot.alt&&dist<(raid?350:270);
  const defend=nearBase(e),target=hunting||canPlayer&&(e.kind===1||dist<(e.role==='siege'?90:120))?pilot:defend;
- const name=target===pilot?'player':'base',range=d(e,target),los=clearShot(e,target),max=isBase(target)?(tacticalMission()&&e.role==='siege'?330:300):(early(level)&&level>1?184+9*forceAt(level):tacticalMission()?205:180);
+ const name=target===pilot?'player':'base',range=d(e,target),los=clearShot(e,target),max=isBase(target)?siegeRange(tacticalMission()&&e.role==='siege'?330:300):(early(level)&&level>1?184+9*forceAt(level):tacticalMission()?205:180);
  // Keep a short safety gap for initiating a new shot; a committed shot is never canceled.
  if(los&&range<=max&&range>e.r+target.r+8&&e.cd<=0&&(!close||target===pilot)){
   e.aimDir=angle(e,target);e.dir=e.aimDir;e.aimAlt=0;e.aimPlayer=target===pilot;e.aimRange=range;
   e.aimTarget=target;e.aimDuration=isBase(target)?(e.kind===2?.70:.55):(e.kind===2?.40:e.kind===1?.22:.28);
+  if(!link&&isBase(target)){
+   if(level===2||level===3)e.aimDuration+=.46;
+   else if(level===15&&kills<20)e.aimDuration+=.32;
+   else if((level===6||level===11)&&kills<10)e.aimDuration+=.18
+  }
   e.aim=e.aimDuration;
   if(isBase(target)){traceEvent('base_alert',{p:coord(e),distance:q(range)});if(time-target.alertAt>2){target.alertAt=time;beep(560,.12,.045,360);say('基地被锁定！拦截橙色敌机')}}
   traceEvent('aim',{p:coord(e),dir:q(e.aimDir),target:name,alt:0,duration:e.aimDuration});return
