@@ -52,7 +52,14 @@ neon.crestPanel(65);assert.equal($('tideMap').dataset.crown,'true');
 neon.report(true,false);assert.equal($('tidePrize').dataset.landmark,'false');
 assert(!neon.honored(50)&&!neon.honored(71));
 launch(50);debrief('win');assert($('tidePrize').hidden);
-launch(71);debrief('win');assert($('tidePrize').hidden);
+launch(71);debrief('win');
+// Mechanical Planet owns the shared panel from 71 onward in V0.28.0.
+if(typeof forge==='undefined')assert($('tidePrize').hidden);
+else{
+ assert.equal($('tidePrize').dataset.forge,'1');assert(!$('tidePrize').dataset.neon);
+ launch(70);debrief('win');assert(!$('tidePrize').dataset.forge);assert.equal($('tidePrize').dataset.neon,'1');
+ launch(81);debrief('win');assert($('tidePrize').hidden)
+}
 console.log('PASS ten stones, unique crown reveal, no score changes, reset and chapter isolation');
 `;
 new Function('checks','require','process','__dirname',chapter.slice(chapter.indexOf("const fs=require('fs')")))(checks,require,process,__dirname);
