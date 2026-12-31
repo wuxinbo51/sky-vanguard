@@ -28,6 +28,11 @@ function hooks(processPolicy){
   while(goal!=='start'&&state==='play'&&frame<stop){
    const v=zenith.boss.view();
    if(Array.isArray(goal)&&v.mode===goal[0]&&v.stage===goal[1]&&time>=v.start+goal[2]&&(!goal[3]||v.round===goal[3]))break;
+   if(goal==='hunt'&&v.hunt?.active&&v.hunt.t>.33)break;
+   if(goal==='marshal'&&zenith.works.snapshot()[28]===1&&zenith.works.snapshot()[32]>50)break;
+   if(goal==='hunter'&&zenith.works.snapshot()[28]===2)break;
+   if(goal==='parry'&&zenith.works.snapshot()[40]===1&&time-zenith.works.snapshot()[35]<.1)break;
+   if(goal==='full'&&zenith.works.view()?.caught===3)break;
    if(goal==='torch'&&zenith.works.view()?.kind===4&&zenith.works.view().step===1&&time-zenith.works.view().start>.41)break;
    if(goal==='kindled'&&zenith.works.view()?.kind===4&&zenith.works.view().caught>=2)break;
    if(goal==='salvo'&&zenith.works.snapshot()[25]>0&&time-zenith.works.snapshot()[25]>=.034&&time-zenith.works.snapshot()[25]<.14)break;
@@ -108,6 +113,7 @@ const mobile=file.includes('mobile-offline');
   for(const n of levels){
    const expanded=src.includes('wingAt')&&src.includes('cometAt');
    const goals=process.env.ZENITH_CAPTURE?[process.env.ZENITH_CAPTURE]:
+    n===99&&src.includes('vLord')?[24,'street','marshal','hunter']:
     expanded&&n===94?[24,'torch','kindled','salvo']:
     expanded&&n===95?[[3,1,.21],'armed',[4,1,.15],[3,2,.18],[3,2,.48,2],'guardian','unlock',[8,2,.12],'last','shield','tip']:
     expanded&&n===100?[[5,1,.21],'armed','carry','wing1','wing2',[5,2,.52],'fork','merge','wing3','wing4',[5,3,.18],'meteor','wing5','meteor2','wing6','homeSword','wreath','finalSword','charge','chargeHigh']:

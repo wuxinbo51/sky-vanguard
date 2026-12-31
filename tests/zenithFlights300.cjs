@@ -4,6 +4,7 @@
 // crown conserves energy for repairs, plain defends without new tactics,
 // late ignores danger, anchor shoots only the boss once unlocked.
 // scatter & mix skip one prompt in three. drift adds 9 degree aim and 6 degree steering error.
+// guard reads the bonus ember, defends the home ring and shoots a pursuing light source. guarddrift adds the drift errors.
 // ZENITH_ROUNDTRIP=1 validates every frame. ZENITH_HOST=1 adds simulated co-op inputs.
 const fs=require('node:fs'),path=require('node:path');
 function autopilot(policy='read',decisionSeed=1){
@@ -30,7 +31,7 @@ function autopilot(policy='read',decisionSeed=1){
    }
    seen++;previous=prompt
   }
-  const gem=policy==='gem',look=policy==='scatter'&&(seen!==miss||z.sosHits)||policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
+  const guard=policy==='guard'||policy==='guarddrift',gem=policy==='gem',look=guard||policy==='scatter'&&(seen!==miss||z.sosHits)||policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
   if(crown&&!site&&p.energy>=REPAIR_COST&&kills>=N-17&&(!enemy||!enemy.lock&&d(enemy,p)>145)){
    const damaged=targets().filter(b=>b.hp<5).sort((a,b)=>a.hp-b.hp)[0];
    if(damaged&&!docked())site=damaged
@@ -41,6 +42,9 @@ function autopilot(policy='read',decisionSeed=1){
   const charged=gate&&(gem||crown)&&z.last&&z.round===z.total&&z.chain===z.total-1;
   const backOff=charged&&act===5&&z.held&&z.sparkIn>.14;
   if(target)site=target;
+  const center=guard&&level===99&&!site&&zenith.works.homeTarget?.();
+  if(center&&d(center,p)<(center.left+.17)*178+63&&base.shield<center.left+.04)site=center;
+  if(guard&&level===94&&target?.ember&&target.caught>=2&&time-target.start<1.64)site=target.ember;
   if(gate)site=backOff?{x:z.crown.x+z.side*78,y:z.crown.y+15}:z;
   const aerial=site?.type==='R'||target?.action==='fly',destroy=site?.type==='D',toBase=site===base||!!secondary&&site===secondary;
   const safe=toBase?Math.min(REPAIR_RADIUS-14,68):gate?15:site?.type==='S'||target?21:31;
@@ -51,7 +55,7 @@ function autopilot(policy='read',decisionSeed=1){
   const rescue=look&&z.sosHits?{x:z.sosX,y:z.sosY}:null;
   const waitGem=charged&&act===3||gem&&target&&(target.kind===3||[6,7].includes(target.kind)&&target.step>0);
   const tap=target?.action==='fire'&&!waitGem;
-  const shootAt=rescue||z.comet|| (tap?target:gate&&act===3&&(policy==='shoot'||z.seconds<.83&&d(p,site)>112)?z:destroy&&clearShot(p,site)?site:enemy);
+  const shootAt=rescue||z.comet||(guard&&z.hunt?.active&&z.hunt)|| (tap?target:gate&&act===3&&(policy==='shoot'||z.seconds<.83&&d(p,site)>112)?z:destroy&&clearShot(p,site)?site:enemy);
   if(!p.alt&&p.flightCD<=0&&(aerial&&site&&d(p,site)<(target?186:127)||evade||stuck>1.2))toggle();
   if(p.alt&&!evade&&!aerial&&(target||live||p.flight<.74)&&navSafe(p,p.x,p.y))toggle();
   fire=!!shootAt&&!p.alt&&!waitGem;dragAngle=shootAt?angle(p,shootAt):null;
@@ -83,11 +87,12 @@ function autopilot(policy='read',decisionSeed=1){
   if(look&&p.dash<=0&&!p.boost){
    const near=target&&d(p,target);
    if(!gate&&!target&&!live&&!p.alt&&!site&&enemy&&d(p,enemy)<232&&zenith.tether.view()?.ready)dash();
-   if(gate&&!z.fork&&!backOff&&policy!=='shoot'&&(act===3||z.held)&&!p.alt&&!z.readyIn&&(!charged||z.spark)&&d(p,site)<(charged?80:61)||
+   if(guard&&live&&z.hunt?.active&&!p.alt&&zenith.boss.pursuit(p)<=.25||
+      gate&&!z.fork&&!backOff&&policy!=='shoot'&&(act===3||z.held)&&!p.alt&&!z.readyIn&&(!charged||z.spark)&&d(p,site)<(charged?80:61)||
       target&&(gem||target.action==='dash')&&!!p.alt===(target.action==='fly')&&near<62||
       !p.alt&&warning<.21&&!gate)dash()
   }
-  if(policy==='drift'){
+  if(policy==='drift'||policy==='guarddrift'){
    const da=.10472*Math.sin(6.3*time+level),co=Math.cos(da),si=Math.sin(da);
    joy=[joy[0]*co-joy[1]*si,joy[0]*si+joy[1]*co];
    if(dragAngle!==null)dragAngle+=.15708*Math.sin(5.7*time+level)
@@ -170,7 +175,7 @@ if(require.main===module){
  const levels=(process.argv[3]||'91,92,93,94,95,96,97,98,99,100').split(',').map(Number);
  const seeds=(process.argv[4]||'81,83,85,90').split(',').map(Number);
  const policy=process.argv[5]||'read',slow=+(process.argv[6]||5),modes=process.argv[7]?[process.argv[7]==='ai']:[false,true];
- if(!levels.every(n=>Number.isInteger(n)&&n>=91&&n<=100)||!seeds.every(Number.isInteger)||!['read','plain','late','drift','gem','crown','shoot','mix','scatter','anchor'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|plain|late|drift|gem|crown|shoot|mix|scatter|anchor, interval and optional solo|ai');
+ if(!levels.every(n=>Number.isInteger(n)&&n>=91&&n<=100)||!seeds.every(Number.isInteger)||!['read','guard','guarddrift','plain','late','drift','gem','crown','shoot','mix','scatter','anchor'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|guard|guarddrift|plain|late|drift|gem|crown|shoot|mix|scatter|anchor, interval and optional solo|ai');
  // The previous HTML had no chapter counters or chapter-specific rewards.
  // Compare only the same objective-and-defense pilot on that original version.
  const prior=!src.includes('const zenith=(()=>{');

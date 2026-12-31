@@ -111,9 +111,10 @@ function counter(method='dash',v=p){
  airborne();let q=ready();
  if(level===95){
   if(q.guardian){
-   const g=q.guardian;assert.equal(g.hits,2);
+   const g=q.guardian;assert.equal(g.hits,q.brace?1:2);
    if(method==='shot'){
-    assert(shoot(g));assert.equal(info().guardian.hits,1);assert(shoot())
+    assert(shoot(g));
+    if(!q.brace){assert.equal(info().guardian.hits,1);assert(shoot())}
    }else{
     place(v,g,0,.21);frame();v.boost=0
    }
@@ -191,7 +192,7 @@ function penultimateMoves(){
  counter(level===95?'dash':'carry');
  const z=aiming();assert.equal(z.round,z.total)
 }
-function terminal(n,host=false){
+function terminal(n,host=false,firstSword=false){
  const e=penultimate(n,host);
  const v=aiming();assert.equal(v.total,2);const side=v.side;
  counter(n===95?'crack':'dash',host?ally:p);
@@ -203,6 +204,7 @@ function terminal(n,host=false){
  assert(zenith.achieved()&&zenith.exReady());core(e,true);
  assert.equal(e.hp,10);assert.equal(info().last,1);assert.equal(info().total,n===95?3:2);
  if(n===100)assert.equal(info().wings,6);
+ if(firstSword)return e;
  penultimateMoves();
  assert(!shoot());core(e,true);assert.equal(e.hp,10);
  return e
@@ -229,7 +231,99 @@ function loseCounter(n){
  const z=mode(8);assert(z.sosHits===3&&!z.chain&&!z.bonus);
  core(e,true);assert.equal(e.hp,e.maxHp);return e
 }
+function weapon(host=false){
+ const e=stage(100,host);counter();mode(8);place(p,{x:402,y:259});
+ const z=until(u=>u.hunt?.active);assert.equal(z.hunt.hits,2);
+ assert.equal(z.wings,1);assert.equal(z.mode,8);assert(z.hunt.x>e.x);
+ assert.equal(z.hunt.y,z.hunt.a.y);assert.equal(z.hunt.left,bb.pursuit(p));
+ bad('sight',4);bad('sight',0);bad('lensHp',0);bad('lensHp',3);bad('lensX',15);bad('markY',H+1);
+ bad('sightAt',z.end+1);bad('ward',1);valid(true);
+ return z
+}
+function laserTests(){
+ const z=weapon(),q=z.hunt;
+ const a={x:q.a.x,y:q.a.y},b={x:q.b.x,y:q.b.y},r=d(a,b);
+ const at=n=>({x:(a.x+b.x)/2+n*(a.y-b.y)/r,y:(a.y+b.y)/2+n*(b.x-a.x)/r});
+ assert.equal(bb.pursuit(at(26.99)),q.left);assert.equal(bb.pursuit(at(27.01)),Infinity);
+ place(p,at(53));frame();assert.deepEqual(info().hunt.b,q.b,'retargeted a committed attack');
+ place(p,q.b);const hp=p.hp,bhp=base.hp;
+ until(u=>u.sight===2);assert.equal(p.hp,hp-1);assert.equal(base.hp,bhp);
+ p.inv=0;frame();assert.equal(p.hp,hp-1,'laser applied twice');
+ for(const key of ['turn','air','dash','shots']){
+  const z=weapon(),a=z.hunt,hp=p.hp,bonus=z.bonus;
+  if(key==='shots'){
+   assert(!shoot(a,'enemy'));assert(!shoot(a,'player',23));
+   assert(shoot(a));assert.equal(info().hunt.hits,1);assert(shoot(a));
+   assert(info().hunt.deflected);assert.equal(info().bonus,bonus+5);
+  }else if(key==='dash'){
+   until(u=>u.hunt.left<.245);place(p,a.b,0,.1);frame();
+   assert(info().hunt.deflected);assert.equal(info().bonus,bonus+5);
+  }else{
+   if(key==='turn')place(p,{x:609,y:269});else place(p,a.b,1);
+   until(u=>u.sight===2);assert.equal(info().bonus,bonus)
+  }
+  assert.equal(p.hp,hp);assert.equal(bb.pursuit(a.b),Infinity);valid(true)
+ }
+ for(const compact of [true,false]){
+  weapon(true);guest(compact);assert(info().hunt.active);
+  const q=weapon(true).hunt;assert(shoot(q,'player',0,true));
+  guest(compact);assert(info().hunt.deflected)
+ }
+ first(95);const aim=until(u=>u.hunt?.active);
+ assert.equal(aim.hunt.hits,1);assert.equal(aim.hunt.r,22);
+ assert(shoot(aim.hunt));assert(info().hunt.deflected);
+ counter('crack');const shield=aiming();assert.equal(shield.shield,1);
+ counter('shot');mode(8);valid(true)
+}
+function crownEyes(){
+ // Each eye has its own warning. Resolve both attacks before any sword
+ // contact is possible, even if the pilot stays inside the marked lane.
+ for(const action of ['shot','dash','dodge','hit']){
+  const e=terminal(100,false,true);
+  for(const round of [1,2]){
+   const start=aiming(),hp=p.hp,town=base.hp;
+   assert.equal(start.round,round);assert(!start.hunt);
+   place(p,{x:398,y:268});p.dash=2;
+   const z=until(u=>u.hunt?.active),h=z.hunt;
+   assert.equal(z.last,1);assert.equal(z.ward,round-1);
+   assert.equal(h.hits,round+1);assert(bb.hint().includes('×'+h.hits));
+   assert(h.left>=1.18&&h.left+1/hz<z.readyIn);
+   assert.equal(bb.pursuit(p),h.left);
+   bad('lensHp',round+2);bad('lensHp',0);bad('sight',2);bad('sight',3);
+   bad('ward',2-round);bad('sightAt',z.start-.01);bad('markX',W+1);
+   assert(!shoot(h,'enemy'));assert(!shoot(h,'player',23));
+   assert(!bb.intercept({x:h.x+42,y:h.y,r:4,life:.5,team:'player',alt:1},h.x-45,h.y));
+   if(action==='shot'){
+    assert(shoot(h,'player',0,true));assert.equal(info().lensHp,round-1);
+    if(round===2){assert(info().hunt.active);assert(shoot(h))}
+   }else{
+    until(u=>u.hunt.left<=.25);assert(bb.hint().includes('冲刺反射'));
+    assert.equal(p.hp,hp);assert.equal(info().lensHp,round+1);
+    if(action==='dash'){place(p,h.b,0,.16);frame();p.boost=0}
+    else{
+     if(action==='dodge')place(p,{x:605,y:286});
+     until(u=>u.sight===2)
+    }
+   }
+   const deflected=action==='shot'||action==='dash';
+   assert.equal(info().hunt.deflected,deflected);if(deflected)assert.equal(p.dash,0);
+   assert(!shoot(h));assert.equal(bb.pursuit(h.b),Infinity);bad('lensHp',1);
+   assert(info().readyIn>0);assert(!info().bonus&&!info().held&&!info().jewel);
+   core(e,true);assert.equal(e.hp,10);assert.equal(info().chain,round-1);
+   p.inv=0;until(u=>time>=z.sightAt+1.19);
+   assert.equal(p.hp,hp-Number(action==='hit'));assert.equal(base.hp,town);
+   counter(round===1?'carry':'jewel')
+  }
+  mode(8);win(e);assert(zenith.ready())
+ }
+ for(const compact of [true,false])for(const first of [true,false]){
+  terminal(100,true,first);
+  const h=until(u=>u.hunt?.active).hunt;assert.equal(h.hits,first?2:3);
+  guest(compact);assert.deepEqual(info().hunt.b,h.b)
+ }
+}
 for(hz of [30,60,120]){
+ laserTests();crownEyes();
  for(const n of [95,100]){
   for(const host of [false,true]){
    const e=terminal(n,host);
@@ -246,7 +340,8 @@ for(hz of [30,60,120]){
   }else{
    assert.equal(info().turn,turn+1);assert.equal(info().last,1);
    assert.equal(final.aceRecover,0);core(final,true);assert.equal(final.hp,10);
-   penultimateMoves();counter('jewel');mode(8);win(final);assert(zenith.ready());
+   assert.equal(info().ward,1);assert.equal(info().round,2);assert.equal(info().chain,1);
+   counter('jewel');mode(8);win(final);assert(zenith.ready());
   }
   const e=terminal(n);
   counter(n===95?'shot':'carry');const a=mode(8);assert.equal(a.fin,n===95?1:2);
@@ -342,5 +437,7 @@ for(const n of [95,100]){
  }
 }
 console.log('PASS 95 lance recoil, lock, triple sequence, 100 six wings, split crown, meteors, sword handoff, repair, ten-star charge, both finales, contact edges, feathers, retry, rescue, failure, compact + raw co-op at 30/60/120 Hz');
+console.log('PASS fixed pursuit lane, single strike, shot and dash parries, evade and altitude, lens packets, weakened shield and retained home sword');
+console.log('PASS final 2/3-layer eyes, pre-sword timing, co-op warnings, reflected rounds, late dash, evasion, one hit, no collateral, invalid packets, gem after both swords');
 `;
 new Function('checks','require','process','__dirname',chapter.slice(chapter.indexOf("const fs=require('fs')")))(checks,require,process,__dirname);
