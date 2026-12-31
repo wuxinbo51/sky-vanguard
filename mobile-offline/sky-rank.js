@@ -3,19 +3,39 @@
 "use strict";const assetRoot=new URL(location.pathname.includes("/mobile-offline/")?"../":"./",location.href);
 const ENDPOINT="https://snipfqffnfhxiuehjxqh.supabase.co/functions/v1/sky-rank",PREFIX="sky-vanguard.rank.v1.";
 const get=k=>{try{return localStorage.getItem(PREFIX+k)}catch{return null}},put=(k,v)=>{try{localStorage.setItem(PREFIX+k,v)}catch{}};
-let token=get("token"),name=get("name")||"",cfg=null,dialog=null,identity=null,settlement=null,view="solo",stage=1,offset=0,seq=0,posting=false,queue={},renameDirty=get("rename")||"";
-try{queue=JSON.parse(get("pending")||"{}")||{}}catch{}
+
+let token=get("token"),name=get("name")||"",cfg,dialog,identity,finale=null,seq=0,stage=1,offset=0;
+let view="overall",scope="all",near=false,current=null,posting=false,renameDirty=get("rename")||"";
+const modeKey=/^(fail-)?(solo|duo)-(0[1-9]|[1-9][0-9]|100)$/;
+const existing=/^[a-f0-9]{64}$/.test(token||"");
+const read=k=>{try{return JSON.parse(get(k))||{}}catch{return {}}};
+const validEntry=([m,v])=>modeKey.test(m)&&Number.isSafeInteger(v)&&v>=0&&v<=9999999;
+const queue=Object.fromEntries(Object.entries(existing?read('pending'):{}).filter(validEntry));
+const confirmed=Object.fromEntries(Object.entries(existing?read('confirmed'):{}).filter(validEntry));
+const backlog=new Set(Object.keys(queue));
+let savedCount=0,updatedCount=0,notice="",timer=0,attempts=0;
+if(!existing&&get("pending")){put('unassigned',get("pending"));put('pending','{}')}
 if(!/^[a-f0-9]{64}$/.test(token||"")){try{token=Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,"0")).join("");put("token",token)}catch{token=null}}
 const clean=s=>Array.from(String(s||"").trim()).slice(0,12).join("");
 const valid=s=>!!s&&!/[\x00-\x1f\x7f]/.test(s);
 name=valid(clean(name))?clean(name):"";
-const chapter=()=>Math.ceil(stage/10);
-const board=n=>"chapter-"+String(n).padStart(2,"0");
-const mode=()=>view==="chapter"?board(chapter()):view==="progress"?"overall":view+"-"+String(stage).padStart(2,"0");
-const label=m=>m==="overall"?"百关总榜":m.startsWith("chapter-")?cfg.worlds[chapter()-1]+" · 第 "+(chapter()*10-9)+"–"+chapter()*10+" 关":(m.startsWith("solo")?"单人榜":"双机 AI 协作榜")+" · 第"+Number(m.split("-")[1])+"关";
 const el=id=>document.getElementById(id);
 const q=k=>dialog.querySelector('[data-sr="'+k+'"]');
-const persist=()=>put("pending",JSON.stringify(queue));
+
+const persist=()=>{
+ if(get('token')!==token)return false;
+ // Preserve pending highs from other tabs of the same guest.
+ for(const [k,v] of Object.entries(read('pending')).filter(validEntry)){
+  if(v>(confirmed[k]??-1)&&v>(queue[k]??-1))queue[k]=v;
+ }
+ put("pending",JSON.stringify(queue));
+ return get("pending")===JSON.stringify(queue);
+};
+const num=x=>Number(x).toLocaleString("en-US");
+const id2=x=>String(x).padStart(2,'0');
+const keyOf=x=>(x.won===false?'fail-':'')+x.mode+'-'+id2(x.level);
+const mode=()=>view==='overall'?'overall':view==='chapter'?'chapter-'+id2(Math.ceil(stage/10)):scope+'-'+id2(stage);
+const node=(tag,value,style)=>{const n=document.createElement(tag);if(style)n.className=style;if(value!=null)n.textContent=value;return n};
 const openModal=d=>{if(!d.open){if(typeof d.showModal==="function")d.showModal();else d.setAttribute("open","")}};
 const closeModal=d=>{if(d?.open){if(typeof d.close==="function")d.close();else d.removeAttribute("open")}};
 async function request(action,m,params={}){
@@ -37,6 +57,66 @@ const css=document.createElement("style");css.textContent=`
 .sky-rank-modal input{user-select:text;-webkit-user-select:text;text-align:center;font-size:16px}.sky-rank-modal button:disabled{opacity:.45}.sky-rank-modal .sr-gold{background:#f1bd64;color:#2c2216;border-color:#ffdc9d}.sky-rank-modal .sr-active{background:#306a79;border-color:#a4e9ef}
 .sky-rank-modal .sr-line{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.sky-rank-modal .sr-note{font-size:11px;color:#b7d6e8;margin:5px 0}.sky-rank-modal .sr-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:9px 5px;background:#183246;border:1px solid #a58250;border-radius:9px;margin:6px 0;text-align:center}.sr-metrics small{display:block;color:#c3dbea;font-size:11px}.sr-metrics b{display:block;color:#ffe0a1;font-size:clamp(17px,4vw,27px);margin:2px 0}.sr-row{display:grid;grid-template-columns:38px 1fr auto;gap:6px;padding:7px 5px;align-items:center;border-bottom:1px solid #38546b;font-size:13px}.sr-row span{overflow-wrap:anywhere}.sr-row strong{color:#ffcf84;white-space:nowrap}.sr-row.sr-me{background:#245c50;outline:1px solid #8af4c7;border-radius:6px}
 #sky-rank-dialog [data-sr="rows"]{max-height:32vh;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.sr-own{background:#1b4950;border:1px solid #4b8a83;border-radius:6px;padding:6px;font-size:12px;color:#c6fbe7}.sr-identity{max-width:400px;text-align:center}.sr-identity form{display:grid;gap:7px}.sr-identity h2{font-size:20px;color:#ffda8f;margin:4px}.sr-identity p{margin:5px 0 9px;color:#c7dce9;font-size:12px}
+
+/* Keep the launch art, safe areas and virtual landscape transform from the campaign. */
+html dialog#sky-rank-dialog.sr301[open]{
+ grid-template-rows:13% 13% 8% 47% 12% 7%;--cols:22% minmax(0,1fr) 16% 25%;
+ padding-block:calc(.024 * var(--sky-logical-h)) calc(.032 * var(--sky-logical-h));
+ color:#fff5de;--line:#b6cddb3e;--mint:#85f6df;
+}
+html dialog#sky-rank-dialog.sr301[data-progress=false]{--cols:22% minmax(0,1fr) 29%}
+html dialog#sky-rank-dialog.sr301:before{top:0;mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent),linear-gradient(#000 63%,transparent 90%);mask-composite:intersect;-webkit-mask-composite:source-in}
+#sky-rank-dialog.sr301 .sr-tabs{font-size:1.13em}
+#sky-rank-dialog.sr301 .sr-tabs button:not(:last-child){min-width:26%}
+#sky-rank-dialog.sr301 .sr-picker{justify-content:space-between;gap:.36em}
+#sky-rank-dialog.sr301 .sr-picker button{min-width:0;font-size:.88em;font-family:inherit;font-weight:700;line-height:1.1}
+.sr-filters,.sr-select,.sr-network,.sr-pages>div{display:flex;align-items:center;height:100%;min-width:0}
+#sky-rank-dialog.sr301 .sr-filters{gap:.24em;flex:none}
+#sky-rank-dialog.sr301 .sr-filters button{color:#c2d9e4;padding-inline:.78em;height:79%;background:#24425860;border:1px solid #91b1c42a;border-radius:4px;white-space:nowrap}
+#sky-rank-dialog.sr301 .sr-filters button.sr-active{background:linear-gradient(#28596a,#174151);color:#aafce9;border-color:#65c9cb99}
+#sky-rank-dialog.sr301 .sr-select{justify-content:space-between;flex:1}
+#sky-rank-dialog.sr301 .sr-select select{font-size:.94em;width:100%;max-width:none;letter-spacing:0;text-overflow:ellipsis;padding:0}
+#sky-rank-dialog.sr301 .sr-select button{font:1.65em/1 Georgia;min-width:max(24px,1.1em);padding:0}
+#sky-rank-dialog.sr301 [data-sr=count]{color:#bbd3e1;font-size:.88em}
+#sky-rank-dialog.sr301 .sr-cols{color:#aac9dd;font:600 max(10px,.76em) system-ui;letter-spacing:.06em}
+#sky-rank-dialog.sr301 .sr-cols span:first-child{padding:0;text-align:center}
+#sky-rank-dialog.sr301 [data-sr=rows]{scroll-snap-type:y proximity;touch-action:auto}
+#sky-rank-dialog.sr301 .sr-row{height:20%;min-height:20%;font-size:.96em;scroll-snap-align:start;border-bottom:1px solid var(--line)}
+#sky-rank-dialog.sr301 .sr-row span{font-size:.99em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
+#sky-rank-dialog.sr301 .sr-row em{color:#aed0e3;font-size:.93em;font-style:normal}
+#sky-rank-dialog.sr301 .sr-row strong{font-weight:700;color:#ffe3aa}
+#sky-rank-dialog.sr301 .sr-row.sr-me :is(em,strong){color:var(--mint)}
+#sky-rank-dialog.sr301 .sr-row b{padding:0;text-align:center}
+#sky-rank-dialog.sr301 .sr-row[data-place] b{width:89%;margin:auto}
+#sky-rank-dialog.sr301 .sr-pages{justify-content:space-between;position:relative;font-size:.91em;color:#ffdc99}
+#sky-rank-dialog.sr301 .sr-pages>button{min-width:23%;position:static;padding:0;text-align:left;font-size:.95em}
+#sky-rank-dialog.sr301 .sr-pages [data-sr=refresh]{text-align:right;position:static}
+#sky-rank-dialog.sr301 [data-sr=page]{min-width:3.8em;text-align:center;color:#e8f4ff;font-variant-numeric:tabular-nums}
+#sky-rank-dialog.sr301 [data-sr=status]{color:#b6cfdf;letter-spacing:0;font:500 max(10px,.74em)/1.24 system-ui}
+#sky-rank-dialog.sr301 .sr-profile{position:absolute;left:var(--ui-side);bottom:4.5%;width:34%;background:linear-gradient(95deg,#04192cef,#071d32bb 70%,transparent);padding:.5em 0 .25em .84em;border-left:2px solid #e7bb70;text-shadow:0 2px 3px #061628;font:600 .94em/1.35 system-ui}
+.sr-profile [data-sr=label]{color:#ffdb95;letter-spacing:.14em}
+.sr-profile [data-sr=personal]{display:flex;align-items:baseline;gap:.63em;white-space:nowrap;padding:.1em 0 .25em}
+.sr-profile b{font:700 1.27em Georgia,'Noto Serif CJK SC',serif;color:#fff1d2}
+.sr-profile span{font-size:.92em;color:#dcf1ff}
+.sr-profile [data-sr=target]{color:var(--mint);font-size:.91em}
+#sky-rank-dialog.sr301 .sr-network{justify-content:flex-start;gap:.54em}
+#sky-rank-dialog.sr301 .sr-network span{font-size:.78em;color:#b9d3e4;line-height:1.7}
+#sky-rank-dialog.sr301 .sr-network button{position:static;color:#ffdc93;font-size:.88em;min-height:max(28px,2em);border-bottom:1px solid #ffd59780}
+.sr-empty{display:grid;place-items:center;height:100%;color:#bdd0df;font-size:.92em}
+#sky21 #s21debrief #skyRankDelta{max-width:100%;width:max-content;margin-top:.24em;padding:.26em .85em .32em .68em;background:linear-gradient(105deg,#031a32f5,#071932b8 88%,transparent);border-left:2px solid #f1ca82;color:#e0f2ff;font:600 min(1.68cqw,3.66cqh)/1.35 system-ui;text-align:left;text-shadow:0 1px 4px #000}
+#skyRankDelta .sr-change{display:flex;gap:.65em;align-items:baseline;white-space:nowrap}
+#skyRankDelta b{color:#ffe1a2;font-size:1.19em}
+#skyRankDelta em{font-size:.9em;color:#8ff7de;font-style:normal}
+#skyRankDelta small{display:block;color:#caeaff;font-size:.95em}
+@media(prefers-reduced-motion:no-preference){
+ #skyRankDelta b{animation:srRise .42s ease-out both}
+ #skyRankDelta em{animation:srRise .47s .13s ease-out both}
+ @keyframes srRise{from{opacity:.18;transform:translateY(.45em)}to{opacity:1;transform:translateY(0)}}
+}
+#skyRankDelta .sr-change{flex-wrap:wrap;row-gap:0}
+#sky-rank-dialog.sr301 .sr-network{flex-wrap:wrap;row-gap:0}
+#sky-rank-dialog.sr301 .sr-profile [data-sr=personal]{flex-wrap:wrap;row-gap:0}
+#sky-rank-dialog.sr301 button:focus-visible{outline-offset:-2px}
 `;document.head.appendChild(css);
 function editName(first=!name){
  if(identity?.open)return;
@@ -45,114 +125,252 @@ function editName(first=!name){
  const f=d.querySelector("input");f.value=name; if(first&&!name)try{f.value=clean(localStorage.getItem("sky-vanguard.offline.nickname")||"")}catch{}
  d.querySelector('[data-act="random"]').onclick=()=>{const names=["苍穹先锋","星际飞鹰","疾风队长","雷霆飞行员","银河猎手","破晓之翼"];f.value=names[Math.floor(Math.random()*names.length)]+Math.floor(10+Math.random()*90)};
  d.querySelector('[data-act="cancel"]').onclick=()=>closeModal(d);
- d.querySelector("form").onsubmit=e=>{e.preventDefault();if(!saveName(f.value)){f.setCustomValidity("请输入有效昵称");f.reportValidity();return}closeModal(d);d.remove();identity=null;void syncName().catch(()=>{});void flush();if(dialog?.open)void load()};
+ d.querySelector("form").onsubmit=e=>{e.preventDefault();if(!saveName(f.value)){f.setCustomValidity("请输入有效昵称");f.reportValidity();return}closeModal(d);d.remove();identity=null;void flush();if(dialog?.open)void load()};
  f.oninput=()=>f.setCustomValidity("");d.addEventListener("cancel",e=>{if(first)e.preventDefault()});d.addEventListener("close",()=>{d.remove();if(identity===d)identity=null});
  (document.fullscreenElement||document.body).appendChild(d);openModal(d);
 }
+// Only the original queue is automatic. The optional fallback cross-checks
+// old score, result, mode and final frame locally. No replay or device ID is sent.
+function localFallback(){
+ const found={};
+ if(!existing||!name)return found;
+ try{
+  const save=JSON.parse(localStorage.getItem('sky-vanguard.campaign.v1')||'{}');
+  const records=JSON.parse(localStorage.getItem('sky-vanguard.playtest.v1')||'[]');
+  for(const r of records){
+   const x=r?.summary,win=r?.result==='win';
+   if(!x||(!win&&r.result!=='lost')||!['solo','ai_duo'].includes(x.mode)||!Number.isInteger(x.level)||x.level<1||x.level>100)continue;
+   const k=keyOf({won:win,mode:x.mode==='solo'?'solo':'duo',level:x.level});
+   const fileScore=win?save[x.mode==='solo'?'cleared':'coopCleared']?.[x.level]?.score:save.failed?.[x.level];
+   if(!validEntry([k,x.score])||fileScore!==x.score||x.score<=10000||r.frames?.at(-1)?.s!==x.score||x.score<=Math.max(confirmed[k]??-1,queue[k]??-1))continue;
+   found[k]=x.score;
+  }
+ }catch{}
+ return found;
+}
+let recoverable={};
+function recover(){
+ const items=localFallback(),n=Object.keys(items).length;
+ if(!n){recoverable={};updateStatus();return}
+ if(!confirm('本机有 '+n+' 项超过一万分的旧成绩，已核对关卡、模式和回放。确认是你用当前身份打出的成绩？将以「'+name+'」补传，云端只保留较高分。'))return;
+ Object.assign(queue,items);Object.keys(items).forEach(m=>backlog.add(m));
+ recoverable={};persist();attempts=0;void flush();
+}
+function target(me,rows,single=false){
+ if(!me)return single?'通关本关即可上榜':'完成一场战斗即可上榜';
+ const next=rows?.find(r=>r.rank===me.rank-1);
+ if(!next){
+  if(me.rank!==1)return '继续挑战个人最佳';
+  if(single)return '本关领先 · 挑战个人最佳';
+  if(!me.cleared)return '再战一次 · 争取首次通关';
+  return me.cleared===100?'百关制霸 · 挑战更高分':'当前领先 · 挑战个人最佳';
+ }
+ const diff=next.cleared-me.cleared;
+ if(diff>0)return '再通关 '+diff+' 关追平第 '+next.rank+' 名进度';
+ if(next.score===me.score)return '与第 '+next.rank+' 名同分 · 再得分即可超越';
+ return '距第 '+next.rank+' 名还差 '+num(next.score-me.score)+' 分';
+}
+function clearResult(){
+ current=null;el('skyRankDelta')?.remove();
+}
+function report(x,msg,data){
+ if(!x||x!==current)return;
+ const anchor=el("s21rSave");if(!anchor)return;
+ let box=el('skyRankDelta');
+ if(!box){box=node('div');box.id='skyRankDelta';box.setAttribute('aria-live','polite');anchor.after(box)}
+ box.replaceChildren();
+ if(!data?.me){box.append(node('small',msg));return}
+ const me=data.me,old=data.beforeRank,best=data.oldBest;
+ let result=old==null?'首次上榜':me.rank<old?'▲ 上升 '+(old-me.rank)+' 名':'';
+ if(data.improved?.includes(x.key)&&x.score===x.sent){
+  if(best!=null&&x.score>best)result=x.won?'本关新高 +'+num(x.score-best):'挑战新高 +'+num(x.score-best);
+  else if(x.won&&best==null&&old!=null&&!result)result='本模式首次通关';
+ }else if(x.score<x.sent)result='已保留更高分';
+ const row=node('div',null,'sr-change');
+ row.append(node('span','百关总榜'),node('b',(old!=null&&me.rank!==old?'第 '+old+' → '+me.rank:'第 '+me.rank)+' 名'));
+ if(result)row.append(node('em',result));
+ box.append(row,node('small',target(me,data.nearby)));
+}
+function updateStatus(){
+ if(!dialog?.open)return;
+ const n=Object.keys(queue).length,extra=Object.keys(recoverable).length;
+ q('retry').hidden=!n&&!renameDirty;q('retry').disabled=posting;
+ q('retry').textContent=posting?'同步中':n?'补传 '+n+' 项':'重试改名';
+ q('recover').hidden=!extra||n>0||posting;q('recover').textContent='找回 '+extra+' 项';
+ q('sync').textContent=n||renameDirty?notice||'等待云端确认':savedCount?'旧成绩已核对 '+savedCount+' 项 · 更新 '+updatedCount+' 项':'';
+}
+function schedule(delay){
+ clearTimeout(timer);
+ timer=setTimeout(()=>{timer=0;void flush()},delay);
+}
+// Acknowledging an older request never removes a better result arriving in flight.
+async function flush(){
+ if(posting||!name||!token)return;
+ if(get('token')!==token){notice=get('token')?'本机身份已变化，请重新打开':'本机存储不可用 · 暂未上榜';report(current,notice);updateStatus();return}
+ clearTimeout(timer);timer=0;posting=true;notice='';updateStatus();
+ const seen=new Set();let retry=false,offline=false,changed=false;
+ try{
+  if(renameDirty)try{await syncName();changed=true}catch{retry=true}
+  for(;;){
+   const x=current&&!current.acked&&queue[current.key]!=null?current:null;
+   const keys=Object.keys(queue).filter(k=>!seen.has(k+':'+queue[k]));
+   if(!keys.length)break;
+   const one=x&&keys.includes(x.key);
+   const batch=Object.fromEntries((one?[x.key]:keys.slice(0,24)).map(k=>[k,queue[k]]));
+   for(const [k,v] of Object.entries(batch))seen.add(k+':'+v);
+   if(one)x.sent=batch[x.key];
+   const d=await request('sync','overall',{nickname:name,items:batch,focus:one?x.key:null});
+   if(!d?.ok||!Array.isArray(d.accepted)||!Array.isArray(d.blocked))throw Error('missing confirmation');
+   if(get('token')!==token)throw Error('changed identity');
+   for(const [k,v] of Object.entries(batch)){
+    if(d.accepted.includes(k)){
+     changed=true;
+     confirmed[k]=Math.max(confirmed[k]??-1,v);
+     if(backlog.delete(k)){savedCount++;if(d.improved?.includes(k))updatedCount++}
+     if(queue[k]===v)delete queue[k];
+     if(one&&x===current){x.acked=true;report(x,'已同步 · 排名待刷新',d)}
+     else if(current&&!current.acked&&current.key===k&&current.score<=v&&queue[k]==null){
+      current.acked=true;report(current,'已合并本关最高分 · 查看全服榜');
+     }
+    }else if(d.blocked.includes(k)){
+     notice='分数超出校验范围 · 已保留';if(one)report(x,notice);
+    }else retry=true;
+   }
+   persist();put('confirmed',JSON.stringify(confirmed));updateStatus();
+  }
+ }catch{offline=retry=true;notice='上传未确认 · 等待重试'}
+ finally{
+  posting=false;
+  if(retry){
+   if(!notice)notice='等待云端确认';
+   if(current&&!current.acked)report(current,current.durable?notice+' · 全服榜可补传':'未能保存 · 退出前请重试上传');
+   if(++attempts<=5)schedule(offline?Math.min(60000,4000*2**(attempts-1)):3400);
+  }else attempts=0;
+  updateStatus();
+  if(changed&&dialog?.open)void load();
+ }
+}
+function recordResult(info){
+ if(!name||!['solo','duo'].includes(info.mode))return;
+ const k=keyOf(info),score=Math.round(info.score);
+ if(!validEntry([k,score]))return;
+ current={key:k,won:info.won!==false,score};
+ queue[k]=Math.max(queue[k]??-1,score);
+ const saved=persist();
+ current.durable=saved;report(current,saved?'百关总榜 · 正在确认成绩':'存储不可用 · 正在尝试上传');
+ attempts=0;void flush();
+}
 function makeDialog(){
- const d=document.createElement("dialog");dialog=d;d.className="sky-rank-modal";d.id="sky-rank-dialog";
+ const d=dialog=node("dialog",null,"sky-rank-modal sr301");d.id="sky-rank-dialog";
  d.setAttribute("aria-label","全服排行榜");
  d.innerHTML=`
- <div class="sr-tabs"><button data-sr="chapter">章节榜</button><button data-sr="solo">单人</button><button data-sr="duo">双机 AI</button><button data-sr="progress">总榜</button><button data-sr="close" aria-label="关闭">×</button></div>
- <div class="sr-picker"><button data-sr="back" aria-label="上一项">‹</button><select data-sr="region" aria-label="选择章节"></select><select data-sr="level" aria-label="关卡"></select><b data-sr="scope"></b><button data-sr="forward" aria-label="下一项">›</button></div>
+ <div class="sr-tabs"><button data-sr="overall">百关总榜</button><button data-sr="chapter">章节榜</button><button data-sr="stage">单关榜</button><button data-sr="close" aria-label="返回">×</button></div>
+ <div class="sr-picker"><div class="sr-filters"><button data-sr="all">综合</button><button data-sr="solo">单人</button><button data-sr="duo">双机 AI</button></div>
+ <div class="sr-select"><button data-sr="back" aria-label="上一项">‹</button><select data-sr="region" aria-label="章节"></select><select data-sr="level" aria-label="关卡"></select><button data-sr="forward" aria-label="下一项">›</button></div>
+ <span data-sr="count"></span></div>
  <div class="sr-cols"><span>名次</span><span>飞行员</span><span data-sr="clears">通关</span><span>得分</span></div>
- <div data-sr="rows"></div>
- <div class="sr-pages"><button data-sr="retry" hidden>重试上传</button><button data-sr="prev" aria-label="上一页">‹</button><span data-sr="page"></span><button data-sr="next" aria-label="下一页">›</button><button data-sr="refresh">⟳ 刷新</button></div>
+ <div data-sr="rows" tabindex="0" aria-label="全服排名"></div>
+ <div class="sr-pages"><button data-sr="around">看我附近</button><div><button data-sr="prev" aria-label="上一页">‹</button><span data-sr="page"></span><button data-sr="next" aria-label="下一页">›</button></div><button data-sr="refresh">刷新</button></div>
  <div data-sr="status" aria-live="polite"></div>
- <div data-sr="mine"></div>
- <section data-sr="summary" hidden><b data-sr="title"></b><div data-sr="mission"></div><div class="sr-metrics"><div><small data-sr="gradeLabel"></small><b data-sr="grade"></b></div><div><small>累计最佳得分</small><b data-sr="score"></b></div><div><small>全服总进度名次</small><b data-sr="rank"></b></div></div><div data-sr="upload"></div><button data-sr="continue" hidden>返回结算</button></section>`;
+ <aside class="sr-profile"><small data-sr="label"></small><div data-sr="personal"></div><div data-sr="target"></div>
+ <div class="sr-network"><span data-sr="sync"></span><button data-sr="retry" hidden>重试上传</button><button data-sr="recover" hidden>找回</button></div></aside>`;
  const podium=new Image();podium.onload=()=>d.classList.add("podium");podium.src=new URL("art-v112/podium134.webp",assetRoot).href;
- for(const [id,by] of [["back",-1],["forward",1]])q(id).onclick=()=>{const picker=q(view==="chapter"?"region":"level");picker.selectedIndex+=by;picker.onchange()};
- (document.fullscreenElement||document.body).appendChild(d);
- cfg.worlds.forEach((name,i)=>q("region").add(new Option(String(i+1).padStart(2,"0")+" "+name,String(i+1))));
- q("region").onchange=()=>{stage=(Number(q("region").value)-1)*10+1;offset=0;void load()};
- for(const [i,n] of cfg.levels.entries()){const o=document.createElement("option");o.value=String(i+1);o.textContent=String(i+1).padStart(2,"0")+" "+n;q("level").appendChild(o)}
- for(const v of ["chapter","solo","duo","progress"])q(v).onclick=()=>{view=v;offset=0;void load()};
- q("level").onchange=()=>{stage=Number(q("level").value);offset=0;void load()};q("close").onclick=()=>closeModal(d);q("continue").onclick=()=>{const retry=settlement?.failed;closeModal(d);if(retry)cfg.retry?.()};
- q("prev").onclick=()=>{offset=Math.max(0,offset-50);void load()};q("next").onclick=()=>{offset+=50;void load()};q("refresh").onclick=()=>void load();q("retry").onclick=()=>void flush();
-}
-function summary(){
- if(!dialog?.open)return;
- const x=settlement;q("mine").hidden=!!x;q("summary").hidden=!x;q("continue").hidden=!x;q("title").textContent=x?(x.failed?"挑战结算 · 进度已保留":"战役总通关结算"):"全服排行榜";
- if(x){q("gradeLabel").textContent=x.failed?"挑战结果":"最终关评级";q("continue").textContent=x.failed?"继续挑战第"+x.level+"关":"返回结算 · 继续挑战";q("mission").textContent=x.mission+" · "+label(x.mode);q("grade").textContent=x.grade;q("score").textContent=String(x.score);q("rank").textContent=x.rank==null?"—":"第 "+x.rank+" 名";q("upload").textContent=x.status==="saved"?(x.rank==null?"已提交本次有效成绩 · 正在确认排名":"全服名次按云端已确认总进度计算"):x.status==="failed"?"成绩尚未确认 · 请重试上传":"正在提交全服成绩…"}
- q("retry").hidden=!Object.keys(queue).length;q("retry").textContent=posting?"上传中":"重试上传";q("retry").disabled=posting;
+ cfg.worlds.forEach((n,i)=>q("region").add(new Option(id2(i+1)+' '+n,String(i+1))));
+ cfg.levels.forEach((n,i)=>q("level").add(new Option(id2(i+1)+' '+n,String(i+1))));
+ const reset=()=>{offset=0;near=false;void load()};
+ for(const v of ['overall','chapter','stage'])q(v).onclick=()=>{
+  view=v;if(v==='stage'&&scope==='all')scope=cfg.getMode();reset()
+ };
+ for(const v of ['all','solo','duo'])q(v).onclick=()=>{scope=v;reset()};
+ for(const [id,by] of [['back',-1],['forward',1]])q(id).onclick=()=>{
+  const pick=q(view==='chapter'?'region':'level');
+  pick.selectedIndex+=by;pick.onchange();
+ };
+ q('region').onchange=()=>{stage=Number(q('region').value)*10-9;reset()};
+ q('level').onchange=()=>{stage=Number(q('level').value);reset()};
+ q('prev').onclick=()=>{offset=Math.max(0,offset-50);void load()};
+ q('next').onclick=()=>{offset+=50;void load()};
+ q('close').onclick=()=>closeModal(d);q('recover').onclick=recover;
+ q('around').onclick=()=>{near=!near;offset=0;void load()};
+ q('refresh').onclick=()=>void load();
+ q('retry').onclick=()=>{attempts=0;void flush()};
+ d.addEventListener('close',()=>{seq++});
 }
 function row(r,progress){
- const line=document.createElement("div");line.className="sr-row"+(r.is_me?" sr-me":"");
- const a=document.createElement("b"),b=document.createElement("span"),c=document.createElement("strong");
- a.textContent=String(r.rank).padStart(2,"0");
- b.textContent=r.nickname+(r.is_me?"（我）":"");b.title=b.textContent;
- c.textContent=Number(r.score).toLocaleString("en-US");
- if([1,2,3].includes(Number(r.rank)))line.dataset.place=r.rank;
- line.append(a,b);
- if(progress){const n=document.createElement("em");n.textContent=r.cleared+"关";line.appendChild(n)}
- line.appendChild(c);return line;
+ const line=node('div',null,'sr-row'+(r.is_me?' sr-me':''));
+ if([1,2,3].includes(r.rank))line.dataset.place=r.rank;
+ const nick=node('span',r.nickname+(r.is_me?'（我）':''));
+ nick.title=r.nickname;
+ line.append(node('b',id2(r.rank)),nick);
+ if(progress)line.append(node('em',r.cleared+' 关'));
+ line.append(node('strong',num(r.score)));
+ return line;
 }
 async function load(){
- if(!dialog?.open)return;const id=++seq,m=mode(),isProgress=view==="progress"||view==="chapter";
- for(const v of ["chapter","solo","duo","progress"])q(v).classList.toggle("sr-active",view===v);
- q("region").hidden=view!=="chapter";q("region").value=String(chapter());q("rows").scrollTop=0;
- q("level").hidden=isProgress;q("level").value=String(stage);
- dialog.dataset.progress=String(isProgress);q("clears").hidden=!isProgress;
- const picker=q(view==="chapter"?"region":"level");
- q("back").hidden=q("forward").hidden=view==="progress";
- q("back").disabled=picker.selectedIndex<=0;q("forward").disabled=picker.selectedIndex>=picker.options.length-1;
- q("scope").textContent=view==="chapter"?"第 "+(chapter()*10-9)+"–"+chapter()*10+" 关":view==="progress"?"百关总榜  ·  第 1–100 关":"";
- q("page").textContent="第 "+(offset/50+1)+" 页";
- q("rows").replaceChildren();q("status").textContent="正在读取全服榜单…";q("mine").textContent="正在查询个人排名";q("prev").disabled=q("next").disabled=true;summary();
+ if(!dialog?.open)return;
+ const id=++seq,m=mode(),single=view==='stage',all=view==='overall',chapter=view==='chapter';
+ const pick=q(chapter?'region':'level'),list=q('rows'),personal=q('personal');
+ for(const v of ['overall','chapter','stage','all','solo','duo']){
+  const active=scope===v||view===v;q(v).classList.toggle('sr-active',active);q(v).setAttribute('aria-pressed',String(active));
+ }
+ q('all').hidden=single;dialog.dataset.progress=String(!single);q('clears').hidden=single;
+ q('region').hidden=!chapter;q('region').value=String(Math.ceil(stage/10));
+ q('level').hidden=!single;q('level').value=String(stage);
+ pick.parentElement.hidden=all;q('count').hidden=!all;q('count').textContent='';
+ q('back').disabled=pick.selectedIndex<=0;q('forward').disabled=pick.selectedIndex>=pick.options.length-1;
+ q('around').disabled=true;q('around').textContent=near?'看全榜':'看我附近';
+ q('prev').disabled=q('next').disabled=true;q('page').textContent='—';
+ q('label').textContent=finale&&all&&scope==='all'?'百关通关 · 终关 '+grade(finale.hp,finale.base)+' 级':'我的排名';
+ list.replaceChildren();list.scrollTop=0;
+ personal.textContent='正在确认名次…';q('target').textContent='';
+ q('status').textContent='正在读取全服榜单…';updateStatus();
  try{
-  const data=await request("list",m,{offset});if(id!==seq||!dialog?.open)return;
-  const rows=Array.isArray(data.rows)?data.rows:[];
-  q("status").textContent=isProgress?"通关数优先 · 每关仅计最高分（含失败）":"单关榜仅计通关成绩";
-  if(rows.length<50)q("page").textContent=(offset/50+1)+" / "+(offset/50+1);
-  const mine=q("mine"),me=data.me;
-  mine.textContent="我的排名";
-  const box=document.createElement("div"),place=document.createElement("b");
-  place.textContent=me?"第 "+me.rank+" 名":"暂无上榜成绩";box.append(place);
-  if(me){const detail=document.createElement("span");detail.textContent=(isProgress?me.cleared+"关 · ":"")+Number(me.score).toLocaleString("en-US")+"分";box.append(detail)}
-  mine.append(box);
-  if(!rows.length)q("rows").textContent=offset?"没有更多成绩":"暂无成绩，等你挑战！";
-  for(const r of rows)q("rows").appendChild(row(r,isProgress));
-  q("prev").disabled=offset===0;q("next").disabled=rows.length<50;
-  if(settlement?.mode===m&&settlement.status==="saved"){settlement.rank=data.me?.rank??null;if(isProgress&&data.me)settlement.score=data.me.score;summary()}
- }catch{if(id!==seq||!dialog?.open)return;q("status").textContent="全服排行榜暂不可用 · 请刷新";q("mine").textContent="未能确认线上名次";q("prev").disabled=offset===0;}
+  const data=await request('list',m,{scope,offset});
+  if(id!==seq||!dialog?.open)return;
+  if(!Array.isArray(data.rows)||!Array.isArray(data.nearby)||!Number.isInteger(data.total))throw Error('invalid board');
+  const me=data.me;
+  if(near&&!me)near=false;
+  const rows=near?data.nearby:data.rows;
+  q('count').textContent='全服 '+num(data.total)+' 人';
+  q('page').textContent=near?'我的附近':data.total<=50?(all?'第 1–100 关':'共 '+data.total+' 人'):(offset/50+1)+' / '+Math.ceil(data.total/50);
+  q('prev').disabled=near||!offset;q('next').disabled=near||offset+50>=data.total;
+  q('prev').style.visibility=q('next').style.visibility=near||data.total<=50?'hidden':'visible';
+  q('around').disabled=!me||data.total<=5;
+  q('around').textContent=near?'看全榜':'看我附近';
+  q('around').style.visibility=data.total<=5||!me?'hidden':'visible';
+  for(const r of rows)list.append(row(r,!single));
+  if(!rows.length)list.append(node('div',single?'暂无通关成绩 · 等你首飞':'暂无成绩 · 等你首飞','sr-empty'));
+  const range=chapter?'第 '+(Math.ceil(stage/10)*10-9)+'–'+(Math.ceil(stage/10)*10)+' 关 · ':'';
+  q('status').textContent=single?'仅计本模式通关最高分 · 同分先达成者优先':range+'通关数优先 · 每关取通关最高分，未过取挑战最高分';
+  personal.replaceChildren(node('b',me?'第 '+num(me.rank)+' 名':'暂未上榜'));
+  if(me)personal.append(node('span',(single?'':me.cleared+' 关 · ')+num(me.score)+' 分'));
+  q('target').textContent=!me&&chapter?'完成本章任意一局即可上榜':target(me,data.nearby,single);
+ }catch{
+  if(id!==seq||!dialog?.open)return;
+  q('status').textContent='暂时无法读取全服榜单 · 请刷新';personal.textContent='名次待确认';
+ }
 }
 function open(m=null,result=null){
  if(!name){editName(true);return}
- if(!dialog)makeDialog();settlement=result;if(!posting&&Object.keys(queue).length)void flush();const selected=m||"chapter";view=selected==="overall"?"progress":selected.split("-")[0];stage=view==="chapter"||view==="progress"?cfg.getLevel():Number(selected.split("-")[1]);offset=0;
- const parent=document.fullscreenElement||document.body;if(dialog.parentElement!==parent){closeModal(dialog);parent.appendChild(dialog)}
- openModal(dialog);summary();void load();
-}
-async function flush(){
- if(posting||!name||!Object.keys(queue).length)return;posting=true;summary();
- try{try{await syncName()}catch{}
-  for(const [m,score] of Object.entries(queue)){
-   try{await request("submit",m,{nickname:name,score});if(queue[m]===score){delete queue[m];persist()}if(settlement?.mode===m&&score>=settlement.score){settlement.status="saved";try{const d=await request("list",m,{offset:0});settlement.rank=d.me?.rank??null}catch{}}}
-   catch{if(settlement?.mode===m)settlement.status="failed";continue}
-  }
- }finally{posting=false;if(settlement?.mode==="overall"){settlement.status=Object.keys(queue).length?"failed":"saved";if(settlement.status==="saved")try{const data=await request("list","overall",{offset:0});settlement.rank=data.me?.rank??null}catch{}}summary();if(dialog?.open)void load()}
+ if(!dialog)makeDialog();
+ finale=result;stage=cfg.getLevel();view='overall';scope='all';offset=0;near=false;
+ if(m&&/^(duo|solo)-/.test(m)){view='stage';scope=m.split('-')[0];stage=Number(m.split('-')[1])}
+ else if(m?.startsWith('chapter'))view='chapter';
+ const parent=document.fullscreenElement||document.body;if(dialog.parentElement!==parent)parent.appendChild(dialog);
+ recoverable=localFallback();
+ openModal(dialog);void load();
+ if(!posting&&(renameDirty||Object.keys(queue).length))void flush();
 }
 function grade(armor,base){const rate=(armor/4+base/5)/2;return rate>=.9?"S":rate>=.75?"A":rate>=.55?"B":"C"}
-function recordResult(info){
- if(!name)return;
- const m=(info.won===false?"fail-":"")+info.mode+"-"+String(info.level).padStart(2,"0"),score=Math.max(0,Math.round(info.score));
- queue[m]=Math.max(Number(queue[m])||0,score);persist();
- void flush();
+function init(options){
+ cfg=options;updateName();
+ el('skyRankName').onclick=()=>editName(!name);
+ el('skyRankOpen').onclick=()=>open();
+ if(!name)editName(true);else void flush();
 }
-function recordWin(info){return recordResult({...info,won:true})}
-function finishStage(info){
- if(!name)return;
- const result={mode:"overall",failed:true,level:info.level,mission:"第"+info.level+"关未通关 · 本局 "+Math.round(info.score)+" 分 · 已通关 "+info.cleared+"/"+cfg.levels.length,score:info.total,grade:"未通关",rank:null,status:Object.keys(queue).length?"uploading":"saved"};
- open("overall",result);void flush();
-}
-function finishCampaign(info){
- if(!name)return;
- const pending=Object.keys(queue).length;
- const result={mode:"overall",mission:"战役 "+info.cleared+"/"+cfg.levels.length+" 关完成",score:info.total,grade:grade(info.hp,info.base),rank:null,status:pending?"uploading":"saved"};
- open("overall",result);void flush();
-}
-function init(options){cfg=options;updateName();el("skyRankName").onclick=()=>editName(!name);el("skyRankOpen").onclick=()=>open();if(!name)editName(true);else{void syncName().catch(()=>{});void flush()}}
-window.addEventListener("online",()=>{void syncName().catch(()=>{});void flush()});
-window.SkyRank={init,recordWin,recordResult,finishStage,finishCampaign,settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(posting||identity?.open||dialog?.open),grade};
+const resume=()=>{if(name&&(Object.keys(queue).length||renameDirty)){attempts=0;void flush()}};
+window.addEventListener("online",resume);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
+const recordWin=x=>recordResult({...x,won:true});
+window.SkyRank={init,recordWin,recordResult,clearResult,finishStage:()=>open(),finishCampaign:x=>open('overall',x),settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(identity?.open||dialog?.open),grade};
 })();
-
