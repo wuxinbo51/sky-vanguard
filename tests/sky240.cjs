@@ -126,6 +126,23 @@ async function test(){
  assert.equal(localStorage.getItem(CAMPAIGN_KEY),saved);assert.equal(localStorage.getItem(TRACE_KEY),savedHistory);
  if(verifyReload){console.log('new save readback passed, verified 12 previous and 2 new replays');return}
  const heroLevels=[35,40,60,100];
+ // The new escort and foreground lenses are drawn with paths, not
+ // additional copies of the sites and boss sheets. Verify their real
+ // locations and that each paint hook adds filled geometry.
+ const sea=typeof tide!=='undefined'&&!!tide.submarine;
+ const painted={};
+ if(sea)for(const [owner,key] of [[tide,'submarine'],[tide.art,'wings'],[tide.art,'heart']]){
+  const paint=owner[key];
+  owner[key]=function(ctx,o){
+   if(key==='submarine')assert(targets().includes(o));
+   else if(key==='heart')assert(foes.includes(o)&&o.ace&&o.r===21);
+   const fill=ctx.fill;let drawn=0;
+   ctx.fill=function(...args){drawn++;return fill.apply(this,args)};
+   try{return paint.apply(this,arguments)}
+   finally{ctx.fill=fill;assert(drawn>=2,key+' has no geometry');painted[key]=level}
+  }
+ }
+
  progress.unlocked=100;
  for(let n=1;n<=100;n++)progress.cleared[n]=true;
  let lastWorld=-1,menus=0,total=0,tileTotal=0,siteTotal=0,bossTotal=0;
@@ -159,6 +176,7 @@ async function test(){
    assert.equal(sky24.orbital,n>=81&&n<=90&&!fail,'orbital readiness '+n);
    assert.equal(sky24.hero(),updated&&heroLevels.includes(n),'hero readiness '+n);
    assert.equal(snap.front.includes('boss.webp'),false,'boss visible before spawning '+n);
+   if(sea&&n===59)assert.equal(painted.submarine,59,'no moving submarine');
    if(updated){
      const plain=walls.filter(w=>!w.explosive);
      assert.equal(snap.tiles.length,plain.length,'painted wall count '+n);
@@ -169,7 +187,7 @@ async function test(){
      }
      tileTotal+=plain.length;
      const sites=snap.subjects.filter(d=>d.name==='sites.webp'&&d.rect[1]===3);
-     if(n!==33&&n!==38){
+     if(sea&&n===59){assert.equal(sites.length,0,'castle should not overlay submarine')}else if(n!==33&&n!==38){
        assert.equal(sites.length,targets().length,'site count '+n);
        assert(sites.every(d=>d.rect[0]===(n===27?3:n===47?419:211)),'wrong site art '+n);
        siteTotal+=sites.length;
@@ -185,14 +203,18 @@ async function test(){
        assert(snap.walls.includes(family)||snap.walls.includes('props188.webp'),n+' missing wall art '+snap.walls);
      }
    }
-   if(heroLevels.includes(n)){
+   if(heroLevels.includes(n)||sea&&n===55){
      reset();clearTouch();kills=spawned=N-1;missionObjects.forEach(o=>o.done=true);assert(spawn(468));
      for(let i=0;i<105;i++)step(1/60,false);
      assert(foes.some(e=>e.ace),'no boss '+n);
      draw();
      const after=window.probe(window.lastLayer),id=heroLevels.indexOf(n);
      const heroes=after.subjects.filter(d=>d.name==='boss.webp');
-     if(updated){
+     if(sea&&(n===55||n===60)){
+        assert.equal(painted.wings,n,'no boss at '+n);assert.equal(painted.heart,n,'no core at '+n);
+        if(n===60&&updated)assert(heroes.length>=1&&heroes.every(d=>d.rect[0]===3&&d.rect[1]===423),'incorrect manta sprite');
+        else assert(!heroes.length,'unexpected sprite for custom boss '+n)
+     }else if(updated){
         assert(heroes.length>=2&&heroes.every(d=>d.rect[0]===3+420*(id%2)&&d.rect[1]===3+420*Math.floor(id/2)),n+' incorrect boss artwork');
      }else{
         assert(!heroes.length&&after.front.includes(n<=40?'caldera230.webp':'crowns.webp'),n+' missing legacy boss '+after.front);
