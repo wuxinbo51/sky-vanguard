@@ -130,8 +130,11 @@ async function test(){
  // additional copies of the sites and boss sheets. Verify their real
  // locations and that each paint hook adds filled geometry.
  const sea=typeof tide!=='undefined'&&!!tide.submarine;
+ const cityLights=typeof neon!=='undefined'&&!!neon.art;
  const painted={};
- if(sea)for(const [owner,key] of [[tide,'submarine'],[tide.art,'wings'],[tide.art,'heart']]){
+ const custom=sea?[[tide,'submarine'],[tide.art,'wings'],[tide.art,'heart']]:[];
+ if(cityLights)custom.push([neon.art,'wings'],[neon.art,'heart']);
+ for(const [owner,key] of custom){
   const paint=owner[key];
   owner[key]=function(ctx,o){
    if(key==='submarine')assert(targets().includes(o));
@@ -203,14 +206,14 @@ async function test(){
        assert(snap.walls.includes(family)||snap.walls.includes('props188.webp'),n+' missing wall art '+snap.walls);
      }
    }
-   if(heroLevels.includes(n)||sea&&n===55){
+   if(heroLevels.includes(n)||sea&&n===55||cityLights&&(n===65||n===70)){
      reset();clearTouch();kills=spawned=N-1;missionObjects.forEach(o=>o.done=true);assert(spawn(468));
      for(let i=0;i<105;i++)step(1/60,false);
      assert(foes.some(e=>e.ace),'no boss '+n);
      draw();
      const after=window.probe(window.lastLayer),id=heroLevels.indexOf(n);
      const heroes=after.subjects.filter(d=>d.name==='boss.webp');
-     if(sea&&(n===55||n===60)){
+     if(sea&&(n===55||n===60)||cityLights&&(n===65||n===70)){
         assert.equal(painted.wings,n,'no boss at '+n);assert.equal(painted.heart,n,'no core at '+n);
         if(n===60&&updated)assert(heroes.length>=1&&heroes.every(d=>d.rect[0]===3&&d.rect[1]===423),'incorrect manta sprite');
         else assert(!heroes.length,'unexpected sprite for custom boss '+n)
