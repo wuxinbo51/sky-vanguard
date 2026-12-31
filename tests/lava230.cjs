@@ -216,8 +216,12 @@ for(let n=31;n<=40;n++){
 }
 for(const n of [30,41]){
  enterLava(n);assert(!lava.active&&!lava.achieved()&&!lavaAce.blocking);assert(!lava.mark(n));
- assert.equal(polar.active,n===30);assert.equal(N,n===30?55:10);
- if(n===41)assert(!missionObjects.some(o=>o.opens!==undefined));
+ assert.equal(polar.active,n===30);const sands=typeof dunes!=='undefined'&&dunes.active;
+ assert.equal(N,n===30?55:sands?50:10);
+ if(n===41){
+  if(sands)assert.deepEqual(missionObjects.map(o=>o.opens),[0,4,8]);
+  else assert(!missionObjects.some(o=>o.opens!==undefined))
+ }
  const prev=score;lava.earn();assert.equal(score,prev);fieldTick(.02);assert.equal(lava.snapshot().vents.length,0)
 }
 console.log('PASS 10 distinct medals, no credit for defeat, replay reset and boundaries 30/41');

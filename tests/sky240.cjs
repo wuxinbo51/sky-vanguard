@@ -1,4 +1,4 @@
-// node tests/sky240.cjs [campaign.html | mobile-offline/index.html] [path to V0.23.3 HTML]
+// node tests/sky240.cjs [campaign.html | mobile-offline/index.html] [path to previous HTML]
 // Offline VM. Per scenario: old save, new load and replay, new save, reload.
 const fs=require("node:fs"),path=require("node:path"),vm=require("node:vm"),assert=require('node:assert/strict');
 const {createCanvas,Image,GlobalFonts}=require('@napi-rs/canvas');
@@ -40,7 +40,7 @@ class LocalImage extends Image{
   }
   get src(){return this.url||''}
 }
-let ctx={fail,phase,probe,replayURL:()=>replayURL,menuCSS:()=>menuCSS,assert,Image:LocalImage,delay:(ms=50)=>new Promise(r=>setTimeout(r,ms)),console,URL,URLSearchParams,location:new URL('https://sky.test/'),performance,navigator:{},localStorage:storage,document:{body:el('body'),documentElement:el('html'),createElement:name=>name==='canvas'?createCanvas(1,1):el(name),querySelector:el,getElementById:el,addEventListener:noop,querySelectorAll:()=>[]},setTimeout:noop,setInterval:noop,addEventListener:noop,requestAnimationFrame:noop,clearTimeout:noop,clearInterval:noop,innerWidth:936,innerHeight:432,matchMedia:q=>({matches:q.includes('pointer:coarse'),addEventListener:noop})};
+let ctx={previous:baseline.match(/TRACE_VERSION='([.0-9]+)'/)[1],fail,phase,probe,replayURL:()=>replayURL,menuCSS:()=>menuCSS,assert,Image:LocalImage,delay:(ms=50)=>new Promise(r=>setTimeout(r,ms)),console,URL,URLSearchParams,location:new URL('https://sky.test/'),performance,navigator:{},localStorage:storage,document:{body:el('body'),documentElement:el('html'),createElement:name=>name==='canvas'?createCanvas(1,1):el(name),querySelector:el,getElementById:el,addEventListener:noop,querySelectorAll:()=>[]},setTimeout:noop,setInterval:noop,addEventListener:noop,requestAnimationFrame:noop,clearTimeout:noop,clearInterval:noop,innerWidth:936,innerHeight:432,matchMedia:q=>({matches:q.includes('pointer:coarse'),addEventListener:noop})};
 ctx.window=ctx;
 // Track where decoded source pixels are painted, even through cached canvases.
 const refs=new WeakMap(),direct=new WeakMap(),proto=Object.getPrototypeOf(canvas.getContext('2d'));
@@ -95,7 +95,7 @@ async function test(){
    progress.medals[35]=['决战测试'];progress.failed[66]=2;
    saveProgress();
    for(const n of [1,16,27,31,35,40,47,60,66,76,88,100])runReplaySample(n);
-   assert.equal(traceHistory.length,12);assert.equal(traceHistory[0].version,'0.23.3');
+   assert.equal(traceHistory.length,12);assert.equal(traceHistory[0].version,previous);
    return;
  }
  const verifyReload=window.phase==='reload';
@@ -103,7 +103,7 @@ async function test(){
  assert.equal(progress.unlocked,100);assert(progress.cleared[47]&&progress.coopCleared[27]);
  assert.equal(progress.medals[35][0],'决战测试');assert.equal(progress.failed[66],2);
  assert.equal(traceHistory.length,verifyReload?14:12);
- assert.equal(traceHistory.filter(r=>r.version==='0.23.3').length,12);
+ assert.equal(traceHistory.filter(r=>r.version===previous).length,12);
  assert.equal(traceHistory.filter(r=>r.version===TRACE_VERSION).length,verifyReload?2:0);
  const saved=localStorage.getItem(CAMPAIGN_KEY),savedHistory=localStorage.getItem(TRACE_KEY);
  reset();traceOpen();
