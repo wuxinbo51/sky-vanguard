@@ -38,7 +38,7 @@ function autopilot(policy='read',decisionSeed=1){
   const gate=live&&look&&(act===3||act===5);
   const street=look&&!live&&zenith.works.view();
   const target=gem&&street?.express?{...street,...street.express}:street;
-  const charged=gate&&(gem||crown)&&z.last;
+  const charged=gate&&(gem||crown)&&z.last&&z.round===z.total&&z.chain===z.total-1;
   const backOff=charged&&act===5&&z.held&&z.sparkIn>.14;
   if(target)site=target;
   if(gate)site=backOff?{x:z.crown.x+z.side*78,y:z.crown.y+15}:z;
@@ -51,7 +51,7 @@ function autopilot(policy='read',decisionSeed=1){
   const rescue=look&&z.sosHits?{x:z.sosX,y:z.sosY}:null;
   const waitGem=charged&&act===3||gem&&target&&(target.kind===3||[6,7].includes(target.kind)&&target.step>0);
   const tap=target?.action==='fire'&&!waitGem;
-  const shootAt=rescue|| (tap?target:gate&&act===3&&(policy==='shoot'||z.seconds<.83&&d(p,site)>112)?z:destroy&&clearShot(p,site)?site:enemy);
+  const shootAt=rescue||z.comet|| (tap?target:gate&&act===3&&(policy==='shoot'||z.seconds<.83&&d(p,site)>112)?z:destroy&&clearShot(p,site)?site:enemy);
   if(!p.alt&&p.flightCD<=0&&(aerial&&site&&d(p,site)<(target?186:127)||evade||stuck>1.2))toggle();
   if(p.alt&&!evade&&!aerial&&(target||live||p.flight<.74)&&navSafe(p,p.x,p.y))toggle();
   fire=!!shootAt&&!p.alt&&!waitGem;dragAngle=shootAt?angle(p,shootAt):null;
@@ -83,7 +83,7 @@ function autopilot(policy='read',decisionSeed=1){
   if(look&&p.dash<=0&&!p.boost){
    const near=target&&d(p,target);
    if(!gate&&!target&&!live&&!p.alt&&!site&&enemy&&d(p,enemy)<232&&zenith.tether.view()?.ready)dash();
-   if(gate&&!backOff&&policy!=='shoot'&&(act===3||z.held)&&!p.alt&&!z.readyIn&&(!charged||z.spark)&&d(p,site)<(charged?80:61)||
+   if(gate&&!z.fork&&!backOff&&policy!=='shoot'&&(act===3||z.held)&&!p.alt&&!z.readyIn&&(!charged||z.spark)&&d(p,site)<(charged?80:61)||
       target&&(gem||target.action==='dash')&&!!p.alt===(target.action==='fly')&&near<62||
       !p.alt&&warning<.21&&!gate)dash()
   }

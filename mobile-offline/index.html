@@ -2230,7 +2230,7 @@ function say(s){
  note=s;noteT=2
 }function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.30.1';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.30.2';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2434,7 +2434,7 @@ function traceDraw(){
  }
  if(f.vents)for(const [x,y,r] of f.vents){dot(x,y,r,'#ff693432');ctx.strokeStyle='#ff9365';ctx.stroke()}
  if(!worldArt.preview(ctx,11,f.b[0],f.b[1],55))dot(f.b[0],f.b[1],23,'#68d6d9');ctx.fillStyle='#eaffff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('基地 '+f.b[2]+'/5',f.b[0],f.b[1]-30);
- if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0','0.21.1','0.21.2','0.21.3','0.21.4','0.22.0','0.22.1','0.22.2','0.22.3','0.23.0','0.23.1','0.23.2','0.23.3','0.24.0','0.25.0','0.25.1','0.26.0','0.26.1','0.26.2','0.27.0','0.27.1','0.28.0','0.29.0','0.29.1','0.30.0','0.30.1'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of f.goals||MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
+ if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0','0.21.1','0.21.2','0.21.3','0.21.4','0.22.0','0.22.1','0.22.2','0.22.3','0.23.0','0.23.1','0.23.2','0.23.3','0.24.0','0.25.0','0.25.1','0.26.0','0.26.1','0.26.2','0.27.0','0.27.1','0.28.0','0.29.0','0.29.1','0.30.0','0.30.1','0.30.2'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of f.goals||MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
  for(const [x,y,v] of f.l)dot(x,y,7+v,'#9effb3');
  for(const [x,y] of f.u)dot(x,y,11,'#a4e9ff');
  const aircraft=(x,y,a,col,id=0)=>{if(worldArt.preview(ctx,id,x,y,40,a+Math.PI/2))return;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-13,-14);ctx.lineTo(-7,0);ctx.lineTo(-13,14);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()};
@@ -2446,7 +2446,7 @@ function traceDraw(){
  $('traceSeek').value=String(traceIndex);$('traceTime').textContent=f.t.toFixed(1)+'s';
  const ev=r.events.filter(e=>e.t<=f.t&&e.t>=f.t-1.5).slice(-1)[0];$('traceEvent').textContent=ev?f.t.toFixed(1)+'s · '+(TRACE_NAMES[ev.type]||ev.type)+(ev.reason?' · '+ev.reason:''):'快照回放（非原始录像）'+(r.storageReduced?' · 已压缩':'');
 }
-const TRACE_NAMES={zenith_medal:'神域勋章',zenith_challenge:'神域精通',zenith_diamond:'神域蓝钻',zenith_launch:'天门开启',zenith_counter:'天门反击',zenith_miss:'错失反制',zenith_step:'神域连携',zenith_gemroute:'蓝钻航道',zenith_siege:'光炮攻城',zenith_return:'圣火归来',zenith_flare:'日耀',zenith_lance:'光枪突刺',zenith_sword:'剑印出鞘',zenith_carry:'接过剑印',zenith_repel:'破阵反制',zenith_strike:'击穿护甲',zenith_perfect:'连续反制',zenith_pair:'双机合剑',zenith_repair:'圣剑修复',zenith_drop:'掉落剑印',zenith_final:'苍穹决战',zenith_open:'王座暴露',zenith_distress:'紧急拦截',zenith_save:'救援成功',zenith_breach:'救援失手',zenith_shatter:'崩解',zenith_feather:'羽弹齐射',zenith_form:'光翼集结',zenith_cover:'援军穿阵',orbit_slice:'蓝侧破甲',orbit_eclipse:'日全食',orbit_scatter:'日冕散射',orbit_script:'星阵成形',orbit_sling:'陨石甩击',orbit_impact:'星轨命中',orbit_surge:'双环贯穿',orbit_nova:'碎星连爆',orbit_ray:'折光反射',orbit_cloak:'月影伏击',orbit_sync:'双星合击',orbit_hot:'变轨反制',
+const TRACE_NAMES={zenith_wing:'折翼',zenith_split:'半冠共鸣',zenith_comet:'陨星',zenith_defend:'截星',zenith_guard:'破枪盾',zenith_burn:'防线过载',zenith_charge:'十星聚能',zenith_echo:'神域回响',zenith_cross:'交叉火力',zenith_absorb:'圣火吸收',zenith_wave:'圣火还击',zenith_eruption:'圣火迸发',zenith_medal:'神域勋章',zenith_challenge:'神域精通',zenith_diamond:'神域蓝钻',zenith_launch:'天门开启',zenith_counter:'天门反击',zenith_miss:'错失反制',zenith_step:'神域连携',zenith_gemroute:'蓝钻航道',zenith_siege:'光炮攻城',zenith_return:'圣火归来',zenith_flare:'日耀',zenith_lance:'光枪突刺',zenith_sword:'剑印出鞘',zenith_carry:'接过剑印',zenith_repel:'破阵反制',zenith_strike:'击穿护甲',zenith_perfect:'连续反制',zenith_pair:'双机合剑',zenith_repair:'圣剑修复',zenith_drop:'掉落剑印',zenith_final:'苍穹决战',zenith_open:'王座暴露',zenith_distress:'紧急拦截',zenith_save:'救援成功',zenith_breach:'救援失手',zenith_shatter:'崩解',zenith_feather:'羽弹齐射',zenith_form:'光翼集结',zenith_cover:'援军穿阵',orbit_slice:'蓝侧破甲',orbit_eclipse:'日全食',orbit_scatter:'日冕散射',orbit_script:'星阵成形',orbit_sling:'陨石甩击',orbit_impact:'星轨命中',orbit_surge:'双环贯穿',orbit_nova:'碎星连爆',orbit_ray:'折光反射',orbit_cloak:'月影伏击',orbit_sync:'双星合击',orbit_hot:'变轨反制',
 orbit_mixed:'月影引燃',orbit_medal:'星云勋章',orbit_challenge:'星云精通',orbit_diamond:'星云蓝钻',orbit_launch:'星轨开启',orbit_counter:'星轨反制',orbit_miss:'错过星轨',orbit_siege:'边境攻城',orbit_step:'星轨接续',orbit_return:'彗星反击',orbit_link:'伴星入轨',orbit_catch:'星链拦截',orbit_flash:'星链齐射',orbit_blade:'环刃出击',orbit_sun:'日冕爆发',orbit_final:'日蚀决战',orbit_moon:'月影反射',orbit_repel:'星核反制',orbit_perfect:'无伤反制',orbit_wings:'双翼崩解',orbit_distress:'紧急拦截',orbit_open:'核心暴露',orbit_save:'救援成功',orbit_breach:'反击失手',orbit_strike:'击穿装甲',forge_claw:'磁钳合拢',forge_hand:'时针扫掠',forge_final:'终局挑战',forge_rewind:'蓝核修城',forge_repel:'打回磁核或停针',forge_perfect:'无伤反制',forge_overload:'双钳超载',forge_distress:'紧急拦截',forge_open:'核心暴露',forge_save:'救援成功',forge_breach:'反击失手',forge_strike:'击穿装甲',forge_medal:'机械勋章',forge_challenge:'机械精通',forge_diamond:'机械蓝钻',forge_launch:'机关就绪',forge_counter:'机械反制',forge_miss:'错过窗口',forge_siege:'机械攻城',forge_step:'机关联动',forge_return:'磁芯反击',forge_load:'机芯充能',forge_drive:'双态驱动',forge_expire:'机芯冷却',neon_pair:'连续反制',neon_rail:'追光冲环',neon_rail_miss:'错过金环',neon_wing:'追光飞翼待结算',neon_arc_repair:'并网修复',neon_turbo:'双旗超频',neon_decoy:'击破幻影',neon_pass:'冲线超车',neon_repair:'返程修复',neon_reverse:'电弧返程',neon_charge:'全城汇能',neon_medal:'霓虹勋章',neon_challenge:'霓虹精通',neon_diamond:'霓虹蓝钻',neon_launch:'街区挑战',neon_siege:'攻城夹击',neon_miss:'挑战失手',neon_delivery:'送达',neon_tail:'追上尾灯',neon_car:'拦截飞车',neon_grid:'电网短接',neon_stamp:'冲闸成功',neon_jump:'空中接力',neon_line:'冲线',neon_arc:'双城通电',neon_roof:'天台飞跃',neon_sos:'紧急救援',neon_rescue:'拦截成功',neon_roof_repair:'天台救援',neon_gate:'金闸开启',neon_ring:'断电圈',neon_flag:'低空夺旗',neon_catch:'接电成功',neon_final:'终局',neon_light:'打断成功',neon_exposed:'反击窗口',neon_strike:'击穿装甲',neon_blackout:'城区断电',neon_pursuit:'追击炮',neon_perfect:'无伤连击',neon_charge:'回电速射',tide_last:'最后一击',tide_verdict:'终局反击',tide_overload:'王座过载',tide_pilot:'低空领航',tide_salvo:'敌军伏击',tide_repel:'化解伏击',tide_volley:'伏击齐射',tide_rescue:'潮珠回护',tide_eel:'电鳐蓄力',tide_current:'过载反击',tide_hot_shell:'带电贝门',tide_discharge:'电流爆发',tide_grab:'深渊缠绕',tide_release:'潜艇脱险',tide_crush:'触腕收紧',tide_parry:'迎枪反制',tide_cascade:'双珠反击',tide_rebound:'震波蓄力',tide_quake:'反震',tide_pearl:'夺取潮珠',tide_hunt:'猎鲨锁定',tide_bite:'猎鲨扑击',tide_evade:'冲刺驱鲨',tide_diamond:'蓝钻达成',tide_open:'潮汐反击',tide_anchor:'金锚浮现',tide_lock:'骑士锁定',tide_snare:'诱撞成功',tide_crest:'潮墙来袭',tide_gap:'穿越潮隙',tide_drain:'虹吸启动',tide_cut:'虹吸切断',tide_dual_cut:'双链尽断',tide_leak:'虹吸突破',tide_riposte:'破甲首击',tide_flank:'侧翼蓄能',tide_defuse:'侧炮解除',tide_flank_shot:'侧炮开火',tide_sonar:'声呐震慑',tide_mine:'水母雷来袭',tide_safe:'排雷成功',tide_burst:'水母雷引爆',tide_siege:'海沟攻城',tide_chain:'连锁引爆',tide_wall:'逆流潮墙',tide_bridge:'双塔共鸣',tide_stream:'乘潮连环',tide_aim:'响锚',tide_feint:'诱刺',tide_breach:'破防',tide_listen:'声呐就绪',tide_vault:'宝箱到港',tide_sail:'潜艇出发',tide_pass:'引航成功',tide_gate:'穿过贝门',tide_seal:'封箱',tide_medal:'深海勋章',tide_challenge:'深海精通',sand_twilight:'双日来袭',sand_siege:'金甲攻城',sand_disarm:'任务破甲',sand_rescue:'修复弱塔',sand_medal:'沙海勋章',sand_front:'沙暴预警',sand_clear:'冲刺消暴',sand_breach:'沙暴袭城',sand_fast_clear:'抢先清场',sand_bait:'诱刺开始',sand_pin:'尾刺锁定',sand_fracture:'巨蝎破甲',sand_claws:'巨钳夹击',sand_gust:'风带冲刺',sand_chain:'沙海接力',sand_mirror:'镜盾反弹',sand_focus:'折光聚能',sand_fairwind:'商队扬帆',sand_den:'借刺破巢',sand_rays:'日芒预警',sand_sunrise:'日核降临',sand_impact:'日核坠落',sand_intercept:'截获日核',sand_open:'反击窗口',sand_riposte:'破甲首击',lava_cover:'进攻护盾',lava_return:'地火反射',lava_sweep:'突围清场',lava_burst:'蓝焰引爆',lava_rush:'矿车突围',lava_core:'碎甲爆发',lava_fuse:'引信连爆',lava_ambush:'锁钳伏击',lava_defuse:'拆雷',lava_mine_hit:'红雷命中',lava_express:'接力交付',lava_gate:'电弧双环',lava_gate_burst:'电弧放电',lava_release:'锁钳解除',lava_clamp:'矿车锁钳',lava_clamp_hit:'锁钳合拢',lava_arc:'轨道反击',lava_chase:'连招预警',lava_chase_hit:'连招命中',lava_riposte:'破招反击',lava_service:'矿车修复',lava_seal:'熔断预警',lava_seal_hit:'熔断命中',lava_scorch:'灼印',lava_chain_end:'连携中断',lava_perfect:'完美反击',lava_front:'熔浪横扫',lava_flow:'地火倒灌',lava_quench:'逆流护盾',lava_breach:'地火抵达',lava_warn:'喷流预警',lava_master:'熔岩勋章',lava_pulse:'穿带冲能',lava_warning:'首领预警',lava_counter:'破招成功',lava_rebirth:'凤凰涅槃',raid_cut:'打断震波',raid_charge:'震波预警',cross_lock:'夹击预警',cross_stop:'夹击解除',guard_lock:'护翼攻城',battery_cut:'攻城中断',guard_salvo:'护翼齐射',wing_charge:'翼炮蓄力',wing_stop:'翼炮中断',wing_evade:'飞越震波',wing_hit:'震波受击',armor_ready:'战术恢复',jade_arm:'合击装填',jade_buried:'悬岛压制',jade_escort:'护航机群',jade_sweep:'散射横扫',jade_boost:'应急侧推',jade_patch:'应急抢修',jade_riposte:'散弹反击',jade_salvage:'收集零件',jade_final_echo:'最后回援',jade_volley_save:'前哨反击',jade_radar:'预判俯冲',jade_drone:'拦截护航机',jade_wave:'编队抵达',jade_record:'开始录制',jade_replay:'时空回放',jade_recall:'僚机回援',jade_cross:'时空合击',jade_break:'外环击破',jade_steer:'母舰转向',jade_evade:'母舰规避',jade_repair:'修复部件',jade_collapse:'连锁破坏',jade_link:'管线过载',jade_rival:'赤隼交锋',jade_save:'保卫前哨',jade_reflect:'镜盾反击',jade_island:'悬岛抵达',jade_duel:'首领转阶段',jade_wing:'翼炮击毁',jade_volley:'翼炮齐射',jade_echo_break:'合击震荡',jade_capture:'缴获武器',jade_counter:'母舰反击',jade_aid:'时空支援',jade_breach:'船体暴露',line_cut:'冲刺断线',tower_pair:'双塔保卫成功',tower_lock:'炮台被锁定',relay_start:'空中接力',relay_pass:'接力穿环',relay_finish:'接力完成',relay_bolt:'接力放电',relay_miss:'接力结束',flight_upgrade:'火力进阶',sky_drop:'空投降落',sky_claim:'领取空投',arc_burst:'连锁反击',arc_catch:'冲刺吸弹',freeze_release:'冷冻脉冲释放',freeze_expire:'冷冻储能消散',upgrade_offer:'波间强化选项',upgrade_pick:'获得强化',chain_blast:'能量砖连锁',elite_arrive:'补给机出现',elite_down:'补给机击落',elite_escape:'补给机离场',storm_phase:'电磁风暴',duo_resonance:'双机共振',medals:'战斗勋章',power_drop:'战术道具出现',power_pickup:'争夺道具',power_expire:'战术道具消失',heavy_intercept:'重炮弹削甲',beacon_capture:'控制信标',cargo_pickup:'取得补给',cargo_deliver:'补给送达',generator_destroy:'设施摧毁',escort_arrive:'护航抵达',ally_defense:'僚机护卫拦截',ally_shot:'僚机开火',ally_kill:'僚机击落',ally_damage:'僚机受伤',ally_down:'僚机撤离',ally_respawn:'僚机返场',ace_guard_block:'王牌装甲抵挡',ace_phase:'王牌阶段',ace_open:'反击窗口',blockade_cross:'飞越封锁',mission_start:'关卡开始',escort_arrived:'运输核心抵达',shield_break:'护盾击破',ace_burst:'王牌扇形攻击',ace_down:'王牌击落',enemy_spawn:'敌机入场',wave_start:'波次开始',kill_streak:'连续击落奖励',flight_input:'飞越按钮触发',flight_denied:'飞越冷却中',aim_release:'敌机锁定后开火',aim_assist:'辅助瞄准',base_alert:'基地锁定预警',base_shield:'基地护盾抵挡',wave_supply:'波次补给',turret_defense:'炮塔拦截射击',route:'敌机规划路线',aim_cancel:'敌机取消瞄准',start:'开始战斗',finish:'战斗结束',shot:'开火',enemy_shot:'敌机开火',aim:'敌机瞄准',hit:'命中敌机',damage:'战机受伤',base_damage:'基地受损',kill:'击落敌机',intercept:'拦截炮弹',reflect:'炮弹反弹',wall_hit:'击中墙体',pickup:'拾取能量',pickup_expire:'能量消失',dash:'冲刺',flyover:'飞越',land:'降落',heal:'战机回血',repair:'基地修复',turret:'部署炮塔',skill_attempt:'尝试使用技能',wave_clear:'波次完成',pause:'暂停',resume:'继续'};
 function traceSelect(id){
  const all=[...(recording?[recording]:[]),...traceHistory.filter(r=>r.id!==recording?.id)];traceView=all.find(r=>r.id===id)||all[0]||null;tracePlaying=false;$('tracePlay').textContent='播放';traceIndex=0;$('traceSeek').max=String(Math.max(0,(traceView?.frames.length||1)-1));$('traceSeek').disabled=!traceView;$('traceExport').disabled=!traceView;$('tracePlay').disabled=!traceView;
@@ -16252,35 +16252,35 @@ const zenith=(()=>{
  // The final ascent. A checkpoint always advances the story. Its short
  // counterattack can protect the base and earn an optional distinction.
  const encounters=[
-  ['天门试炼','低空取火 · 选金门护城或冲蓝门出击','FL-MFLX-FML','q',
+  ['天门试炼','金门护城 · 冲蓝门反攻 · 换门兼得','FL-MFLX-FML','q',
    [['T',317,218,0],['T',604,112,3],['T',311,128,6],['T',610,229,8]],
    ['开天者',2,'穿过两座天门'],['四门齐开','穿过全部四座天门',4],['冲过三次蓝门',3]],
-  ['光翼远征','升空接住光翼 · 降落召唤俯冲','LF-XMFL-LMFX','q',
+  ['光翼远征','接翼俯冲 · 后两轮可冲蓝翼夹击','LF-XMFL-LMFX','q',
    [['R',606,240,0],['R',319,111,3],['R',596,128,6],['R',316,242,9]],
-   ['翼骑兵',2,'引导两次俯冲'],['光翼归队','引导全部四次俯冲',4],['冲刺落地两次',2]],
-  ['神殿双柱','射断红柱 · 反向冲刺撞断金柱','LMFX-MFLX-LF','q',
+   ['翼骑兵',2,'引导两次俯冲'],['光翼归队','引导全部四次俯冲',4],['后两轮都冲蓝翼',2]],
+  ['神殿双柱','射断红柱挡炮 · 双冲碎柱反击','LMFX-MFLX-LF','q',
    [['D',312,124,0],['D',606,219,3],['D',326,242,6],['D',610,118,9]],
    ['断柱者',2,'推倒两对神柱'],['倾覆神殿','推倒全部四对神柱',4],['双柱都冲撞两次',2]],
-  ['圣火归途','低空接火 · 带火挡弹送回祭坛','MFL-XLMF-LFX','q',
+  ['圣火归途','接火吸弹 · 金坛修城或冲蓝坛齐射','MFL-XLMF-LFX','q',
    [['T',604,116,0],['T',310,237,3],['T',604,228,6],['T',312,120,9]],
    ['执炬人',2,'护送圣火两次'],['圣火不熄','护送圣火全部四次',4],['冲进蓝坛两次',2]],
-  ['曙光使者','射断光枪或低冲枪尖 · 破翼后集火','F-MLFX-MFL','q',
-   [['D',315,151,0],['T',602,222,3],['D',481,133,6]],
+  ['曙光使者','射断或冲回金枪 · 先破枪盾再反击','FL-MXF','q',
+   [['D',315,151,0],['T',602,222,2],['D',481,133,4]],
    ['逆光先锋',2,'截断两柄光枪'],['折翼猎手','二阶段连破双枪',1],['冲折终枪·等钻亮',1]],
-  ['群星共鸣','低空奏响三钟 · 连冲触发共鸣','FL-XMFL-LMFX','q',
+  ['群星共鸣','三钟先缓后急 · 末轮蓝钟可回旋','FL-XMFL-LMFX','q',
    [['C',317,235,0],['C',609,115,3],['C',313,118,6],['C',608,244,9]],
-   ['击钟人',2,'奏响两组三钟'],['万籁齐鸣','奏响全部四组三钟',4],['连续冲响三钟两次',2]],
-  ['天穹长桥','升空过断桥 · 落地斩断桥头锁','XLFM-FLX-MFLX','q',
+   ['击钟人',2,'奏响两组三钟'],['万籁齐鸣','奏响全部四组三钟',4],['连续冲响三钟三组',3]],
+  ['天穹长桥','升空过桥 · 射锁架盾或撞锁反击','XLFM-FLX-MFLX','q',
    [['R',601,114,0],['R',323,228,3],['R',615,239,6],['R',310,122,9]],
    ['凌空飞骑',2,'攻克两座长桥'],['天堑飞渡','攻克全部四座长桥',4],['三次冲断桥头锁',3]],
-  ['日月同辉','低空藏月 · 借月盾反击太阳','MLFX-LXMF-LMX','q',
+  ['日月同辉','低空入月镜 · 镜中射日或停火冲日','MLFX-LXMF-LMX','q',
    [['T',316,121,0],['T',609,227,3],['T',316,241,6],['T',608,117,9]],
    ['日月行者',2,'化解日照两次'],['双曜同天','化解全部四次日照',4],['停火冲日两次',2]],
-  ['终焉回响','天门、双柱、长桥、日月 · 夺剑破阵','MFLX-LMFX-MLFX','q',
+  ['终焉回响','连破四阵助威 · 带剑冲冠获援军','MFLX-LMFX-MLFX','q',
    [['T',602,235,0],['D',321,214,2],['R',596,111,5],['T',318,122,8],['T',610,174,11]],
    ['破阵先锋',3,'击破三阵'],['百战飞将','破尽全部五阵',5],['冲刺破阵三次',3]],
-  ['苍穹之主','低空接住剑印 · 带剑撞入王冠','LM-FXL-MFL','q',
-   [['D',609,123,0],['T',325,196,3],['D',534,226,6]],
+  ['苍穹之主','接剑断翼 · 合冠截星 · 十星决胜','LM-XFL','q',
+   [['D',609,123,0],['T',325,196,2],['D',534,226,4]],
    ['天穹守望',3,'护送三枚剑印'],['天门无双','三阶段连送双剑',1],['等钻亮后冲破王冠',1]]
  ];
  encounters.forEach(([name,tip,pat,mods,sites],i)=>Object.assign(LEVELS[90+i],{name,tip,n:pat.length*5,mods,
@@ -16345,12 +16345,189 @@ const zenith=(()=>{
  const works=(()=>{
   const gate=1,wing=2,pillar=3,torch=4,chime=5,bridge=6,eclipse=7,sword=8,spear=9;
   const names=['','gate','wing','pillar','torch','chime','bridge','eclipse','sword','spear'];
-  const lesson=['',['低空金门 / ◆ 冲蓝门'],['升空接翼','落地俯冲'],['射击或冲撞红柱','反冲金柱'],['低空接火','落金坛 / ◆ 冲蓝坛'],
+  const lesson=['',['低空金门 / ◆ 冲蓝门'],['升空接翼','落地俯冲'],['射击或冲撞红柱','反冲金柱'],['低空接火','吸弹回金坛 / ◆ 冲蓝坛'],
    ['低空击钟 Ⅰ','低空击钟 Ⅱ','低空击钟 Ⅲ'],['飞越桥心','落地射锁或冲撞'],['低空藏月','射日或停火冲日'],['低空接剑','带剑冲冠'],['射击或冲撞天矛']];
   const palette=['','#ffdd86','#9bfaff','#ff9c74','#ffb76e','#f4c4ff','#95ecff','#aec5ff','#ffe278','#ff9671'];
   const ice='#7cf2ff',red='#ff6559',gold='#ffd37b',mint='#91ffcf',ink='#181432',paper='#fffde3',blue='#2686ff',tau=2*Math.PI;
-  const keys='kind start end slot step hits side high heavy ax ay bx by chain owner caught'.split(' ');
+  const keys='kind start end slot step hits side high heavy ax ay bx by chain owner caught fMask fTime fX fY fEnd fBlue fAmmo fMax fNext fFlash fHitX fHitY effect path door verses due ex ey cx cy lit combo power mx my'.split(' ');
   let s;
+  // Echoes are rewards. The ordinary task and the campaign never wait
+  // for a dive, a falling column, a mirror shot or a bridge to finish.
+  const echoes=(()=>{
+   const goldDoor=1,blueDoor=2,escort=3,dive=4,ruin=5,peal=6,span=7,refract=8,returning=9,echoBlade=10;
+   const effects=['','gold','blue','escort','dive','pillar','chord','span','mirror','break_sun','blade'];
+   const length=[0,.83,.82,1.14,.71,8.42,.8,6.22,.42,.73,1.32];
+   const valid=(v,int)=>int(v.effect,10)&&int(v.path,1)&&int(v.door,2)&&int(v.verses,4)&&int(v.due,3)&&
+    Math.max(v.ex,v.cx,v.mx)<=W&&Math.max(v.ey,v.cy,v.my)<=H&&int(v.combo,1)&&int(v.power,3)&&
+    (!v.effect||[0,91,91,92,92,93,96,97,98,98,99][v.effect]===level)&&(!v.path||level===96)&&(!v.door||level===91)&&(!v.verses||level===99);
+   const record=(kind,count)=>traceEvent('zenith_echo',{stage:s.slot+1,kind,count});
+   function glow(effect,x,y,a,b,combo=0){
+    Object.assign(s,{effect,ex:x,ey:y,cx:a,cy:b,lit:time,combo:+combo,due:0,power:0})
+   }
+   function bellAt(slot,i,side,high,bend=false){
+    const near=high?137:233,far=high?237:135;
+    if(slot<2)return {x:468+side*(i-1)*113,y:i===1?near:far};
+    // The third phrase runs straight through on shorter intervals. In
+    // the fourth, the low blue branch folds back toward the first bell.
+    const [x,y]=slot===2?[[-115,211],[0,175],[116,201]][i]:
+     (bend?[[-98,142],[-42,245],[-134,160]]:[[-98,142],[29,142],[103,241]])[i];
+    return {x:468+side*x,y}
+   }
+   function adapt(z){
+    if(level===92&&z.slot>=2&&z.kind===wing){
+     const q={x:468+z.side*47,y:z.ay<180?128:250,r:27,action:'dash'};
+     if(z.step)z.express=q;else z.preview=q
+    }
+    if(level===96&&z.kind===chime){
+     const at=i=>bellAt(z.slot,i,z.side,z.ay<180,!!s.path);
+     Object.assign(z,at(z.step));z.at=Array.from({length:3},(_,i)=>at(i));
+     z.next=z.step<2?at(z.step+1):null;
+     if(z.slot===3&&z.step===1)z.express={...bellAt(3,1,z.side,false,true),r:27,action:'dash'};
+     z.folded=!!s.path
+    }
+    if(level===98&&z.kind===eclipse&&z.step)z.mirror={x:z.bx,y:z.by,r:43};
+    if(level===99&&z.kind===sword)z.verses=s.verses;
+    return z
+   }
+   function line(z){
+    if(level===91&&z.kind===gate&&s.door)return s.door===1?'换蓝门合击 / 金门护城':'换金门共盾 / 冲蓝门';
+    if(level===92&&z.kind===wing&&z.express)return '落地护航 / 冲蓝翼夹击';
+    if(level===96&&z.kind===chime){
+     if(z.slot===2)return ['预备 · 直线三钟','快拍 · 追钟','快拍 · 尾钟'][z.step];
+     if(z.slot===3)return ['回旋 · 首钟','击金钟或冲蓝钟','回旋 · 尾钟'][z.step]
+    }
+    if(level===97&&z.kind===bridge&&z.step)return '射锁架盾 / 撞锁反击';
+    if(z.mirror)return '镜中射日 ×'+Math.ceil(z.hits/2)+' / ◆ 停火冲日';
+    if(z.verses)return z.step?'冲冠 · 回响 ×'+z.verses:'低空接剑 · 回响 ×'+z.verses;
+    return ''
+   }
+   function beat(z){
+    if(z.kind!==chime||z.slot<2)return 0;
+    if(z.slot===2)return z.step?1.46:1.63;
+    return z.step?(z.fast?2.12:1.79):2.32
+   }
+   function step(z){
+    if(z.kind===chime&&z.fast){s.path=1;record('reprise',1)}
+    if(level===99&&z.kind===sword&&s.verses){
+     s.end+=s.verses*.12;
+     guardBases(1.76+s.verses*.2)
+    }
+   }
+   function award(z,v,boost){
+    if(z.bonus||level===94)return;
+    if(level===99){
+     if(z.kind!==sword){
+      s.verses=Math.min(4,s.verses+1);record('memory',s.verses);
+      if(s.verses===4){
+       guardBases(4.6);floatText(base,'四阵齐鸣 · 共盾',ice);record('resonance',4)
+      }
+      return
+     }
+     if(s.verses){
+      glow(echoBlade,z.x,z.y,base.x,base.y,s.verses===4);
+      guardBases(2.57+.38*s.verses);twinGuns(v,3.44+s.verses*.46);
+      s.due=Math.ceil(s.verses/2);record('blade',s.verses)
+     }
+     return
+    }
+    if(z.kind===gate){
+     const door=z.fast?2:1,change=s.door&&s.door!==door;
+     glow(z.fast?blueDoor:goldDoor,z.ax,z.ay,z.x,z.y,change);
+     if(change){
+      if(z.fast)guardBases(3.89);else s.due=1;
+      floatText(z,z.fast?'换门 · 共盾':'换门 · 合击',paper);record('switch',door)
+     }
+     s.door=door
+    }else if(z.kind===wing){
+     if(z.fast){glow(dive,z.x,z.y,z.x,73);s.due=2;record('dive',2)}
+     else{
+      glow(escort,z.bx,z.by,z.x,z.y);
+      if(z.slot>=2){guardBases(3.84);record('escort',1)}
+     }
+    }else if(z.kind===pillar){
+     const smash=z.chain&&boost;glow(ruin,z.bx,z.by,z.x,z.y,smash);
+     if(smash)s.due=1;
+     record(smash?'smash':'fall',1)
+    }else if(z.kind===chime){
+     glow(peal,z.x,z.y,z.bx,z.by,s.path);
+     if(s.path){s.due=2;record('chord',2)}
+     else if(z.slot===3)guardBases(4.06);
+     if(z.slot===2&&z.chain&&boost){s.due=1;record('tempo',1)}
+    }else if(z.kind===bridge){
+     glow(span,z.ax,z.ay,z.x,z.y,boost);s.mx=z.bx;s.my=z.by;
+     if(boost)s.due=1;
+     record(boost?'ram':'bridge',1)
+    }else if(z.kind===eclipse){
+     if(z.refracted){
+      guardBases(3.16);record('capture',1)
+     }else{
+      glow(returning,z.bx,z.by,z.x,z.y,boost);
+      if(boost&&ceaseFire(v)){s.due=1;record('flare',1)}
+     }
+    }
+    if(quietSignals.matches)return;
+    if(z.fast&&z.kind===wing||s.effect===peal&&s.combo)burst(z.x,z.y,ice,9)
+   }
+   // Only the beam crossing the fallen columns can be canceled. Consume
+   // the rest of the barricade to break one committed siege lock.
+   function checkBattery(){
+    if(s.effect!==ruin||s.combo||s.power===3||!live())return;
+    const a={x:s.ex,y:s.ey},c={x:s.cx,y:s.cy};
+    for(const e of foes)if(e.special==='M'&&e.lock&&e.lock.at>time&&e.lock.at-time<1.79&&
+     crosses(a,c,e,e.lock,13)){
+     s.power=3;e.aim=0;e.lock=null;e.specialAt=time+4.55;
+     burst(e.x,e.y,gold,7);floatText(e,'倒柱挡炮',paper);record('ruin_siege',1);break
+    }
+   }
+   function update(){
+    if(level===93)checkBattery();
+    if(!s.due)return;
+    const age=time-s.lit;
+    if(age>4.55){s.due=0;return}
+    // Preserve the attack until the next vanguard arrives, including
+    // checkpoint clears in the quiet interval between waves.
+    if(age<.33||!foes.some(e=>!e.ace&&e.hp>0&&e.y>30))return;
+    const count=s.due,origin={x:s.cx,y:s.cy};s.due=0;
+    const target=foes.filter(e=>!e.ace&&e.hp>0).sort((a,b)=>(b.lock?1:0)-(a.lock?1:0)||d(a,origin)-d(b,origin))[0];
+    if(s.effect===dive){
+     s.cx=clamp(target.x,0,W);s.cy=clamp(target.y,0,H);s.lit=time;
+     origin.x=s.cx;origin.y=s.cy
+    }
+    record(effects[s.effect]+'_hit',count);
+    arcBurst(origin,count,'zenith')
+   }
+   const live=()=>s.effect&&time>=s.lit&&time-s.lit<(s.effect===span&&s.combo?1.44:length[s.effect]);
+   function crosses(a,c,b,before,r){
+    const orient=(q,t,h)=>(t.x-q.x)*(h.y-q.y)-(t.y-q.y)*(h.x-q.x);
+    return orient(a,c,b)*orient(a,c,before)<0&&orient(before,b,a)*orient(before,b,c)<0||
+     segmentHit(a.x,a.y,c.x,c.y,b,r)||segmentHit(a.x,a.y,c.x,c.y,before,r)||
+     segmentHit(before.x,before.y,b.x,b.y,a,r)||segmentHit(before.x,before.y,b.x,b.y,c,r)
+   }
+   function block(b,ox,oy){
+    if(b.team!=='enemy'||b.life<=0||b.alt||b.heavy||!live()||s.power>=3)return false;
+    if(s.effect!==span&&!(s.effect===ruin&&!s.combo))return false;
+    const a={x:s.ex,y:s.ey},c={x:s.cx,y:s.cy},before={x:ox,y:oy},r=13+b.r;
+    if(s.effect===span){
+     const m={x:s.mx,y:s.my};
+     if(!crosses(a,m,b,before,r)&&!crosses(m,c,b,before,r))return false
+    }else if(!crosses(a,c,b,before,r))return false;
+    s.power++;burst(b.x,b.y,ice,5);record(s.effect===span?'bridge_block':'ruin_block',s.power);return true
+   }
+   function reflect(b,ox,oy,z){
+    if(!z.mirror||b.alt||b.heavy||time-z.start<.13)return false;
+    const v=b.remote&&ally?ally:p;
+    if(v.hp<=0||v.alt||d(v,z.mirror)>z.mirror.r||d({x:ox,y:oy},v)>51)return false;
+    // The moon bends shots aimed toward the sun. Firing back out of
+    // the aperture at ordinary aircraft never spends a reflection.
+    const ux=b.x-ox,uy=b.y-oy,dx=z.x-v.x,dy=z.y-v.y;
+    const mag=Math.hypot(ux,uy)*Math.hypot(dx,dy);
+    if(!mag||ux*dx+uy*dy<mag*.82)return false;
+    glow(refract,z.bx,z.by,z.x,z.y);
+    record('refract',1);burst(z.x,z.y,ice,6);return true
+   }
+   return {valid,adapt,line,beat,step,award,update,block,reflect,live,length,
+    goldDoor,blueDoor,escort,dive,ruin,peal,span,refract,returning,echoBlade}
+  })();
   function init(){
    while(attackPlan.length<waveCount())attackPlan.push(attackPlan[(level+attackPlan.length)%3].slice().reverse());
    s=Object.fromEntries(keys.map(k=>[k,0]))
@@ -16361,8 +16538,14 @@ const zenith=(()=>{
    if(!Array.isArray(a)||a.length!==keys.length||!a.every(x=>Number.isFinite(x)&&x>=0&&x<1e6))return false;
    const v=Object.fromEntries(keys.map((k,i)=>[k,a[i]]));
    const int=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+   if(!echoes.valid(v,int))return false;
    if(!int(v.kind,9)||!int(v.slot,missionObjects.length-1)||!int(v.hits,3)||!int(v.step,2)||!int(v.owner,2)||!int(v.caught,3)||
       ![v.side,v.high,v.heavy,v.chain].every(k=>int(k,1)))return false;
+   if(!int(v.fMask,7)||!int(v.fAmmo,4)||!int(v.fMax,3)||!int(v.fBlue,1)||
+    v.fAmmo>v.fMax+v.fBlue||v.fX>W||v.fY>H||v.fHitX>W||v.fHitY>H||
+    (v.fTime?(!v.fMax||Math.abs(v.fEnd-v.fTime-6)>.011||v.fNext<v.fTime||v.fNext>v.fEnd+.25||v.fFlash>v.fNext):
+     (v.fEnd||v.fBlue||v.fMax||v.fAmmo||v.fNext||v.fFlash||v.fHitX||v.fHitY||v.fX||v.fY))||
+    level!==94&&(v.fMask||v.fTime))return false;
    if([v.ax,v.bx].some(x=>x>W)||[v.ay,v.by].some(y=>y>H))return false;
    if(v.kind&&(bossStage()||v.end<=v.start||v.end-v.start>5+1e-7||v.step>=lesson[v.kind].length||
       v.kind!==spear&&v.kind!==trial(v.slot)||!!v.hits!==!!hasTarget(v.kind,v.step)||
@@ -16408,6 +16591,7 @@ const zenith=(()=>{
     if(o.type==='T'&&base.hp<5){base.hp++;floatText(base,'光翼修复 +1',mint)}
     return
    }
+   if(level===96)s.path=0;
    const kind=trial(o.i),span=[0,2.86,2.82,3.36,2.65,3.32,2.71,2.61,2.84][kind];
    Object.assign(s,{kind,start:time,end:time+span+(o.i?0:.51),slot:o.i,step:0,hits:kind===pillar?3:0,
     side:+(o.x<468),high:+flip(o.i),heavy:+(o.i>=2||o.i===1&&[97,98].includes(level)),ax:o.x,ay:o.y,bx:o.x,by:o.y,chain:1,owner:0,caught:0});
@@ -16442,10 +16626,11 @@ const zenith=(()=>{
     if(!step){action='fire';r=27;next={x:468-side*101,y:near}}
     else action='dash'
    }else if(kind===torch){
-    if(!step){
-     x-=side*(54-34*drift);y=near+sign*14*drift;next={x:468,y:276}
-    }else{
-     y=276;r=38;express={x:468+side*114,y:241,r:25,action:'dash'}
+    const altar={x:468+side*94,y:high?263:137};
+    if(!step){x-=side*(103-11*drift);y=high?122:244;next=altar}
+    else{
+     x=altar.x;y=altar.y;r=33;
+     express={x:468+side*126,y:high?142:248,r:25,action:'dash'}
     }
    }else if(kind===chime){
     x+=side*(step-1)*113;y=step===1?near:far;r=33;
@@ -16464,12 +16649,12 @@ const zenith=(()=>{
    }
    if(owner){
     const v=keeper(owner);
-    if(v.hp>0)shield={x:v.x,y:v.y,r:kind===torch?49:kind===sword?35:44}
+    if(v.hp>0&&(kind!==torch||!v.alt))shield={x:v.x,y:v.y,r:kind===torch?49:kind===sword?35:44}
    }
-   return {kind,start,step,slot,ax,ay,bx,by,x,y,r,hits,side,sign,heavy,t,action,express,next,shield,owner,chain,caught,
-    left:Math.max(0,s.end-time),bonus:kind===spear,last:step===lesson[kind].length-1}
+   return echoes.adapt({kind,start,step,slot,ax,ay,bx,by,x,y,r,hits,side,sign,heavy,t,action,express,next,shield,owner,chain,caught,
+    left:Math.max(0,s.end-time),bonus:kind===spear,last:step===lesson[kind].length-1})
   }
-  function instruction(z){return lesson[z.kind][z.step]}
+  function instruction(z){return echoes.line(z)||lesson[z.kind][z.step]}
   function payoff(o){
    if(bossStage())return o.type==='T'?'光翼庇护':'圣锁已破';
    return instruction(view())
@@ -16477,12 +16662,14 @@ const zenith=(()=>{
   function hint(){
    const z=view();
    if(z){
+    if(z.kind===torch&&z.step)return (z.heavy?'基地−2 · ':'')+'吸弹 '+z.caught+'/3 · 金修城 / ◆ 蓝齐射 '+Math.max(0,furnace.due()-time).toFixed(1)+'秒';
     let note=instruction(z);
-    if(z.hits)note+=' ×'+z.hits;
+    if(z.hits&&!z.mirror)note+=' ×'+z.hits;
     if(!ready()&&!z.bonus){
      if(level===99&&z.last)note='◆ 冲刺破阵 · '+note.replace(' / ◆ 冲蓝门','');
      else if(z.kind===chime&&z.chain||z.kind===pillar&&z.chain)note='◆ 连冲 · '+note;
-     else if(z.kind===wing&&z.last||z.kind===bridge&&z.last)note+=' · ◆ 冲刺'
+     else if(z.kind===wing&&z.express)note='落地护航 / ◆ 冲蓝翼夹击';
+     else if(z.kind===bridge&&z.last)note='射锁架盾 / ◆ 撞锁反击'
     }
     return (z.heavy?'基地−2 · ':'')+note+' '+z.left.toFixed(1)+'秒'
    }
@@ -16494,17 +16681,19 @@ const zenith=(()=>{
    const k=z.kind;
    burst(z.x,z.y,palette[k],12);beep(495+z.step*125,.116,.037,1040);
    if(!z.last){
-    const span=k===chime?1.97:k===bridge||k===eclipse?2.96:k===pillar?2.49:2.63;
+    if(k===torch){s.fMask=0;traceEvent('zenith_cross',{stage:z.slot+1})}
+    const span=k===torch?3.74:k===chime?echoes.beat(z)||1.97:k===bridge||k===eclipse?2.96:k===pillar?2.49:2.63;
     Object.assign(s,{bx:z.x,by:z.y,step:z.step+1,start:time,end:time+span,chain:+(z.chain&&boost),
      hits:hasTarget(k,z.step+1)?3:0,owner:[torch,eclipse,sword].includes(k)?(v===p?1:2):0});
     prime(k);guardBases(k===chime?2.1:1.76);
+    echoes.step(z);
     if(k===chime||k===bridge||k===wing)v.inv=Math.max(v.inv,.88);
     floatText(z,instruction(view()),mint);
     traceEvent('zenith_step',{kind:names[k],stage:z.slot+1});
     return
    }
    s.kind=s.hits=s.owner=0;
-   const special=level===99?boost:k===gate||k===torch?!!z.fast:k===chime||k===pillar?boost&&z.chain:k===eclipse?boost&&ceaseFire(v):boost;
+   const special=k===wing?!!z.fast:level===99?boost:k===gate||k===torch?!!z.fast:k===chime||k===pillar?boost&&z.chain:k===eclipse?boost&&ceaseFire(v):boost;
    if(!z.bonus){
     earn();expert();if(special){gem();traceEvent('zenith_gemroute',{stage:z.slot+1,kind:names[k]})}
     tether.gain(v)
@@ -16512,8 +16701,9 @@ const zenith=(()=>{
    score+=z.bonus?90:135;
    guardBases(z.bonus?1.17:level===99&&k===bridge?3.56:k===gate&&!z.fast?4.21:k===torch||k===chime?3.34:2.57);
    twinGuns(v,z.bonus?1.76:3.44);v.inv=Math.max(v.inv,1.16);
+   echoes.award(z,v,boost);
    traceEvent('zenith_counter',{stage:z.slot+1,kind:names[k]});
-   if(base.hp<5&&(k===torch||k===gate&&!z.fast||k===chime||level===99&&k===bridge||special&&base.hp<=2)){
+   if(base.hp<5&&(k===torch&&!z.fast||k===gate&&!z.fast||k===chime||level===99&&k===bridge||special&&base.hp<=2)){
     base.hp++;floatText(base,k===torch?'圣火归位 +1':'圣光修复 +1',mint)
    }
    const radius=k===spear?131:k===chime||k===sword?330:k===pillar||k===bridge?258:214;
@@ -16521,22 +16711,30 @@ const zenith=(()=>{
    for(const e of foes)if(!e.ace&&(d(e,z)<radius||!z.bonus&&e.cover&&z.slot<2)){
     e.aim=e.shield=0;e.lock=null;e.frozen=z.bonus?1:1.73;e.specialAt=time+e.frozen+.75
    }
-   if(k===wing||k===sword||k===eclipse||k===gate&&z.fast||k===pillar||k===torch&&z.caught){
+   if(k===torch&&z.caught){furnace.light(z);return}
+   if(k===wing||k===sword||k===eclipse||k===gate&&z.fast||k===pillar){
     traceEvent('zenith_return',{kind:names[k]});
-    arcBurst(z,k===torch?z.caught:k===sword?4:special?3:2,k===gate?'gate':'zenith')
+    arcBurst(z,k===sword?4:special?3:2,k===gate?'gate':'zenith')
    }else floatText(z,['','金门 · 共盾','','','圣火归位','三钟 · 止战','桥锁击破','','','天矛拦截'][k],mint)
   }
   function intercept(b,ox,oy){
+   if(echoes.block(b,ox,oy))return true;
    if(!s.kind||b.life<=0||time>s.end+1e-7)return false;
    if(s.owner&&b.team==='enemy'&&!b.alt&&!b.heavy){
     const q=view().shield;
     if(q&&segmentHit(ox,oy,b.x,b.y,q,q.r+b.r)){
-     if(s.caught<3)s.caught++;
+     if(s.kind===torch)furnace.absorb(b,'bullet');
+     else if(s.caught<3)s.caught++;
      burst(b.x,b.y,gold,6);return true
     }
    }
    if(!s.hits||b.team!=='player')return false;
    const z=view();
+   if(echoes.reflect(b,ox,oy,z)){
+    s.hits=Math.max(0,s.hits-2);registerHit(b,z,s.hits?'hit':'break');
+    if(!s.hits)resolve({...z,refracted:true},b.remote&&ally?ally:p,false);
+    return true
+   }
    if(!segmentHit(ox,oy,b.x,b.y,z,z.r+b.r))return false;
    registerHit(b,z,--s.hits?'hit':'break');
    if(!s.hits)resolve(z,b.remote&&ally?ally:p,false);else burst(z.x,z.y,ice,6);
@@ -16547,6 +16745,11 @@ const zenith=(()=>{
    const z=view(),r=z&&hazard(z.kind);return r&&d(v,z)<=r?z.left:Infinity
   }
   function tick(dt){
+   if(level===94){
+    furnace.salvo();if(state!=='play')return;
+    if(s.kind===torch&&s.step){furnace.cross(view(),dt);if(state!=='play')return}
+   }
+   echoes.update();if(state!=='play')return;
    const z=view();
    if(!z)return;
    if(time<=s.end+1e-7)for(const v of piloting()){
@@ -16569,13 +16772,13 @@ const zenith=(()=>{
    if(level!==91||z.slot||z.bonus)baseHit('enemy',base,z.heavy?2:1)
   }
   function obstructs(f){
-   if(!s?.kind||!lesson[s.kind].includes(f.label))return false;
+   if(!s?.kind||!lesson[s.kind].includes(f.label)&&echoes.line(view())!==f.label)return false;
    const x=clamp(f.x,50,W-50),y=clamp(f.y-24-(1-f.life/f.max)*30,16,H-8),half=f.label.length*8;
    // The pilot has a second silhouette in the form of the health strip.
    // The text coordinate is its baseline, above which the glyphs rise.
    const z=view(),covers=a=>a&&Math.abs(x-a.x)<(a.r||20)+half+3&&
     Math.abs(y-a.y)<(a===p||a===ally?(y>=a.y?48:33):(a.r||20)+16);
-   return covers(p)||covers(ally)||covers(z)||covers(z.express)||covers(z.next)
+   return covers(p)||covers(ally)||covers(z)||covers(z.express)||covers(z.next)||covers(z.mirror)
   }
   function labelY(e){
    const x=clamp(e.x,64,W-64),normal=e.y<58?e.y+39:e.y-31;
@@ -16583,10 +16786,141 @@ const zenith=(()=>{
    if(!q)return normal;
    const near=(y,o)=>o&&Math.abs(o.x-x)<(o.r||37)+62&&Math.abs(o.y-y)<(o.r||37)+17;
    for(const y of [normal,e.y+39,e.y-41,e.y+78,e.y-78,e.y+119,e.y-119,e.y+155,e.y-155]){
-    if(y>=17&&y<=H-27&&!near(y,q)&&!near(y,q.express)&&!near(y,q.next)&&!thumbZone({x,y},15))return y
+    if(y>=17&&y<=H-27&&!near(y,q)&&!near(y,q.express)&&!near(y,q.next)&&!near(y,q.mirror)&&!thumbZone({x,y},15))return y
    }
    return normal
   }
+  // The two furnace gates fire across both return paths, then turn toward
+  // the base. Use the same absolute clock for collisions and both screens.
+  // The only relay state beyond the normal counters is a three-bit hit mask.
+  const furnace=(()=>{
+   const carried=z=>z?.kind===torch&&z.step===1;
+   function paths(z){
+    const side=z.side,sy=z.ay<180?1:-1,curve=z.slot>=2?z.sign*15:0;
+    const x=u=>468+side*u,y=v=>z.by+sy*v;
+    return [
+     [.08,.99,x(184),y(-21),x(-76),y(62)],
+     [.27,1.19,x(162),y(144),x(-57),y(11+curve)],
+     [.68,1.52,x(-158),y(z.slot>=2?12:91),x(140),y(z.slot>=2?22:6)]
+    ]
+   }
+   function pos([start,turn,ax,ay,tx,ty],t,i){
+    const u=clamp((t-start)/(turn-start),0,1),v=clamp((t-turn)/(2.58+.19*i-turn),0,1);
+    return {x:ax+(tx-ax)*u+(base.x-tx)*v,y:ay+(ty-ay)*u+(base.y-ty)*v,live:t>=start,home:v>=1,back:v>0}
+   }
+   function absorb(q,src){
+    if(s.caught>=3)return;
+    s.caught++;traceEvent('zenith_absorb',{stage:s.caught,kind:src});
+    beep(447+109*s.caught,.07,.023,931);burst(q.x,q.y,gold,6);
+    if(s.caught===3)floatText(q,'满焰 · 范围反击',gold)
+   }
+   function cross(z,dt){
+    if(!carried(z)||s.fMask===7)return;
+    const age=time-s.start,q=z.shield,r=q?.r||0,v=keeper(s.owner),rows=paths(z);
+    for(let i=0;i<3;i++){
+     const bit=1<<i;if(s.fMask&bit)continue;
+     const tip=pos(rows[i],age,i);
+     if(!tip.live)continue;
+     const a=pos(rows[i],age-dt,i);
+     if(q&&!v.alt&&segmentHit(a.x,a.y,tip.x,tip.y,q,r+8)){
+      s.fMask|=bit;absorb(tip,'cross')
+     }else if(tip.home){
+      s.end=time-.00001;traceEvent('zenith_burn',{kind:'torch',stage:z.slot+1});
+      return
+     }
+    }
+   }
+   function light(z){
+    // Store unspent fire if the airspace is empty at the instant of delivery.
+    if(!z.caught)return;
+    s.fX=z.x;s.fY=z.y;s.fTime=time;
+    s.fBlue=+!!z.fast;s.fMax=z.caught;
+    s.fAmmo=z.caught+(z.fast?1:0);s.fNext=time;s.fEnd=time+6;
+    s.fFlash=s.fHitX=s.fHitY=0;
+    traceEvent('zenith_return',{kind:'torch',stage:z.caught});
+    traceEvent('zenith_eruption',{kind:z.fast?'blue':'gold',stage:z.caught});
+    noiseHit(.19,.026,312);beep(290,.17,.035,1130);
+    floatText(z,'圣火还击 ×'+s.fAmmo,z.fast?ice:gold);
+    if(z.caught===3){
+     for(const b of shots)if(b.team==='enemy'&&!b.heavy&&b.y>76)b.life=0;
+     for(const e of foes)if(!e.ace&&e.hp>0)e.frozen=Math.max(e.frozen||0,1.61)
+    }
+   }
+   function salvo(){
+    if(!s.fAmmo||time<s.fNext||state!=='play')return;
+    if(time>s.fEnd){s.fAmmo=0;return}
+    // Seek siege threats first. A committed strike may not hit a dead unit twice.
+    let target,order=Infinity;
+    for(const e of foes){
+     if(e.ace||e.hp<=0)continue;
+     const rank=d(e,base)-(e.lock?600:e.special==='M'?260:0);
+     if(rank<order){order=rank;target=e}
+    }
+    if(!target)return;
+    const e=target;
+    s.fNext=time+.235;s.fAmmo--;s.fFlash=time;
+    s.fHitX=clamp(e.x,0,W);s.fHitY=clamp(e.y,0,H);
+    const shield=e.shield>0;
+    traceEvent('zenith_wave',{kind:shield?'shield':'hit',stage:s.fAmmo});
+    burst(e.x,e.y,s.fBlue?ice:gold,7);beep(656,.074,.021,280);
+    if(shield){
+     if(--e.shield===0){shieldBreaks++;traceEvent('shield_break',{p:coord(e),reflected:false})}
+    }else if(--e.hp<=0)kill(e,'pulse');
+    else{e.lock=null;e.aim=0;e.frozen=Math.max(.85,e.frozen||0);e.hitFlash=.13}
+   }
+   function paint(z){
+    if(level!==94)return;
+    const glow=s.fBlue?ice:gold;
+    g.save();g.lineCap=g.lineJoin='round';
+    if(s.fTime>0&&time-s.fTime<.59){
+     const u=clamp((time-s.fTime)/.59,0,1);
+     g.save();g.globalAlpha*=1-u;
+     const r=still()?45:21+(1-(1-u)**3)*(51+s.fMax*29);
+     ring(s.fX,s.fY,r,glow,3.2);
+     ring(s.fX,s.fY,r*.92,paper,1.2);
+     if(!still())for(let i=0;i<10;i++){
+      const a=tau*i/10;
+      flare(s.fX+r*Math.cos(a),s.fY+r*Math.sin(a),8*(1-u),glow)
+     }
+     g.restore()
+    }
+    if(s.fAmmo&&time<=s.fEnd){
+     for(let i=0;i<s.fAmmo;i++)flare(s.fX+(i-(s.fAmmo-1)*.5)*15,s.fY,8,glow)
+    }
+    if(s.fFlash&&time-s.fFlash<.215){
+     const t=clamp((time-s.fFlash)/.215,0,1);
+     g.save();g.globalAlpha*=1-t;
+     bar(s.fX,s.fY,s.fHitX,s.fHitY,s.fBlue?'#207cfd90':'#ed661b99',9);
+     bar(s.fX,s.fY,s.fHitX,s.fHitY,glow,4);
+     bar(s.fX,s.fY,s.fHitX,s.fHitY,paper,1.8);
+     flare(s.fHitX,s.fHitY,16*(1-t),paper);g.restore()
+    }
+    if(carried(z)){
+     const age=time-s.start;
+     for(const [i,row] of paths(z).entries()){
+      if(s.fMask&(1<<i))continue;
+      const tip=pos(row,age,i),a=pos(row,age-.07,i),c=tip.back?red:'#ff9e32';
+      if(!tip.live){
+       bar(row[2],row[3],row[4],row[5],'#ffbb685c',1.7);
+       ring(tip.x,tip.y,13,ink,4);
+       ring(tip.x,tip.y,13,gold,2,clamp(age/row[0],0,1));flare(tip.x,tip.y,9,c);
+       continue
+      }
+      if(tip.back)bar(tip.x,tip.y,base.x,base.y,'#ff6b594a',1.5);
+      g.save();g.translate(tip.x,tip.y);g.rotate(Math.atan2(tip.y-a.y,tip.x-a.x));
+      poly([[-29,0],[-5,-7],[5,-5],[9,0],[5,5],[-5,7]],c,ink);
+      poly([[-18,0],[-3,-4],[5,0],[-3,4]],paper);
+      circ(1,0,4,paper);g.restore()
+     }
+    }
+    g.restore()
+   }
+   function due(){
+    const i=!(s.fMask&1)?0:!(s.fMask&2)?1:!(s.fMask&4)?2:3;
+    return i===3?s.end:Math.min(s.end,s.start+2.58+.19*i)
+   }
+   return {absorb,cross,light,salvo,paint,due}
+  })();
   const still=()=>quietSignals.matches;
   function bar(x,y,u,v,c,w=2){
    g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()
@@ -16683,13 +17017,110 @@ const zenith=(()=>{
     }
    }else if(k===sword&&!z.step)blade(ice);else crown(c)
   }
+  function showEcho(){
+   if(!echoes.live()||s.effect===echoes.ruin&&s.combo&&time-s.lit>.66)return;
+   const {effect:k,ex:x,ey:y,cx:u,cy:v,combo,lit}=s;
+   const calm=still(),q=calm?.65:clamp((time-lit)/echoes.length[k],0,1);
+   g.save();g.lineJoin=g.lineCap='round';
+   g.globalAlpha*=calm?.58:Math.min(1,(1-q)*3.2);
+   if(k===echoes.span||k===echoes.ruin){
+    if(s.power===3){g.restore();return}
+    const wall=k===echoes.span,c=wall?ice:gold;
+    const row=(a,b,d,e,offset,num)=>{
+     const ang=Math.atan2(e-b,d-a),w=Math.hypot(e-b,d-a);
+     g.save();g.translate(a,b);g.rotate(ang);
+     bar(0,0,w,0,c+'23',24);
+     for(const side of [-1,1])bar(0,side*11,w,side*11,c+'ae',2.1);
+     if(wall||!combo){
+      for(let i=0;i<num;i++)if(i+offset>=s.power){
+       g.save();g.translate(w*(i+1)/(num+1),0);
+       poly([[-11,0],[0,-8],[11,0],[0,8]],'#18245b',c);bar(-5,0,5,0,paper,2);g.restore()
+      }
+     }
+     if(!calm){
+      g.translate(q*w,0);
+      for(const j of [-1,1])poly([[0,0],[-23,j*13],[-18,j*6],[-37,0]],c,paper)
+     }
+     g.restore()
+    };
+    if(wall){row(x,y,s.mx,s.my,0,1);row(s.mx,s.my,u,v,1,2)}
+    else row(x,y,u,v,0,3)
+   }else if(k===echoes.dive||k===echoes.escort){
+    const f=calm?.76:1-(1-q)**2,wide=k===echoes.dive;
+    for(const j of [-1,1]){
+     const dx=x+(u-x)*f+j*(wide?88:57)*(1-f),dy=y+(v-y)*f;
+     bar(x+j*(wide?88:57),y,dx,dy,ice+'75',3);
+     g.save();g.translate(dx,dy);g.rotate(Math.atan2(v-y,u-x-j*(wide?88:57))+tau*.25);
+     poly([[-16,7],[-5,-2],[0,-18],[5,-2],[16,7],[4,5],[0,12],[-4,5]],'#175ab7',ice);
+     poly([[0,-15],[4,5],[0,9],[-4,5]],paper);g.restore()
+    }
+   }else if(k===echoes.refract||k===echoes.returning){
+    for(let i=-1;i<=1;i++){
+     const bend=(1-q)*i*67;
+     g.beginPath();g.moveTo(x,y);g.quadraticCurveTo((x+u)/2+22,(y+v)/2+bend,u,v);
+     g.strokeStyle=i===0?paper:k===echoes.refract?ice:gold;g.lineWidth=i===0?3:1.7;g.stroke()
+    }
+    ring(u,v,21+q*52,gold,2)
+   }else if(k===echoes.echoBlade){
+    const r=48+q*88;
+    for(let i=0;i<s.verses;i++){
+     const a=-2.61+i*.67;
+     bar(x+Math.cos(a)*24,y+Math.sin(a)*24,x+Math.cos(a)*r,y+Math.sin(a)*r,gold+'b7',3);
+     g.save();g.translate(x+Math.cos(a)*r,y+Math.sin(a)*r);g.rotate(a+tau*.25);blade(combo?gold:ice);g.restore()
+    }
+   }else{
+    const a=k===echoes.peal?x:u,b=k===echoes.peal?y:v;
+    const c=k===echoes.peal?'#efb6ff':k===echoes.goldDoor?gold:ice;
+    ring(a,b,20+q*88,c+'cb',2);
+    if(combo)ring(a,b,16+q*57,paper,1.55);
+    for(let i=0;i<6;i++){
+     const t=tau*i/6+q,r=21+q*88;
+     flare(a+Math.cos(t)*r,b+Math.sin(t)*r,7,c)
+    }
+   }
+   g.restore()
+  }
+  function previews(z){
+   if(z.preview){
+    route(z.x,z.y,z.preview.x,z.preview.y,ice);
+    circ(z.preview.x,z.preview.y,20,ink+'b4',ice);flare(z.preview.x,z.preview.y,11,ice)
+   }
+   if(z.mirror){
+    const m=z.mirror;
+    circ(m.x,m.y,m.r,ice+'26',ice);
+    ring(m.x,m.y,m.r+5,ice+'90',1.7);
+    g.save();g.translate(m.x,m.y);g.scale(.74,.74);icon({kind:eclipse,step:0},ice);g.restore()
+   }
+   if(z.verses){
+    const p=z.shield||z;
+    for(let i=0;i<z.verses;i++){
+     const a=-2.61+i*.67;
+     g.save();g.translate(p.x+Math.cos(a)*48,p.y+Math.sin(a)*48);g.rotate(a+tau*.25);g.scale(.57,.57);blade(gold);g.restore()
+    }
+   }
+   if(z.kind===chime&&z.slot>=2){
+    const q=z.at[2];
+    if(!z.step){
+     route(z.at[1].x,z.at[1].y,q.x,q.y,ice);
+     ring(q.x,q.y,16,ice+'9c',2)
+    }
+    if(z.express){
+     const q={x:468-z.side*134,y:160};
+     route(z.express.x,z.express.y,q.x,q.y,ice);
+     ring(q.x,q.y,18,ice,1.8)
+    }
+   }
+  }
   function below(){
+   if(level===94)furnace.paint(view());
+   showEcho();
    const z=view();if(!z)return;
    const k=z.kind,c=palette[k],r=hazard(k);
    g.save();g.lineJoin='round';
    if(r){
     circ(z.x,z.y,r,red+'1b',red+'b4');ring(z.x,z.y,r*z.t,red+'74',2)
    }
+   previews(z);
    if(k===spear){
     let x=z.ax,y=z.ay;
     for(let i=1;i<=25;i++){
@@ -16713,7 +17144,7 @@ const zenith=(()=>{
     }
     if(k===chime){
      for(let i=0;i<z.step;i++){
-      const x=468+z.side*(i-1)*113,y=(z.ay<180)!==!!i?237:135;
+      const {x,y}=z.at[i];
       ring(x,y,31,ice+'b2',2);flare(x,y,13,gold)
      }
     }
@@ -16747,7 +17178,9 @@ const zenith=(()=>{
     if(near(q))g.globalAlpha*=.46;
     circ(0,0,q.r,'#103764',ice);ring(0,0,q.r+3,ice,2,1-z.t);
     poly([[0,-17],[14,0],[0,17],[-14,0]],blue,paper);
-    flare(0,0,10,ice);g.restore()
+    if(z.kind===chime){g.scale(.73,.73);bell(ice)}
+    else if(z.kind===wing){g.scale(.7,.7);feather(ice,-1);feather(ice,1)}
+    else flare(0,0,10,ice);g.restore()
    }
    const c=z.hits?'#ff9f76':z.action==='fly'?ice:z.action==='dash'?gold:mint;
    g.translate(z.x,z.y);
@@ -16770,8 +17203,8 @@ const zenith=(()=>{
   const amber='#ffd488',ice='#86f8ff',red='#ff714b',cx=468,finalHP=10,sosSpan=2.2;
   const king=()=>level===100,tiers=()=>king()?3:2;
   const keys=('mode stage start end turn side ax ay round total armed hits held cover live dashed receiver chain flags '+
-   'last fin shift flash fx fy bonus guard stop sosHits strikeX strikeY arc jewel halo brace support grace').split(' ');
-  const zero=k=>k==='flash'||k==='shift'?-5:0;
+   'last fin shift flash fx fy bonus guard stop sosHits strikeX strikeY arc jewel halo brace support grace wings wingAt shield forked cometAt rock heat burn charge').split(' ');
+  const zero=k=>k==='flash'||k==='shift'||k==='wingAt'?-5:0;
   let s;
   function init(){s=Object.fromEntries(keys.map(k=>[k,zero(k)]))}
   init();
@@ -16782,12 +17215,12 @@ const zenith=(()=>{
   const readyIn=()=>aiming()?Math.max(0,s.armed-time):0;
   const sos=()=>s.sosHits?Math.max(0,s.start+sosSpan-time):0;
   const sosT=()=>s.sosHits?clamp((time-s.start)/sosSpan,0,1):0;
-  const windup=()=>king()?1.09:.78;
-  const power=()=>s.fin===2?clamp((time-s.start)/windup(),0,1):0;
+  const windup=()=>king()?3.94:1.25;
+  const power=()=>s.fin===2?clamp((time-s.start)/windup()+s.charge*.1,0,1):0;
   const flank=z=>(z.turn+(z.round||1))%2?-1:1;
-  const countRounds=z=>z.last?1:z.stage===tiers()?2:1;
+  const countRounds=z=>z.last?(king()?2:3):z.stage===tiers()||!king()&&z.turn>1?2:1;
   const home=()=>({x:cx+(s.turn%2?1:-1)*(king()?42:51),y:king()?94:100});
-  const waiting=()=>s.last===1&&aiming();
+  const waiting=()=>s.last===1&&aiming()&&s.round===s.total&&s.chain===s.total-1;
   const sparkIn=()=>waiting()?Math.max(0,s.end-(king()?1.65:1.18)-time):0;
   const pilotId=v=>v===p?1:2;
   const bearer=()=>s.held===1?p:s.held===2?ally:null;
@@ -16796,7 +17229,9 @@ const zenith=(()=>{
   function line(){
    const q=s.last?{x:s.ax,y:s.ay}:home(),side=s.side;
    if(king())return {a:q,b:{x:base.x,y:base.y}};
-   const a={x:cx+side*(s.last?143:s.round===2?156:89),y:s.last?141:s.round===2?252:123};
+   if(s.last&&s.round===1)return {a:{x:cx+side*142,y:167},b:{x:cx-side*34,y:256}};
+   if(s.last&&s.round===3)return {a:{x:cx-side*145,y:268},b:{x:cx+side*148,y:125}};
+   const a={x:cx+side*(s.round===2?156:89),y:s.round===2?252:123};
    const b={x:cx+(s.stage===1?side*119:s.last?-side*132:s.round===2?-side*123:-side*53)+s.arc*21,
     y:s.round===2?133:s.last?261:273};
    return {a,b}
@@ -16811,23 +17246,46 @@ const zenith=(()=>{
    // In the second leg of the third trial the sword descends toward
    // the city while the crown climbs the other side. Start in the lower
    // corridor and cut back up instead of camping on the first crown.
-   const a=s.round===2?{x:cx+side*(109-79*wave),y:254+27*wave}:
+   if(s.last&&s.round===1){
+    // The six wing fragments join the defenders first. The last sword
+    // then travels up the same corridor, from the city to the throne.
+    return {sword:{x:cx+side*(135-52*wave),y:133+26*t,r:36},
+     crown:{x:cx-side*(42+61*wave),y:264+18*t,r:39},fork:null}
+   }
+   const a=s.stage===2?{x:cx+side*(128-17*wave),y:s.turn%2?172+32*t:253-36*t}:
+    !s.last&&s.round===2?{x:cx+side*(109-79*wave),y:254+27*wave}:
     s.last?{x:cx+side*(41+39*wave),y:262-24*t}:
     {x:cx+side*(s.stage===1?103:116-34*wave),y:244-(s.stage-1)*20*wave+19*s.arc*wave};
-   const b=s.round===2?{x:cx-side*(113+32*swing),y:238-92*t}:
+   const b=s.stage===2?{x:cx-side*(126+24*swing),y:s.turn%2?146+21*t:248-28*t}:
+    !s.last&&s.round===2?{x:cx-side*(113+32*swing),y:238-92*t}:
     s.last?{x:cx-side*97*swing,y:150+34*t}:
     {x:cx-side*(s.stage===1?95:102+28*swing),y:166+(s.stage-1)*24*wave};
-   return {sword:{...a,r:36},crown:{...b,r:39}}
+   const fork=s.mode===sword&&s.stage===2&&!s.forked?
+    {x:cx+31*side*swing,y:s.turn%2?266-14*wave:137+13*wave,r:35}:null;
+   return {sword:{...a,r:36},crown:{...b,r:39},fork}
+  }
+  // The second lance carries an independent lock. While the lock is up
+  // the spear continues moving and the displayed lane stays hazardous.
+  const lock=()=>s.shield?{x:cx-s.side*(129-36*Math.sin(fraction()*Math.PI)),
+   y:251-37*fraction(),hits:s.shield,r:40}:null;
+  const fall=()=>s.round===1?2.65:2.39;
+  function meteor(t=clamp((time-s.cometAt)/fall(),0,1)){
+   const flank=s.round===1?1:-1;
+   const x=cx-s.side*(121*(1-t)+flank*54*Math.sin(Math.PI*t));
+   return {x,y:136+(base.y-185)*t,r:30,hits:s.rock,t}
   }
   function rescuePoint(t=sosT()){
    const o=king()?{x:cx+s.side*126,y:128}:tip(s.stop);
    return {x:o.x+(base.x-o.x)*t+(king()?32:69)*s.side*Math.sin(Math.PI*t),y:o.y+(base.y-47-o.y)*t,r:24}
   }
+  const blocked=e=>!!(s.mode===open&&!s.sosHits&&king()&&e&&s.wings<s.stage*2&&
+   e.hp<=(tiers()-s.stage)*(e.maxHp/tiers())+(s.stage===3?finalHP:0)+1);
   function view(){
    const e=boss(),f=fraction(),t=progress(),v=signs(t),q=rescuePoint(),u=s.mode===returning?f:0;
-   const target=king()?(s.held||s.live?v.crown:v.sword):tip(t);
+   const guardian=lock(),comet=s.rock?meteor():null,head=tip(t);
+   const target=king()?(s.held||s.live?comet||v.fork||v.crown:v.sword):guardian||head;
    const center=e||home(),bow=Math.sin(Math.PI*u);
-   return {...s,e,...line(),...v,x:target.x,y:target.y,seconds:clock(),fraction:f,progress:t,readyIn:readyIn(),
+   return {...s,e,blocked:blocked(e),...line(),...v,guardian,comet,tip:head,x:target.x,y:target.y,seconds:clock(),fraction:f,progress:t,readyIn:readyIn(),
     sparkIn:sparkIn(),spark:waiting()&&!sparkIn()&&(!king()||!!s.held),power:power(),
     pulseX:target.x+(center.x-target.x)*u+s.side*(king()?81:52)*bow,
     pulseY:target.y+(center.y-target.y)*u-31*bow,
@@ -16854,13 +17312,21 @@ const zenith=(()=>{
       !count(last,2)||!count(fin,2)||last&&stage!==tiers()||total!==countRounds(z)||
       !count(round,total)||!count(chain,round)||!count(flags,chain)||!count(live)||!count(dashed)||
       !count(z.receiver,2)||!count(z.bonus,60)||!count(held,2)||!count(hits,3)||!count(z.sosHits,3)||
-      !count(z.jewel)||!count(z.halo)||!count(z.grace)||!count(z.support,2)||!count(z.brace,2)||
+      !count(z.wings,6)||!count(z.shield,2)||!count(z.rock,3)||!count(z.forked)||!count(z.heat)||!count(z.burn)||
+      !count(z.charge,5)||z.charge&&(!king()||fin!==2)||z.burn&&!round||
+      z.shield&&(king()||m!==lance||round!==2||stage!==2||hits!==3)||
+      z.rock&&(!king()||stage!==3||last||m!==sword||!z.cometAt||cover)||
+      z.cometAt&&(!king()||stage!==3||last||!round||z.cometAt<0)||
+      z.forked&&(!king()||stage!==2||!round)||cover&&stage===2&&!z.forked||
+      !king()&&z.wings||king()&&(z.wings<2*stage-2||z.wings>2*stage||last&&z.wings!==6)||
+      (z.wings?z.wingAt<0:z.wingAt!==-5)||
+      !count(z.jewel)||!count(z.halo)||!count(z.grace)||!count(z.support,2)||!count(z.brace,3)||
       z.start<0||z.start>=z.end||z.end-z.start>8||z.guard<0||z.armed<0||z.stop<0||z.stop>1||
       !point(z.ax,z.ay)||!point(z.fx,z.fy)||!point(z.strikeX,z.strikeY)||
       m&&(z.strikeX||z.strikeY)||!m&&(!z.strikeX||!z.strikeY)||![-1,0,1].includes(z.arc)||
       dashed&&(!live||!flags)||!!z.receiver!==!!live||z.sosHits&&(m!==open||chain===total||z.bonus||z.grace)||
-      z.bonus&&m!==open||last===2&&(!after||fin!==(dashed?2:live?1:0))||
-      last!==2&&fin||!m&&last!==2||last===1&&(before||after)||z.jewel&&(!last||!dashed)||
+      z.bonus&&m!==open||last===2&&(!after||fin!==(chain===total?(king()||dashed?2:1):0))||
+      last!==2&&fin||!m&&last!==2||last===1&&(before||after)||z.jewel&&(!last||!dashed||round!==total||chain!==total)||
       z.grace&&(!after||chain===total)||z.brace>flags||z.support>chain||
       (!king()&&(held||cover||z.support||z.halo))||
       (king()&&(hits||z.brace||cover<0||cover>1||cover&&!held||held&&m!==sword||z.halo&&!last)))return false;
@@ -16878,6 +17344,7 @@ const zenith=(()=>{
   function resetRun(e,final){
    s.turn++;s.last=+final;s.total=countRounds(s);
    s.round=s.hits=s.held=s.cover=s.live=s.dashed=s.receiver=s.chain=s.flags=0;
+   s.burn=s.charge=s.shield=s.rock=s.cometAt=s.forked=0;
    s.arc=s.jewel=s.brace=s.support=s.grace=s.stop=0;s.side=flank(s);
    s.armed=s.sosHits=s.guard=s.bonus=s.fin=0;
    e.aceRecover=0;s.ax=e.x;s.ay=e.y
@@ -16894,9 +17361,13 @@ const zenith=(()=>{
   // A short fan before the second and third trials. Keep the central
   // flight corridor open. Suppress any lane with a pilot at its muzzle.
   function feathers(){
-   if(s.stage<2||s.last)return;
+   if(s.last||s.stage<2&&!king())return;
    const o=boss(),pilots=piloting(),wide=s.round===2?.97:.74;
-   const offsets=s.stage===3?[-1.14,-.57,.57,1.14]:[-wide,wide];
+   // Each phase exposes a different pair. Left breaks first, right
+   // second. A broken vane can no longer launch its half of the fan.
+   const spread=s.stage===1?[.68]:s.stage===3?[.57,1.14]:[wide];
+   const lost=king()?s.wings-(s.stage-1)*2:0;
+   const offsets=[...(lost<1?spread.map(a=>-a):[]),...(lost<2?spread:[])];
    let count=0;
    for(const a of offsets){
     const x=Math.sin(a),y=Math.cos(a);
@@ -16911,10 +17382,12 @@ const zenith=(()=>{
    s.round++;s.side=flank(s);s.live=s.dashed=s.receiver=s.stop=s.held=s.cover=0;
    const pilot=piloting()[0]||p;
    s.arc=s.stage===1?0:pilot.x<cx-46?-1:pilot.x>cx+46?1:0;
-   s.hits=king()?0:3;
-   const warm=king()?(s.last?1.02:s.stage===1?.92:.67):(s.last?1.27:s.stage===1?.87:s.round===1?.82:1.09);
-   const span=king()?(s.last?4.96:s.stage===1?5.19:s.stage===2?4.42:s.round===1?4.17:3.94):
-    (s.last?3.7:s.stage===1?3.37:s.round===1?3.02:2.89);
+   s.hits=king()?0:3;s.rock=s.forked=s.cometAt=0;
+   s.shield=!king()&&s.stage===2&&s.round===2?2:0;
+   const warm=king()?(s.last?1.37:s.stage===1?1.26:1.13):
+    (s.last?s.round===3?1.53:1.21:s.stage===1?1.28:s.round===1?1.29:1.16);
+   const span=king()?(s.last?5.35:s.stage===1?5.19:s.stage===2?5.65:s.round===1?5.77:5.39):
+    s.shield?(s.last?4.12:4.54):s.last?3.85:s.stage===1?3.47:s.round===1?3.22:3.13;
    begin(king()?sword:lance,span);s.armed=time+warm;
    for(const v of piloting())v.dash=0;
    feathers();
@@ -16923,31 +17396,40 @@ const zenith=(()=>{
   }
   function finale(e){
    resetRun(e,true);prepare();
-   say(king()?'百关决胜 · 送剑修城，或等钻亮冲冠':'曙光终枪 · 等钻亮，再冲折枪尖')
+   say(king()?'双剑决胜 · 先护城，再夺冠':'三枪决胜 · 末枪等钻亮再冲')
   }
   function repel(v,dash){
    const t=progress(),q=king()?signs(t).crown:tip(t);
    s.stop=t;s.live=1;s.dashed=+dash;s.receiver=pilotId(v);
-   s.chain++;s.flags+=s.dashed;
    if(dash&&waiting()&&!sparkIn())s.jewel=1;
+   s.chain++;s.flags+=s.dashed;
    for(const b of shots)if(b.feather&&b.life>0){b.life=0;burst(b.x,b.y,ice,4)}
    if(!s.last)earn();
-   if(!king()&&dash&&s.hits===1){
-    s.brace++;floatText(q,'裂枪破甲 +6',ice);
+   if(!king()&&!s.last&&dash&&s.hits===1){
+    s.brace++;floatText(q,'裂枪破甲 +5',ice);
     traceEvent('zenith_shatter',{phase:s.stage})
    }
-   if(king()&&piloting().some(u=>u!==v&&!u.alt&&d(u,q)<=q.r)){
+   if(king()&&!s.last&&piloting().some(u=>u!==v&&!u.alt&&d(u,q)<=q.r)){
     s.support++;floatText(q,'双机合剑 +5',amber);
     traceEvent('zenith_pair',{phase:s.stage})
    }
-   if(king()&&!dash&&s.last&&!s.halo&&base.hp<5){
+   if(king()&&!dash&&s.last&&s.round===s.total&&!s.halo&&base.hp<5){
     s.halo=1;base.hp++;floatText({x:base.x,y:base.y-36},'圣剑修复 +1',ice);
     traceEvent('zenith_repair',{hp:base.hp})
    }
    s.hits=s.held=s.cover=0;
    if(dash)v.rapid=Math.max(v.rapid||0,3.45);
-   flash(q,dash?amber:ice);begin(returning,s.last?1.08:.66);
+   flash(q,dash?amber:ice);begin(returning,s.last&&s.round===s.total?1.35:king()?1.18:1.13);
    traceEvent('zenith_repel',{phase:s.stage,round:s.round,kind:dash?'dash':king()?'carry':'shot'})
+  }
+  function breakWing(e){
+   if(s.last||!king()||s.wings>=s.stage*2)return;
+   s.wingAt=time;s.wings++;
+   const side=s.wings%2?-1:1;
+   burst(e.x+side*77,e.y+42-s.stage*21,amber,16);
+   noiseHit(.16,.025,360-s.stage*51);
+   floatText(e,'折翼 '+s.wings+'/6',ice);
+   traceEvent('zenith_wing',{phase:s.stage,kind:s.wings})
   }
   function danger(v){
    if(!aiming())return Infinity;
@@ -16956,8 +17438,18 @@ const zenith=(()=>{
   }
   function miss(){
    const victims=piloting().filter(v=>danger(v)<=1e-7&&!v.alt&&!(v.boost>0||v.inv>0));
-   s.stop=1;s.hits=s.held=s.cover=0;begin(returning,.66);noiseHit(.19,.038,208);
+   s.stop=1;s.hits=s.held=s.cover=s.shield=s.rock=0;begin(returning,.72);noiseHit(.19,.038,208);
    traceEvent('zenith_miss',{phase:s.stage,round:s.round});
+   // Recover one missed counter via the usual rescue. A second miss
+   // burns the base, but never charge twice for a single missed attack.
+   if(!s.burn){
+    if(s.heat){
+     s.heat=0;s.burn=1;traceEvent('zenith_burn',{phase:s.stage});
+     baseHit('enemy',base);if(state!=='play')return
+    }else{
+     s.heat=1;floatText(base,'下次漏防伤城',red)
+    }
+   }
    for(const v of victims){
     cityDanger(v,king()?'zenith_sword':'zenith_lance');if(state!=='play')return
    }
@@ -16965,15 +17457,16 @@ const zenith=(()=>{
   function expose(e){
    const failed=s.chain<s.total;
    if(s.last){
-    s.last=2;s.fin=s.dashed?2:s.live?1:0;s.bonus=s.fin===2?finalHP-1:s.fin===1?6:0;
-    s.guard=s.fin===2?time+windup():0
+    s.last=2;s.fin=failed?0:king()||s.dashed?2:1;s.bonus=s.fin===2?finalHP-1:s.fin===1?6:0;
+    s.guard=0;
+    if(king()&&!failed)traceEvent('zenith_charge',{phase:s.stage})
    }else{
     s.guard=0;
-    s.bonus=king()?s.chain*11+s.flags*7+s.support*5:
-     s.chain*(s.stage===1?13:5)+s.flags*(s.stage===1?7:4)+s.brace*6;
+    s.bonus=king()?(s.stage===3?s.chain*3+s.flags*2:s.chain*11+s.flags*7)+s.support*5:
+     s.chain*(s.stage===1?8:4)+s.flags*(s.stage===1?5:2)+s.brace*5;
     if(s.stage===tiers()&&!failed){expert();traceEvent('zenith_perfect',{phase:s.stage})}
    }
-   const span=s.last?4.1:failed?3.5:king()?3.86:3.49;
+   const span=s.last&&king()?6.78:s.last?4.1:failed?3.5:king()?3.86:3.49;
    begin(open,span);e.aceRecover=span;
    if(failed){
     s.bonus=0;s.sosHits=3;beep(305,.24,.036,132);
@@ -16987,6 +17480,12 @@ const zenith=(()=>{
    const q=rescuePoint();s.sosHits=0;
    if(kind){
     flash(q);traceEvent('zenith_save',{kind});
+    if(s.last&&!king()&&s.chain===2){
+     // Saving the city can replace exactly one miss in the three-lance
+     // finale. Only a clean sequence gets the charged finish and gem.
+     s.grace=1;s.bonus=5;s.end=Math.max(s.end,time+2.6);
+     floatText(q,'双枪护城 · 集火收尾',ice);return
+    }
     if(s.last){
      // A last-second rescue buys another attempt. It cannot replace
      // the decisive counter with an accidental shot through the target.
@@ -16996,14 +17495,32 @@ const zenith=(()=>{
     s.grace=1;s.bonus=5;s.end=Math.max(s.end,time+2.3)
    }else{
     burst(q.x,q.y,red,16);traceEvent('zenith_breach',{phase:s.stage});
-    baseHit('enemy',base);
+    if(!s.burn)baseHit('enemy',base);
     if(state==='play'){
      const e=boss();if(s.last)finale(e);else approach(e)
     }
    }
   }
+  function clearLock(q,kind){
+   const comet=!!s.rock;
+   if(comet)s.rock=0;
+   else{
+    s.shield=0;
+    s.armed=time+Math.min(.42,clock()*.24)
+   }
+   flash(q);for(const v of piloting())v.dash=0;
+   traceEvent(comet?'zenith_defend':'zenith_guard',{phase:s.stage,kind})
+  }
   function intercept(b,ox,oy){
    if(b.team!=='player'||b.life<=0)return false;
+   if(s.rock||s.shield){
+    const comet=!!s.rock,q=comet?meteor():lock(),key=comet?'rock':'shield';
+    if(readyIn()||!clock()||comet&&q.t>=1||!segmentHit(ox,oy,b.x,b.y,q,24+b.r))return false;
+    const left=Math.max(0,s[key]-(b.reflected?2:1));
+    registerHit(b,q,left?'shield':'break');
+    if(left){s[key]=left;burst(q.x,q.y,ice,6)}else clearLock(q,'shot');
+    return true
+   }
    const save=s.sosHits>0;
    if(save?!sos():s.mode!==lance||!s.hits||readyIn()||!clock())return false;
    const q=save?rescuePoint():tip(progress());
@@ -17016,16 +17533,36 @@ const zenith=(()=>{
    return true
   }
   function carry(pilots,dt){
-   const {sword:a,crown:b}=signs(fraction());
+   const {sword:a,crown:b,fork}=signs(fraction());
+   if(s.rock){
+    const c=meteor();
+    if(c.t>=1){
+     s.rock=0;s.burn=1;burst(c.x,c.y,red,14);
+     traceEvent('zenith_breach',{phase:s.stage,kind:'comet'});
+     baseHit('enemy',base);if(state!=='play')return
+    }else if(pilots.some(u=>!u.alt&&u.boost>0&&d(u,c)<=42))clearLock(c,'dash')
+   }
    let v=bearer();
    if(s.held&&(!pilots.includes(v)||v.alt)){
-    s.held=s.cover=0;v=null;traceEvent('zenith_drop',{phase:s.stage})
+    s.held=s.cover=s.forked=0;v=null;traceEvent('zenith_drop',{phase:s.stage})
    }
    if(!v){
     v=pilots.find(u=>!u.alt&&d(u,a)<=a.r);
     if(!v)return;
     s.held=pilotId(v);v.dash=0;flash(a);
+    if(s.stage===3&&!s.last&&!s.cometAt){
+     s.cometAt=time;s.rock=3;beep(312,.16,.031,179);
+     traceEvent('zenith_comet',{phase:s.stage,round:s.round})
+    }
     traceEvent('zenith_carry',{phase:s.stage,round:s.round,pilot:s.held});return
+   }
+   if(s.rock)return;
+   if(fork){
+    if(d(v,fork)<=fork.r){
+     s.forked=1;v.dash=0;flash(fork);
+     traceEvent('zenith_split',{phase:s.stage})
+    }
+    return
    }
    if(d(v,b)>b.r){s.cover=0;return}
    if(v.boost>0){repel(v,true);return}
@@ -17048,7 +17585,10 @@ const zenith=(()=>{
     if(!clock()){miss();return}
     const pilots=piloting();
     if(king())carry(pilots,dt);
-    else{
+    else if(s.shield){
+     const q=lock();
+     if(pilots.some(v=>!v.alt&&v.boost>0&&d(v,q)<=q.r))clearLock(q,'dash')
+    }else{
      const q=tip(progress());
      for(const v of pilots)if(!v.alt&&v.boost>0&&d(v,q)<=q.r){repel(v,true);return}
     }
@@ -17056,7 +17596,7 @@ const zenith=(()=>{
    }
    if(s.mode===returning){
     if(!clock()){
-     if(s.live){e.hitFlash=.11;burst(e.x,e.y,s.dashed?amber:ice,12)}
+     if(s.live){breakWing(e);e.hitFlash=.11;burst(e.x,e.y,s.dashed?amber:ice,12)}
      if(s.round<s.total)prepare();else expose(e)
     }
     return
@@ -17075,10 +17615,18 @@ const zenith=(()=>{
   function takeHit(e,b){
    // Neither the return effect nor overkill can skip a phase or win on
    // its own. Each counter primes precisely one hit on the exposed core.
-   if(s.mode!==open||lockedBoss()||s.sosHits||time<s.guard){burst(b.x,b.y,amber,3);return}
+   if(s.mode===open&&s.last&&b.team!=='player'&&!b.remote)return;
+   if(s.mode===open&&s.fin===2&&power()<1){
+    if(king()&&s.charge<5&&time>=s.guard){
+     s.charge++;s.guard=time+.27;burst(b.x,b.y,ice,7);beep(470+s.charge*68,.09,.02,980)
+    }
+    return
+   }
+   if(s.mode!==open||lockedBoss()||s.sosHits||s.fin!==2&&time<s.guard){burst(b.x,b.y,amber,3);return}
    const floor=(tiers()-s.stage)*(e.maxHp/tiers()),poised=!s.last&&s.stage===tiers();
    const direct=b.reflected?2:1,bonus=s.bonus;
-   const hp=Math.max(poised?finalHP:floor,e.hp-direct-bonus);
+   const gate=king()&&s.wings<s.stage*2?1:0;
+   const hp=Math.max((poised?finalHP:floor)+gate,e.hp-direct-bonus);
    if(hp>=e.hp)return;
    const applied=Math.max(0,e.hp-hp-direct);
    s.guard=time+(s.flags?.115:.149);e.hp=hp;
@@ -17101,11 +17649,11 @@ const zenith=(()=>{
    }else if(hp===floor){
     s.shift=time;e.acePhase=++s.stage;
     traceEvent('ace_phase',{phase:s.stage});burst(e.x,e.y,amber,23);noiseHit(.2,.037,303);
-    say(!king()?'避开羽弹 · 拦住交叉光枪':s.stage===2?'避开羽弹 · 带剑冲入王冠':'双剑归位 · 第二枚往下接');
+    say(!king()?'交叉枪 · 先破枪盾，再拦枪尖':s.stage===2?'王冠分裂 · 持剑穿过两枚半冠':'送剑途中 · 先拦陨星再入王冠');
     approach(e)
    }
   }
-  const phase=()=>s.sosHits?'天罚':s.last===2?s.fin===2?power()<1?'聚能':'决胜':'反击':
+  const phase=()=>s.rock?'陨星':s.shield?'枪盾':s.sosHits?'天罚':s.last===2?s.fin===2?power()<1?'聚能':'决胜':'反击':
    s.last?king()?'终剑':'终枪':s.mode===sword?(s.held?'送剑':'接剑'):s.mode===returning?(s.live?'逆转':'落空'):
     ['待命','入场','封印','光枪','','','','','反击'][s.mode];
   function hint(){
@@ -17113,24 +17661,30 @@ const zenith=(()=>{
    if(s.mode===sealed||lockedBoss())return '完成任务 · 解除封印';
    if(s.sosHits)return '拦截天罚 · '+s.sosHits+' 发或低冲 '+sos().toFixed(1)+'秒';
    if(s.mode===open){
-    if(s.fin===2)return power()<1?'瞄准核心 · 聚能 '+Math.round(power()*100)+'%':'射击核心 · 一击决胜 '+t;
+    const e=boss();
+    if(blocked(e))return '还需断翼 · 准备接剑 '+t;
+    if(s.fin===2)return power()<1?(king()?'射击聚能 · '+Math.floor(power()*10)+'/10 星':'瞄准核心 · 聚能 '+Math.floor(power()*100)+'%'):'射击核心 · 一击决胜 '+t;
     return (s.bonus?'首击 +'+s.bonus:'核心暴露')+' · 集火 '+t
    }
    if(s.mode===returning)return n+(s.live?king()?'圣剑回击':s.dashed?'光枪弹回':'光枪折断':'反制落空')+(s.round<s.total?' · 准备换边':s.chain<s.total?' · 拦截天罚':' · 集火核心');
    if(s.mode===sword){
-    if(!s.held)return n+(readyIn()?'靠近蓝色剑印 ':'低空接剑 · 送入王冠 ')+t;
-    if(s.cover)return '送剑 '+Math.floor(s.cover*100)+'% · 冲刺加伤 '+t;
-    if(s.last)return (base.hp<5&&!s.halo?'送剑修城':'送剑破甲')+(sparkIn()?' / ◆ 等 '+sparkIn().toFixed(1)+'秒再冲':' / ◆ 冲冠 '+t);
+    if(s.rock)return n+'守城 · 低冲或射 '+s.rock+' 发 '+(fall()*(1-meteor().t)).toFixed(1)+'秒';
+    if(!s.held)return n+(readyIn()?'靠近蓝色剑印 ':s.stage===2?'低空接剑 · 经过半冠 ':'低空接剑 · 送入王冠 ')+t;
+    if(s.stage===2&&!s.forked)return '先过半冠 · 再入金冠 '+t;
+    if(s.cover)return '送剑 '+Math.floor(s.cover*100)+(s.last?'% · 保持低空 ':'% · 冲刺加伤 ')+t;
+    if(s.last&&s.round===1)return '先送剑护城 · 再夺冠 '+t;
+    if(waiting())return (base.hp<5&&!s.halo?'送剑修城':'送剑破甲')+(sparkIn()?' / ◆ 等 '+sparkIn().toFixed(1)+'秒再冲':' / ◆ 冲冠 '+t);
     return n+'王冠内停留或低冲 '+t
    }
    if(s.mode===lance){
-    if(s.last)return '◆ 停火 · '+(sparkIn()?'等 '+sparkIn().toFixed(1)+'秒再冲':'低冲金枪 '+t);
+    if(s.shield)return n+(readyIn()?'准备破枪盾 ':'枪盾 · 射 '+s.shield+' 发或低冲 ')+t;
+    if(waiting())return '◆ 停火 · '+(sparkIn()?'等 '+sparkIn().toFixed(1)+'秒再冲':'低冲金枪 '+t);
     if(readyIn())return n+'变金后射击或低冲 '+readyIn().toFixed(1)+'秒';
-    return n+(s.hits===1?'裂枪 · 冲刺 +6 或射击 ':'低冲或射 '+s.hits+' 发 ')+t
+    return n+(!s.last&&s.hits===1?'裂枪 · 冲刺 +5 或射击 ':'低冲或射 '+s.hits+' 发 ')+t
    }
    return king()?'低空接剑 · 带入王冠':'光枪变金 · 射断或冲折'
   }
-  return {init,spawn,tick,takeHit,intercept,snapshot,read,view,phase,hint,danger,rescuePoint,
+  return {init,spawn,tick,takeHit,intercept,snapshot,read,view,phase,hint,danger,rescuePoint,meteor,
    get active(){return !!s.mode},get alert(){return aiming()||s.mode===returning||!!s.sosHits||!!s.last}}
  })();
 // Chapter X. Render every sword, crown and lance from the synchronized
@@ -17251,6 +17805,49 @@ const zenithArt=(()=>{
   b.beginPath();b.moveTo(mx(v[0]),v[1]);for(let i=2;i<v.length;i+=2)b.lineTo(mx(v[i]),v[i+1]);b.closePath();b.clip();
   b.translate(203,119);sky24.portrait(b,null,414);b.restore()
  }
+ // One wing departs per counter, lower pair first. The order and time
+ // come from the host so a reconnect also sees all earlier broken joints.
+ function shatter(b,z,d,j,width,order){
+  const frame=unit((time-z.wingAt)/.84);
+  if(z.stage<3){
+   b.save();b.scale(d,1);b.rotate([-.42,.23,.78][j]);b.translate(j===2?38:43,0);
+   shape(b,[-12,-5,7,-10,3,-4,13,-2,4,5,9,10,-8,7],ink,copper,1.8);
+   line(b,[6,-8,2,-4,11,-2,4,5,7,9],gold,1.6);
+   gem(b,-2,0,3,5,scarlet,copper);b.restore()
+  }
+  if(order!==z.wings||frame>=1||quiet())return;
+  const u=ease(frame);
+  b.save();b.globalAlpha*=1-frame*frame;
+  const x=d*(61+u*85),y=(j-1)*32+12+frame*frame*85-35*Math.sin(pi*frame);
+  if(sky24.hero())fragment(b,j,d,174*u,(y-(j-1)*32)*2,frame*3,width);
+  b.translate(x,y);b.rotate(frame*d*2.4);
+  if(!sky24.hero())plume(b,43,ivory,gold,copper);
+  if(!lean())glow(b,0,0,54,gold,.71);
+  for(let n=0;n<6;n++){
+   b.rotate(pi/3);const r=7+u*36;
+   line(b,[r,0,r+9*(1-frame),0],ivory,2);star(b,r,0,n%2?6:4,white)
+  }
+  b.restore()
+ }
+ // As the painted wings fall, the crown's armature becomes visible.
+ function diadem(b,z){
+  const grow=quiet()?1:ease((time-z.shift)/.62);
+  const hot=z.mode===5&&!!z.comet;
+  const metal=vert(b,-42,58,white,gold,copper,ivory),rim=hot?scarlet:gold;
+  const enamel=vert(b,-67,60,'#171346','#311553','#592244','#130d2d');
+  b.save();b.globalAlpha*=grow*.94;
+  const r=(z.last?77:62)*(.8+.2*grow);
+  disk(b,0,0,r,enamel,metal,2.6);
+  disk(b,0,0,r-5,null,rim,1);
+  for(let i=0;i<18;i++){
+   b.rotate(pi/9);
+   if(i%3===1){
+    shape(b,[r-19,-8,r+13,0,r-19,8],metal,navy,1.2);
+    gem(b,r-1,0,7,4,ivory,rim)
+   }else line(b,[r-9,0,r-3,0],metal,2.1)
+  }
+  b.restore()
+ }
  function sovereign(b,z){
   const t=clock(),charge=z.mode===5?Math.sin(z.fraction*pi):0;
   const phase=z.stage||1,late=z.last,open=z.mode===8;
@@ -17258,6 +17855,7 @@ const zenithArt=(()=>{
   const spread=(phase-1)*5+charge*8+(open?9:0),arm=sky24.hero();
   const metal=vert(b,-67,63,gold,white,'#e89833','#713654',ivory,gold);
   const ivoryShell=vert(b,-32,17,white,ivory,'#b6bee2','#513561');
+  if(phase===3)diadem(b,z);
   if(phase>=2){
    b.save();b.rotate(-t*.155);
    const r=late?62:48;
@@ -17269,6 +17867,8 @@ const zenithArt=(()=>{
   }
   for(const d of sides){
    for(let j=0;j<3;j++){
+    const order=2*(2-j)+(d<0?1:2);
+    if(order<=z.wings){shatter(b,z,d,j,width,order);continue}
     const motion=Math.sin(t*2.6-j*.63),y=j-1;
     if(arm)fragment(b,j,d,spread+motion*3,y*spread*.55,-.042*motion+y*(spread*.005),width);
     else{
@@ -17311,8 +17911,83 @@ const zenithArt=(()=>{
   if(!e)core(b,22,true);
   b.restore()
  }
+ // The ten worlds share the same palette and order as the victory
+ // panorama. Their light follows authoritative charge, including gunfire.
+ function starSlot(i){
+  const d=i<5?-1:1,j=d<0?i:9-i;
+  return {d,j,x:d*(65+j*32),y:86+j*20+j*(4-j)*2.8}
+ }
+ function gathering(b,z){
+  const f=unit(z.power),done=f>=1,low=lean(),still=quiet();
+  b.save();b.lineCap=b.lineJoin='round';
+  if(!low)glow(b,0,0,139,done?aqua:gold,.16+.32*f);
+  for(let i=0;i<10;i++){
+   const {d,j,x,y}=starSlot(i),q=jewels[i];
+   const span=unit(f*10-i),lit=span>=1;
+   const r=(12+j*.65)*(lit?1:.72);
+   b.save();
+   b.globalAlpha*=lit?.95:span>0?.83:.43;
+   if(close({x:z.e.x+x,y:z.e.y+y},r+24))b.globalAlpha*=.32;
+   if(lit){
+    const ex=d*18,ey=12,cx=x*.51,cy=y+42;
+    b.beginPath();b.moveTo(x,y);b.quadraticCurveTo(cx,cy,ex,ey);
+    b.lineWidth=4;b.strokeStyle=q+'42';b.stroke();
+    b.lineWidth=1.2;b.strokeStyle=q+'d5';b.stroke();
+    if(!still){
+     const u=unit((f*10-i-1)/2.08),a=(1-u)**2,c=2*(1-u)*u;
+     if(u<1)star(b,x*a+cx*c+ex*u*u,y*a+cy*c+ey*u*u,9,white,1.6)
+    }
+   }else line(b,[x-d*7,y-8,x-d*16,y-18],ivory,1.7);
+   const sphere=lit?stops(b.createRadialGradient(x-r*.67,y-r*.67,1,x,y,r*1.17),white,q,ink,navy):navy;
+   if(lit&&!low)glow(b,x,y,r*2.1,q,.74);
+   disk(b,x,y,r,sphere,lit?q:mist,1.7);
+   if(lit){
+    disk(b,x,y,r,null,white,1.9,-pi*.98,-pi*.5);
+    star(b,x-r*.64,y-r*.7,6,white);
+    if(i%3===1){
+     b.beginPath();b.ellipse(x,y,r*1.65,r*.32,d*.27,-.5,pi+.5);b.strokeStyle=ivory;b.lineWidth=1.4;b.stroke()
+    }
+   }else{
+    star(b,x,y,4,mist);
+    if(span>0)disk(b,x,y,r+1,null,q,2.6,-pi/2,tau*span-pi/2)
+   }
+   b.restore()
+  }
+  if(done){
+   for(const d of sides){
+    b.save();b.scale(d,1);
+    line(b,[37,0,108,0],aqua,2.6);star(b,49,0,13,white,2.8);b.restore()
+   }
+  }
+  b.restore()
+ }
+ // After returning the first sword, the six severed feathers frame
+ // the actual city. They recede as the last sword leaves the field.
+ function homecoming(b,z){
+  const turning=z.mode===4&&z.round===1&&z.live;
+  if(!turning&&!(z.round===2&&z.chain>=1))return;
+  const age=turning?unit(z.fraction*1.37):1;
+  const fade=z.mode===8?unit(1-z.power*2):1;
+  if(!fade||z.sosHits)return;
+  const travel=quiet()?1:ease(age);
+  b.save();b.translate(base.x,base.y);
+  const glint=vert(b,-35,22,white,ivory,gold,copper);
+  b.globalAlpha*=fade*(close(base,90)?.2:.63)*travel;
+  for(const d of sides){
+   b.save();b.scale(d,1);
+   for(let j=0;j<3;j++){
+    b.save();
+    b.translate(21+(1-travel)*(190+j*22),3+(j-1)*8-89*(1-travel));
+    b.rotate((j-1)*.42-.25);
+    plume(b,52-j*5,glint,ivory,aqua);b.restore()
+   }
+   b.restore()
+  }
+  b.restore()
+ }
  function wings(b){
   const z=duel.view(),e=z.e;if(!e)return;
+  if(level===100&&z.last)homecoming(b,z);
   b.save();b.translate(e.x,e.y);if(z.mode===2)b.globalAlpha*=.72;
   if(!lean())glow(b,0,0,116,navy,.61);
   if(z.last&&level===100){
@@ -17324,6 +17999,7 @@ const zenithArt=(()=>{
    }
    b.restore()
   }
+  if(z.mode===8&&z.fin===2&&level===100)gathering(b,z);
   portrait(b,e);
   const u=(time-z.shift)/.73;
   if(z.stage>1&&u>=0&&u<1&&!quiet()){
@@ -17338,23 +18014,36 @@ const zenithArt=(()=>{
   b.restore()
  }
  function heart(b,e){
-  const z=duel.view(),charge=z.fin===2&&z.power<1,open=z.mode===8&&!charge&&!z.sosHits;
+  const z=duel.view(),charge=z.fin===2&&z.power<1,open=z.mode===8&&!charge&&!z.sosHits&&!z.blocked;
   if(!worldArt.active)wings(b);
   b.save();b.translate(e.x,e.y);b.lineJoin=b.lineCap='round';
   core(b,e.r,open);
   if(charge)meter(b,e.r+5,z.power,gold);
+  if(z.blocked){
+   disk(b,0,0,e.r,'#06152cde',mist,2.1);
+   disk(b,0,-4,8,null,ivory,2.6,pi,tau);
+   shape(b,[-11,-4,11,-4,11,11,-11,11],mist,navy,1.5);
+   gem(b,0,4,3,5,gold,copper)
+  }
   if(z.sosHits){
    shape(b,[0,-15,14,-11,11,6,0,15,-11,6,-14,-11],navy,red,2);
    line(b,[-5,4,5,-6],white,2.4);line(b,[-5,-6,5,4],white,2.4)
   }
   if(open){
    meter(b,e.r+6,1-z.fraction,aqua);
+   if(z.fin===2){
+    for(const d of sides){
+     b.save();b.scale(d,1);
+     line(b,[29,-20,38,-19,38,-11],ivory,2);
+     line(b,[29,20,38,19,38,11],ivory,2);b.restore()
+    }
+   }
    for(const d of sides){
     b.save();b.scale(d,1);b.translate(e.r+15+Math.sin(clock()*5)*2,0);
     shape(b,[-6,0,5,-10,1,0,5,10],aqua,navy);b.restore()
    }
   }
-  if(e.hitFlash>0){
+  if(e.hitFlash>0&&!z.blocked&&!z.sosHits){
    disk(b,0,0,e.r,'#fffad093');
    if(!quiet()){b.rotate((e.hitDir||0)+pi);star(b,e.r+6,0,14,white)}
   }
@@ -17395,7 +18084,7 @@ const zenithArt=(()=>{
   gem(b,0,2,5,7,scarlet,copper)
  }
  function crystal(b,z,r){
-  if(!z.last||!z.spark&&!z.sparkIn)return;
+  if(!z.last||z.chain!==z.total-1||!z.spark&&!z.sparkIn)return;
   b.save();b.translate(0,-r);
   disk(b,0,0,12,navy,z.spark?white:blue,2.4);
   if(z.spark){
@@ -17408,26 +18097,51 @@ const zenithArt=(()=>{
   }
   b.restore()
  }
+ function buckler(b,col,hits){
+  shape(b,[-19,-10,0,-18,19,-10,15,6,0,20,-15,6],col,navy,2.2);
+  shape(b,[-13,-8,0,-13,13,-8,10,3,0,13,-10,3],ink,ivory,1.5);
+  if(hits===1)line(b,[-3,-15,1,-5,-6,-1,3,0,0,9,5,16],red,3.2);
+  else{gem(b,0,-2,5,9,white,col);line(b,[-8,-3,-5,1,0,4,5,1,8,-3],ivory,1.2)}
+ }
+ function shard(b,col){
+  shape(b,[-17,-10,-8,-1,0,-16,-3,-4,4,0,-2,4,3,12,-12,12],col,navy,1.9);
+  shape(b,[9,-2,17,-8,13,9,7,11,6,5,10,1],ink,col,1.5);
+  line(b,[1,-12,0,-5,5,-1,0,5,4,12],white,2.1);
+  line(b,[-12,15,0,15],ivory,2)
+ }
+ function meteorite(b,hits){
+  shape(b,[-20,0,-14,-13,-3,-20,14,-15,19,-2,13,13,2,18,-12,16],copper,ivory,2);
+  shape(b,[-14,-6,-5,-15,7,-15,4,-7,15,-4,8,7,5,15,-10,9],ink,red,2);
+  line(b,[-10,-12,-3,-8,2,-1,8,-7,13,-9],gold,2.4);
+  if(hits<=2)line(b,[-14,4,-8,0,1,0,-3,8,-4,13],gold,2.5);
+  if(hits===1)line(b,[0,0,6,4,11,3,16,7],ivory,2.5);
+  star(b,0,0,10-hits*1.5,white)
+ }
  function seal(b,z,q,kind,active=true){
-  const danger=kind==='sos',blade=kind==='sword',king=kind==='crown',lock=z.readyIn>0&&!danger;
-  const r=danger||kind==='spear'?42:q.r,near=close(q,r+10);
-  const col=lock?mist:danger?red:blade?aqua:gold;
-  const u=danger?z.sosT:z.fraction;
+  const comet=kind==='meteor',guard=kind==='guard',danger=kind==='sos'||comet;
+  const blade=kind==='sword',king=kind==='crown',half=kind==='shard',lock=z.readyIn>0&&!danger;
+  const r=comet||kind==='sos'||kind==='spear'?42:q.r,near=close(q,r+10);
+  const col=lock?mist:danger?red:guard?'#ff9267':half?'#d2a6ff':blade?aqua:gold;
+  const u=comet?q.t:danger?z.sosT:z.fraction;
   b.save();b.translate(q.x,q.y);
-  if(!active)b.globalAlpha*=.65;
-  disk(b,0,0,r,near?'#071d3b66':'#07102bb0',col,1.8);
+  if(!active)b.globalAlpha*=.54;
+  disk(b,0,0,r,near?'#071d3b66':'#07102bdd',col,1.8);
   if(active)meter(b,r+3,1-u,danger||z.seconds<.65?red:col);
   if(!near&&!lean()&&active)glow(b,0,0,r,col,.26);
-  const body=danger?24:Math.min(26,r-5);
+  const body=danger||guard?24:Math.min(26,r-5);
   disk(b,0,0,body,near?'#061e334a':navy,col,2.2);
   if(king&&z.cover>0)meter(b,r-4,z.cover,aqua);
-  if(active&&!danger&&(!blade||z.held))crystal(b,z,r);
+  if(active&&(king||kind==='spear'))crystal(b,z,r);
   if(active)for(const d of sides){
    b.save();b.scale(d,1);shape(b,[r-10,0,r,-7,r,7],col,navy);b.restore()
   }
   b.save();
-  if(near)b.globalAlpha*=.32;
-  if(king)crown(b,col);
+  if(near)b.globalAlpha*=.36;
+  if(king&&z.fork){b.scale(-1,1);shard(b,col)}
+  else if(king)crown(b,col);
+  else if(half)shard(b,col);
+  else if(guard)buckler(b,col,q.hits);
+  else if(comet)meteorite(b,q.hits);
   else if(blade)sword(b,col);
   else if(danger){
    const end=duel.rescuePoint(Math.min(1,z.sosT+.025));
@@ -17441,27 +18155,69 @@ const zenithArt=(()=>{
   if(lock&&active){
    disk(b,16,-14,10,navy,col,1.7);disk(b,16,-14,4,null,col,1.8,pi,tau);
    shape(b,[11,-14,21,-14,21,-8,11,-8],col)
-  }else if(danger||kind==='spear'){
-   const n=danger?z.sosHits:z.hits;
+  }else if(active&&(danger||guard||kind==='spear')){
+   const n=comet||guard?q.hits:danger?z.sosHits:z.hits;
    for(let j=0;j<n;j++)disk(b,(j-(n-1)*.5)*11,32,4,white,navy,1.6)
   }
   b.restore()
  }
+ // Only the current leg has a heavy line. The gold destination stays
+ // visible, dimmed, until the split crown or the city defence is complete.
+ function arrow(b,u,h,col,active){
+  const length=Math.hypot(h.x-u.x,h.y-u.y);
+  if(length<82)return;
+  b.save();b.translate(u.x,u.y);b.rotate(Math.atan2(h.y-u.y,h.x-u.x));
+  if(!active)b.globalAlpha*=.52;
+  b.setLineDash(active?[5,6]:[3,8]);
+  line(b,[30,0,length-33,0],navy,4.7);line(b,[30,0,length-33,0],col,active?2.4:1.6);
+  b.setLineDash([]);
+  for(let j=53;j<length-42;j+=38){
+   shape(b,[j-6,-6,j+5,0,j-6,6,j-3,0],col,navy,1.3)
+  }
+  b.restore()
+ }
+ function interceptPath(b,mark,at){
+  const arc=[mark.x,mark.y];
+  for(let i=1;i<=16;i++){
+   const v=at(mark.t+(1-mark.t)*i/16);arc.push(v.x,v.y)
+  }
+  b.save();b.setLineDash([7,5]);line(b,arc,navy,5);line(b,arc,red,2.8);b.restore();
+  const x=arc[32],y=arc[33];
+  if(!close({x,y},34)){
+   b.save();b.translate(x,y);
+   shape(b,[-9,-7,0,-2,9,-7,0,5],red,navy,1.7);
+   b.restore()
+  }
+ }
  function escort(b,z){
   // The snapshot numbers pilots on the host. The guest flies the second one.
   const local=link?.role==='guest'?2:1;
-  const a=z.held?(z.held===local?p:ally):z.sword,h=z.crown;if(!a||!h)return;
-  const u=z.held?a:z.sword,col=z.held?gold:aqua;
-  b.save();b.setLineDash([5,6]);line(b,[u.x,u.y,h.x,h.y],navy,5);line(b,[u.x,u.y,h.x,h.y],col,2);b.setLineDash([]);
-  b.translate(u.x,u.y);b.rotate(Math.atan2(h.y-u.y,h.x-u.x));
-  const length=Math.hypot(h.x-u.x,h.y-u.y);
-  for(let j=52;j<length-49;j+=37)shape(b,[j-6,-7,j+5,0,j-6,7,j-3,0],col,navy);
-  b.restore();
+  const u=z.held?(z.held===local?p:ally):z.sword,h=z.crown;if(!u||!h)return;
+  if(z.fork)arrow(b,z.fork,h,gold,false);
+  if(z.forked&&z.held&&time-z.flash<.41&&!quiet()){
+   const t=ease((time-z.flash)/.41);
+   b.save();b.translate(z.fx+(h.x-z.fx)*t,z.fy+(h.y-z.fy)*t-37*t*(1-t));
+   b.globalAlpha*=1-t;shard(b,iris);b.restore()
+  }
+  if(z.comet)interceptPath(b,z.comet,duel.meteor);
+  else arrow(b,u,z.fork||h,z.held?z.fork?iris:gold:aqua,true);
+  // The meteor can cross the crown. Hide the currently disabled
+  // receiver for this overlap so its gold ring never masks a live hitbox.
+  if(!z.comet||Math.hypot(z.comet.x-h.x,z.comet.y-h.y)>87)seal(b,z,h,'crown',!!z.held&&!z.fork&&!z.comet);
   if(z.held){
    b.save();b.translate(u.x-25,u.y-15);b.scale(.64,.64);
    disk(b,0,0,24,navy,aqua,2.4);sword(b,aqua);b.restore()
   }else seal(b,z,z.sword,'sword');
-  seal(b,z,h,'crown',!!z.held)
+  if(z.fork)seal(b,z,z.fork,'shard',!!z.held);
+  if(z.comet)seal(b,z,z.comet,'meteor')
+ }
+ function lance(b,z){
+  const tip=z.tip||z;
+  warning(b,z.a,z.b,z);
+  if(z.guardian){
+   arrow(b,z.guardian,tip,gold,false);
+   seal(b,z,tip,'spear',false);seal(b,z,z.guardian,'guard')
+  }else seal(b,z,tip,'spear')
  }
  function rebound(b,z){
   if(!z.live){
@@ -17478,12 +18234,31 @@ const zenithArt=(()=>{
  function below(){
   const z=duel.view();if(!z.e)return;
   g.save();g.lineJoin=g.lineCap='round';
-  if(z.mode===3){warning(g,z.a,z.b,z);seal(g,z,z,'spear')}
+  if(z.heat){
+   const radius=33+2*Math.sin(clock()*6);
+   for(const d of sides){
+    const a=d===1?0:pi;
+    disk(g,base.x,base.y,radius,null,red,2.4,a-.54,a+.54)
+   }
+  }
+  if(z.mode===3){
+   if(z.last){
+    // Three spear heads mark progress below the hull, away from the
+    // flight controls. Colour plus a filled insert distinguishes a return.
+    for(let i=0;i<3;i++){
+     g.save();g.translate(z.e.x+26*(i-1),z.e.y+62);g.scale(.61,.61);g.rotate(-pi/2);
+     if(i<z.chain)spear(g,aqua);else if(i===z.chain)spear(g,gold);
+     else shape(g,[-21,-10,0,-8,22,0,0,8,-21,10,-13,0],ink,mist,3);
+     g.restore()
+    }
+   }
+   lance(g,z)
+  }
   if(z.mode===5){
    warning(g,z.a,z.b,z);escort(g,z)
   }
   if(z.mode===4)rebound(g,z);
-  if(z.mode===8&&z.fin===2&&z.power<1&&!quiet()){
+  if(level===95&&z.mode===8&&z.fin===2&&z.power<1&&!quiet()){
    const radius=38+(1-z.power)*62;
    for(let j=0;j<8;j++){
     const a=j*pi*.25+z.power*.65,x=z.e.x+radius*Math.cos(a),y=z.e.y+radius*Math.sin(a);
@@ -17492,15 +18267,8 @@ const zenithArt=(()=>{
    }
   }
   if(z.mode===8&&z.sosHits){
-   const q={x:z.sosX,y:z.sosY};
-   // Show the actual curved descent. The last 47px are the citadel,
-   // not an extra window for an interception after the timer has expired.
-   const arc=[q.x,q.y];
-   for(let i=1;i<=16;i++){
-    const v=duel.rescuePoint(z.sosT+(1-z.sosT)*i/16);
-    arc.push(v.x,v.y)
-   }
-   g.setLineDash([7,5]);line(g,arc,navy,5);line(g,arc,red,2.8);g.setLineDash([]);
+   const q={x:z.sosX,y:z.sosY,t:z.sosT};
+   interceptPath(g,q,duel.rescuePoint);
    seal(g,z,q,'sos')
   }
   g.restore()
@@ -17515,14 +18283,20 @@ const zenithArt=(()=>{
     worldArt.textAt(txt,q.x,y,col,13);return
    }
   };
-  const diamond=z.last&&(z.spark||z.sparkIn>0);
+  const diamond=z.last&&z.chain===z.total-1&&(z.spark||z.sparkIn>0);
   const msg=diamond?(z.spark?'◆ 低冲':'◆ '+z.sparkIn.toFixed(1)+'秒'):z.readyIn?'预热':z.mode===3?'射击或低冲':'低空送入';
-  if(z.mode===3)label(z,z.hits===1&&!diamond?'低冲 +6':msg,diamond?aqua:z.readyIn?mist:gold,60);
+  if(z.mode===3){
+   if(z.guardian)label(z.guardian,z.readyIn?'预热':'先破盾 ×'+z.guardian.hits,ivory,57);
+   else label(z.tip||z,z.hits===1&&!z.last?'低冲 +5':msg,diamond?aqua:z.readyIn?mist:gold,60)
+  }
   if(z.mode===5&&z.sword&&z.crown){
    if(!z.held)label(z.sword,z.readyIn?'预热':'低空接剑',aqua,z.sword.r+17);
-   const action=z.last&&base.hp<5&&!z.halo&&!z.spark?'送剑修城':msg;
-   label(z.crown,z.held?(z.cover>0?'送入 '+Math.floor(z.cover*100)+'%':action):'王冠',z.held&&diamond?aqua:gold,58)
+   const action=z.last&&z.round===1?'送剑护城':z.last&&base.hp<5&&!z.halo&&!z.spark?'送剑修城':msg;
+   if(z.comet)label(z.comet,'截星 ×'+z.comet.hits,ivory,58);
+   else if(z.fork)label(z.fork,z.held?'低空合冠':'半冠',iris,z.fork.r+16);
+   else label(z.crown,z.held?(z.cover>0?'送入 '+Math.floor(z.cover*100)+'%':action):'王冠',z.held&&diamond?aqua:gold,58)
   }
+  if(z.fin===2&&z.mode===8&&z.power>=1)label(z.e,'最后一击',aqua,81);
   if(z.mode===8&&z.sosHits)label({x:z.sosX,y:z.sosY},'射击或低冲',ivory);
   const u=(time-z.flash)/.45;
   if(z.flash&&!quiet()&&u>=0&&u<1){
@@ -17573,6 +18347,17 @@ const zenithArt=(()=>{
     const on=ease((ms-632-104*(d<0?i:9-i))/397),q=jewels[d<0?i:9-i];
     const angle=(.4-i*.215)*unfold+.065,r=21-2.2*Math.abs(1.7-i);
     const y=382*Math.sin(angle),x=344*Math.cos(angle);
+    const u=unit((ms-574-104*(d<0?i:9-i))/382);
+    if(u>0&&u<1){
+     b.save();b.globalAlpha*=Math.sin(pi*u);
+     // Race the reflected light out to the same worlds shown during
+     // the ten-star strike. Fade the paths before the title takes over.
+     const end=ease(u),tail=ease(u*.6),x0=x*tail,x1=x*end;
+     const y0=92+(y-92)*tail,y1=92+(y-92)*end;
+     line(b,[x0,y0,x1,y1],q+'55',7);
+     line(b,[x0,y0,x1,y1],q,2.5);
+     star(b,x1,y1,13,white,1.78);b.restore()
+    }
     b.save();b.translate(x,y);b.globalAlpha*=on;
     glow(b,0,0,r*2.58,q,.78);
     const surface=stops(b.createRadialGradient(-r*.76,-r*.56,1,0,0,r*1.17),white,q,ink,navy);
@@ -17668,6 +18453,26 @@ const zenithArt=(()=>{
     b.translate(reach,0);b.scale(1.84,1.84);
     if(king){b.rotate(pi/2);sword(b,col)}else spear(b,col);
     star(b,0,0,15,white);b.restore()
+   }
+   if(king){
+    for(let i=0;i<10;i++){
+     const {x,y,j}=starSlot(i);
+     const f=unit((t-.02*j)/.49);
+     if(f>=1)continue;
+     const span=1-f,tail=unit(span+.26);
+     const q=jewels[i];
+     b.save();b.globalAlpha*=1-f;
+     line(b,[x*tail,y*tail,x*span,y*span],q+'66',9);
+     line(b,[x*tail,y*tail,x*span,y*span],q,3);
+     star(b,x*span,y*span,14,white,1.8);b.restore()
+    }
+   }else for(const d of sides){
+    const age=unit((t-(d<0?.04:.12))/.64);
+    if(age<=0||age>=1)continue;
+    b.save();b.globalAlpha*=Math.sin(pi*age);
+    b.rotate(d*.39);b.scale(d,1);b.translate(426*(age-.5),0);
+    line(b,[-125,0,0,0],gold+'88',14);line(b,[-125,0,0,0],ivory,4);
+    b.scale(1.7,1.7);spear(b,ivory);star(b,18,0,8,white);b.restore()
    }
    b.globalAlpha*=Math.sin(pi*t);
    for(let j=0;j<12;j++){

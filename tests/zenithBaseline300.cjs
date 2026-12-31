@@ -1,4 +1,4 @@
-// node tests/zenithBaseline300.cjs campaign.html /path/to/0.29.1/campaign.html
+// node tests/zenithBaseline300.cjs campaign.html /path/to/0.30.1/campaign.html
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 const scaffold=fs.readFileSync(path.join(__dirname,'chapter150.cjs'),'utf8');
 const footer=scaffold.slice(scaffold.indexOf("const fs=require('fs')"))

@@ -66,19 +66,20 @@ function shoot(z=info(),team='player',offset=0,reflected=false){
 const airborne=()=>{place(p,{x:466,y:309},1);if(link)place(ally,{x:619,y:312},1)};
 function geometry(){
  const z=info(),{a,b}=z;
- for(const o of z.mode===3?[a,b,z]:[z.sword,z.crown]){
+ for(const o of (z.mode===3?[a,b,z.tip,z.guardian]:[z.sword,z.crown,z.fork,z.comet]).filter(Boolean)){
   assert(navSafe(p,o.x,o.y)&&!thumbZone(o,25),'obstructed '+JSON.stringify(o))
  }
  assert.equal(bb.danger(a),z.seconds);assert.equal(bb.danger(b),z.seconds);
  const r=d(a,b),point=n=>({x:(a.x+b.x)/2+n*(a.y-b.y)/r,y:(a.y+b.y)/2+n*(b.x-a.x)/r});
  assert.equal(bb.danger(point(31.99)),z.seconds);assert.equal(bb.danger(point(32.01)),Infinity);
  if(z.mode===3){
-  for(const k of ['x','y'])assert(Math.abs(z[k]-a[k]-(b[k]-a[k])*z.progress)<.001)
+  for(const k of ['x','y'])assert(Math.abs(z.tip[k]-a[k]-(b[k]-a[k])*z.progress)<.001)
  }else{
   assert.equal(z.a.x,z.e.x);assert.equal(z.a.y,z.e.y);
   assert.equal(z.b.x,base.x);assert.equal(z.b.y,base.y);
   assert.equal(z.sword.r,36);assert.equal(z.crown.r,39);
-  assert.equal(z.x,z.held?z.crown.x:z.sword.x);assert.equal(z.y,z.held?z.crown.y:z.sword.y);
+  const target=z.held?z.comet||z.fork||z.crown:z.sword;
+  assert.equal(z.x,target.x);assert.equal(z.y,target.y);
   assert(d(z.crown,z.sword)>48)
  }
 }
@@ -109,6 +110,16 @@ function counter(method='dash',v=p){
  const a=aiming();assert(a.readyIn>0&&!shoot());geometry();
  airborne();let q=ready();
  if(level===95){
+  if(q.guardian){
+   const g=q.guardian;assert.equal(g.hits,2);
+   if(method==='shot'){
+    assert(shoot(g));assert.equal(info().guardian.hits,1);assert(shoot())
+   }else{
+    place(v,g,0,.21);frame();v.boost=0
+   }
+   assert.equal(info().hits,3);assert(!info().guardian&&info().readyIn>0);assert(!v.dash);
+   q=ready();geometry()
+  }
   if(method==='shot'){discharge();return}
   if(method==='crack'){
    assert(shoot(q,'player',0,true));q=info();assert.equal(q.hits,1);
@@ -118,6 +129,18 @@ function counter(method='dash',v=p){
   v.dash=2.7;place(v,q.sword);frame();
   assert.equal(info().held,v===p?1:2);assert(!v.dash);assert(!info().cover);geometry();
   q=info();
+  if(q.fork){
+   place(v,q.fork);frame();assert(info().forked&&!info().fork);q=info();geometry()
+  }
+  if(q.comet){
+   const m=q.comet;assert.equal(m.hits,3);assert(d(m,bb.meteor(0))<.1);
+   if(method==='carry'){
+    assert(shoot(m));assert.equal(info().comet.hits,2);assert(shoot(info(),'player',0,true));
+   }else{
+    place(v,m,0,.21);frame();v.boost=0
+   }
+   assert(!info().comet&&!v.dash&&!info().burn);q=info();geometry()
+  }
   if(method==='carry'){
    const t=time;
    do{place(v,info().crown);frame()}while(info().mode===5&&time-t<.7);
@@ -142,16 +165,34 @@ function first(n,host=false){
  bad('stop',.1);bad('cover',.2);bad('held',3);bad('halo',1);bad('jewel',1);
  counter(n===95?'shot':'carry');mode(8);
  const hp=e.maxHp*(n===95?.5:2/3);e.hp=hp+1;core(e,true);
+ if(n===100){
+  assert.equal(e.hp,hp+1,'the second wing must hold the phase gate');
+  assert.equal(info().wings,1);assert.equal(e.acePhase,1);assert(info().blocked);
+  airborne();aiming();const fan=shots.filter(b=>b.feather&&b.life>0);
+  assert.equal(fan.length,1);assert(fan[0].vx>0,'left wing was destroyed');
+  counter();mode(8);assert.equal(info().wings,2);core(e,true)
+ }
  assert.equal(e.hp,hp);assert.equal(e.acePhase,2);return e
 }
-function terminal(n,host=false){
+function penultimate(n,host=false){
  const e=first(n,host);
  if(n===100){
   counter(host?'pair':'dash',host?ally:p);const z=mode(8);
   assert.equal(z.support,host?1:0);assert.equal(z.bonus,host?23:18);
-  e.hp=e.maxHp/3+1;core(e,true);
+  assert.equal(z.wings,3);assert(z.forked);e.hp=e.maxHp/3+1;core(e,true);
+  assert.equal(e.hp,e.maxHp/3+1);assert.equal(e.acePhase,2);
+  counter();mode(8);assert.equal(info().wings,4);core(e,true);
   assert.equal(e.hp,e.maxHp/3);assert.equal(e.acePhase,3)
  }
+ return e
+}
+function penultimateMoves(){
+ if(level===95)counter('shot');
+ counter(level===95?'dash':'carry');
+ const z=aiming();assert.equal(z.round,z.total)
+}
+function terminal(n,host=false){
+ const e=penultimate(n,host);
  const v=aiming();assert.equal(v.total,2);const side=v.side;
  counter(n===95?'crack':'dash',host?ally:p);
  const z=aiming();assert.equal(z.side,-side);assert.equal(z.round,2);assert.equal(z.chain,1);
@@ -160,14 +201,25 @@ function terminal(n,host=false){
  assert.equal(a.flags,2);assert.equal(a.chain,2);
  assert.equal(a.brace,n===95?1:0);
  assert(zenith.achieved()&&zenith.exReady());core(e,true);
- assert.equal(e.hp,10);assert.equal(info().last,1);assert.equal(info().total,1);
+ assert.equal(e.hp,10);assert.equal(info().last,1);assert.equal(info().total,n===95?3:2);
+ if(n===100)assert.equal(info().wings,6);
+ penultimateMoves();
  assert(!shoot());core(e,true);assert.equal(e.hp,10);
  return e
 }
 function win(e){
  if(info().fin===2){
   const hp=e.hp;core(e,true);assert.equal(e.hp,hp,'early projectile skipped windup');
-  until(z=>z.power===1);core(e)
+  if(level===100){
+   const start=info().start;
+   for(let i=1;i<5;i++){
+    until(()=>time-start>=i*.31);core(e)
+   }
+   assert.equal(info().charge,5);assert(info().power>.8&&info().power<1);
+   until(z=>z.power===1);assert(time-start<2.1,'ten stars should charge faster with direct hits')
+  }else until(z=>z.power===1);
+  bb.takeHit(e,{team:'ally',x:e.x,y:e.y,vx:0,vy:-300,remote:false});
+  assert.equal(e.hp,hp,'AI partner stole a charged final strike');core(e)
  }else for(let k=0;k<4*hz&&state==='play';k++){frame();core(e)}
  assert.equal(state,'win');assert.equal(kills,N);valid();
  assert.equal(info().mode,0);assert(info().strikeX&&info().strikeY)
@@ -189,11 +241,15 @@ for(hz of [30,60,120]){
   airborne();const retry=mode(8);
   assert.equal(retry.sosHits,3);core(final);assert.equal(final.hp,10);
   place(p,{x:retry.sosX,y:retry.sosY},0,.22);frame();
-  assert.equal(info().turn,turn+1);assert.equal(info().last,1);
-  assert.equal(final.aceRecover,0);core(final,true);assert.equal(final.hp,10);
-  counter('jewel');mode(8);win(final);assert(zenith.ready());
+  if(n===95){
+   assert(info().grace);assert.equal(info().chain,2);win(final);assert(!zenith.ready());
+  }else{
+   assert.equal(info().turn,turn+1);assert.equal(info().last,1);
+   assert.equal(final.aceRecover,0);core(final,true);assert.equal(final.hp,10);
+   penultimateMoves();counter('jewel');mode(8);win(final);assert(zenith.ready());
+  }
   const e=terminal(n);
-  counter(n===95?'shot':'carry');const a=mode(8);assert.equal(a.fin,1);
+  counter(n===95?'shot':'carry');const a=mode(8);assert.equal(a.fin,n===95?1:2);
   win(e);assert(!zenith.ready(),'safe counter counted as a blue gem');
   const r=terminal(n);counter();mode(8);win(r);assert(!zenith.ready(),'early dash earned a blue gem');
   loseCounter(n);const z=info();const hp=base.hp;
@@ -214,16 +270,38 @@ for(hz of [30,60,120]){
    assert(!segmentHit(b.x,b.y,b.x+b.vx*b.life,b.y+b.vy*b.life,base,b.r+base.r+16));
   }
   counter();assert(feathers.every(b=>b.life===0),'a successful counter should clear the active side volley');
-  first(n);place(p,{x:468-42,y:95});aiming();
+  first(n);place(p,{x:468+(info().turn%2?1:-1)*(n===100?42:51),y:95});aiming();
   assert.equal(shots.filter(b=>b.feather&&b.life>0).length,0,'spawned a volley at a nearby pilot');
 
   stage(n);const w=aiming();const armor=p.hp;
   place(p,{x:(w.a.x+w.b.x)/2,y:(w.a.y+w.b.y)/2});mode(4);assert.equal(p.hp,armor-1);assert(!info().live);
-  first(n);if(n===100){counter();mode(8);const e=info().e;e.hp=e.maxHp/3+1;core(e,true)}
+  penultimate(n);
   counter();aiming();airborne();
   const rescue=mode(8);assert.equal(rescue.sosHits,3);assert.equal(rescue.chain,1);
   place(p,{x:rescue.sosX,y:rescue.sosY},0,.18);frame();
   assert.equal(info().sosHits,0);assert.equal(info().bonus,5);assert(!zenith.exReady())
+ }
+ // Two missed lances consume one durability. Letting the subsequent
+ // rescue expire must not double-charge the same wave.
+ first(95);aiming();airborne();const town=base.hp;
+ mode(4);assert.equal(info().heat,1);assert.equal(base.hp,town);
+ aiming();mode(8);assert(info().burn);assert.equal(info().heat,0);assert.equal(base.hp,town-1);
+ until(z=>!z.sosHits);assert.equal(base.hp,town-1);
+ // The pilot can keep flying after a missed comet. Shielding and loss
+ // still go through the original base rules, including at its last HP.
+ for(const hp of [3,1]){
+  penultimate(100);aiming();airborne();base.hp=hp;base.shield=0;
+  ready();place(p,info().sword);frame();
+  assert(info().comet);bad('rock',4);bad('wings',3);bad('forked',1);bad('cover',.1);
+  do{
+   const z=info(),m=bb.meteor(z.comet.t);
+   assert(d(m,z.comet)<.001);assert.equal(z.comet.hits,3);
+   frame()
+  }while(info().comet&&state==='play');
+  assert.equal(base.hp,hp-1);assert(info().burn);valid();
+  if(hp===1){assert.equal(state,'lost');continue}
+  assert.equal(state,'play');assert.equal(info().held,1);
+  place(p,info().crown,0,.2);frame();assert(info().live)
  }
  stage(100,true);prime();place(p,info().crown);until(z=>z.cover>.25);
  assert.equal(info().held,1);
@@ -239,11 +317,13 @@ for(hz of [30,60,120]){
  const k=terminal(100);base.hp=2;
  counter('carry');mode(8);assert.equal(base.hp,3);
  const second=aiming();assert.equal(second.last,1);assert(second.halo);
- counter('carry');mode(8);assert.equal(base.hp,3);win(k);assert(!zenith.ready());
+ penultimateMoves();counter('carry');mode(8);assert.equal(base.hp,3);win(k);assert(!zenith.ready());
  for(const compact of [false,true]){
   for(const n of [95,100]){
    stage(n,true);aiming();guest(compact);
    stage(n,true);counter('dash',ally);guest(compact);
+   first(n,true);aiming();if(n===95){counter();aiming()}guest(compact);
+   if(n===100){penultimate(n,true);aiming();airborne();ready();place(ally,info().sword);frame();assert(info().comet);guest(compact)}
    stage(n,true);aiming();airborne();mode(8);guest(compact);
    terminal(n,true);guest(compact);
    terminal(n,true);counter('jewel',ally);mode(8);guest(compact)
@@ -261,6 +341,6 @@ for(const n of [95,100]){
   assert(zenith.read(empty));assert(!bb.active)
  }
 }
-console.log('PASS 95 lance recoil, twin interception, 100 sword handoff, crown hold, pair, repair, both finales, contact edges, feathers, retry, rescue, failure, compact + raw co-op at 30/60/120 Hz');
+console.log('PASS 95 lance recoil, lock, triple sequence, 100 six wings, split crown, meteors, sword handoff, repair, ten-star charge, both finales, contact edges, feathers, retry, rescue, failure, compact + raw co-op at 30/60/120 Hz');
 `;
 new Function('checks','require','process','__dirname',chapter.slice(chapter.indexOf("const fs=require('fs')")))(checks,require,process,__dirname);

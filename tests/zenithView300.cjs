@@ -28,12 +28,41 @@ function hooks(processPolicy){
   while(goal!=='start'&&state==='play'&&frame<stop){
    const v=zenith.boss.view();
    if(Array.isArray(goal)&&v.mode===goal[0]&&v.stage===goal[1]&&time>=v.start+goal[2]&&(!goal[3]||v.round===goal[3]))break;
-   if(goal==='sos'&&v.sosHits>0||goal==='street'&&zenith.works.view()?.t>.125||goal==='last'&&v.last===1&&time-v.start>.47||goal==='carry'&&v.mode===5&&v.held||goal==='finalSword'&&v.mode===5&&v.last===1&&v.held||goal==='spark'&&v.spark)break;
+   if(goal==='torch'&&zenith.works.view()?.kind===4&&zenith.works.view().step===1&&time-zenith.works.view().start>.41)break;
+   if(goal==='kindled'&&zenith.works.view()?.kind===4&&zenith.works.view().caught>=2)break;
+   if(goal==='salvo'&&zenith.works.snapshot()[25]>0&&time-zenith.works.snapshot()[25]>=.034&&time-zenith.works.snapshot()[25]<.14)break;
+   if(goal==='blocked'&&v.blocked)break;
+   if(goal==='armed'&&(v.mode===3||v.mode===5)&&!v.readyIn)break;
+   if(goal==='wreath'&&v.mode===4&&v.round===1&&v.last===1&&v.live&&v.fraction>.73)break;
+   if(goal==='sos'&&v.sosHits>0||goal==='street'&&zenith.works.view()?.t>.125||goal==='spark'&&v.spark)break;
+   if(goal==='last'&&v.last===1&&time-v.start>.47||goal==='carry'&&v.mode===5&&v.held)break;
+   if(goal==='finalSword'&&v.mode===5&&v.last===1&&v.held&&v.round===v.total)break;
+   if(goal==='homeSword'&&v.mode===5&&v.last===1&&v.round===1&&v.held)break;
+   if(goal==='fork'&&v.fork&&v.held||goal==='merge'&&v.forked&&v.held&&time-v.flash>.12)break;
+   if(goal==='meteor'&&v.comet&&v.comet.t>.051||goal==='meteor2'&&v.round===2&&v.comet&&v.comet.t>.051)break;
+   if(goal==='guardian'&&v.guardian&&!v.readyIn||goal==='unlock'&&v.round===2&&v.mode===3&&!v.guardian&&v.stage===2)break;
+   if(goal==='shield'&&v.last===1&&v.guardian&&time-v.start>.42||goal==='tip'&&v.last===1&&v.mode===3&&v.round===3&&time-v.start>.47)break;
+   if((goal==='charge'||goal==='chargeHigh')&&v.fin===2&&v.mode===8&&v.power>=(goal==='charge'?.29:.85))break;
+   if(typeof goal==='string'&&goal.startsWith('wing')&&v.wings===Number(goal.slice(4))&&time-v.wingAt>.26)break;
    if(frame%5===0)think();
    step(1/30,false);frame++
   }
   const geometry=()=>JSON.stringify([time,base,p,ally,kills,spawned,walls,turrets,foes,missionObjects,shots,loot,powerItems,zenith.snapshot()]);
   const before=geometry();hud();checkedDraw();
+  if(level===100&&state==='play'&&zenith.inBattle&&sky24.hero()&&'wings' in zenith.boss.view()){
+   const paint=sky24.portrait,z=zenith.boss.view();
+   let slices=0;
+   try{
+    sky24.portrait=(...args)=>{slices++;return paint(...args)};
+    checkedDraw()
+   }finally{sky24.portrait=paint}
+   // Body and intact wing count are checked independently of the
+   // additional core and the wing still breaking off the silhouette.
+   const echo=!quietSignals.matches&&z.wings>0&&time-z.wingAt<.84;
+   const sealed=z.mode!==8||z.fin===2&&z.power<1||!!z.sosHits||!!z.blocked;
+   const count=7-z.wings+Number(echo)+Number(sealed);
+   if(slices!==count)throw Error('wing slices '+slices+' expected '+count+' in '+goal);
+  }
   if(before!==geometry())throw Error('draw changed simulation on '+level);
   if(state==='win'&&salute?.shot)drawSalute(salute.start+219);
   const v=zenith.boss.view();
@@ -77,7 +106,11 @@ const mobile=file.includes('mobile-offline');
   const draw=goal=>p.evaluate(g=>advance(g),goal);
   const levels=(process.env.ZENITH_LEVELS||'91,92,93,94,95,96,97,98,99,100').split(',').map(Number);
   for(const n of levels){
+   const expanded=src.includes('wingAt')&&src.includes('cometAt');
    const goals=process.env.ZENITH_CAPTURE?[process.env.ZENITH_CAPTURE]:
+    expanded&&n===94?[24,'torch','kindled','salvo']:
+    expanded&&n===95?[[3,1,.21],'armed',[4,1,.15],[3,2,.18],[3,2,.48,2],'guardian','unlock',[8,2,.12],'last','shield','tip']:
+    expanded&&n===100?[[5,1,.21],'armed','carry','wing1','wing2',[5,2,.52],'fork','merge','wing3','wing4',[5,3,.18],'meteor','wing5','meteor2','wing6','homeSword','wreath','finalSword','charge','chargeHigh']:
     n===95?[[3,1,.21],[3,1,.94],[4,1,.15],[3,2,.18],[3,2,.48,2],[8,2,.12],'last']:
     n===100?[[5,1,.21],[5,1,.94],'carry',[5,2,.52],[5,3,.18],[8,3,.1],'finalSword']:[24,'street'];
    let pass=false;
@@ -89,8 +122,8 @@ const mobile=file.includes('mobile-offline');
      const z=await draw(goal);
      if(z.state!=='play'||Array.isArray(goal)&&(z.mode!==goal[0]||z.phase!==goal[1]))break;
      await shot(p,'zenith'+n+'-'+(++count));
-     if(n===100&&count===1)await p.evaluate(()=>slowAtlas());
-     if(n%5===0&&count===3)console.log(n,'render CPU ms median/p95',await p.evaluate(()=>benchmark()))
+     if(n===100&&(count===1||goal==='wing4'||goal==='charge'))await p.evaluate(()=>slowAtlas());
+     if(n%5===0&&(count===3||goal==='chargeHigh'))console.log(n,goal,'render CPU ms median/p95',await p.evaluate(()=>benchmark()))
     }
     if(count!==goals.length)continue;
     if(process.env.ZENITH_CAPTURE){pass=true;break}

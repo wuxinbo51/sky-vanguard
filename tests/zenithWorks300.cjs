@@ -46,7 +46,7 @@ for(const n of [1,50,60,70,80,81,90]){
 }
 for(const mode of ['solo','ai','host'])for(let n=91;n<=100;n++){
  enter(n,mode);paths();assert.equal(!!secondary,false);assert.equal(!!mod('e'),false);
- assert(N%5===0&&N>=50&&N<=70,'count '+n+' '+N);
+ assert(N%5===0&&(bossStage()?N===30:N>=55&&N<=70),'count '+n+' '+N);
  assert.equal(waveCount(),attackPlan.length);
  assert.equal(bossStage(),n===95||n===100);assert(!zenith.achieved()&&!zenith.exReady());
  assert(Number.isInteger(zenith.mark(n)[1])&&Number.isInteger(zenith.mastery(n)[2]));
