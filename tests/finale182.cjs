@@ -23,7 +23,7 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
    assert(salute&&salute.won&&salute.shot);assert.equal(salute.shot[0],145);
    assert.equal(salute.shot[4],-1.1);assert.equal(salute.crowned,n%5===0);
    assert.equal(salute.limit,n%5===0?2700:2100);
-   assert.equal(salute.lead,n%5===0?390:195);
+   assert.equal(salute.lead,n===40?915:n%5===0?390:195);
    assert.equal(resultReadyAt,salute.start+salute.limit);
   }
  }
@@ -32,8 +32,14 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   const s=salute,t=s.limit,saved=JSON.stringify([progress,score,time,kills]);
   s.quiet=false;draw();sample(0);assert(s.sharp&&!s.plate);
   const a=el.toBuffer('image/png');sample(150);assert(!a.equals(el.toBuffer('image/png')));
+  if(level===40){
+   sample(735);assert(s.sharp&&!s.plate);
+   const dusk=el.toBuffer('image/png');
+   sample(912);assert(s.sharp&&!s.plate&&!dusk.equals(el.toBuffer('image/png')));
+   sample(944);assert(s.plate&&s.sharp)
+  }
   sample(s.lead+185);assert(s.sharp);
-  sample(800);assert(!s.sharp);assert.equal(!!s.plate,s.crowned);
+  sample(level===40?1160:800);assert(!s.sharp);assert.equal(!!s.plate,s.crowned);
   sample(t-300);assert(!$('overlay').dataset.reveal);
   sample(t-145);assert.equal($('overlay').dataset.reveal,'1');assert(Math.abs(+el.style.opacity-.5)<.01);
   assert.equal(JSON.stringify([progress,score,time,kills]),saved)
@@ -44,7 +50,7 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   assert(!salute.outcome.includes('undefined'));
   if(n===5)assert.equal(salute.outcome,'铁翼 · 首领击破');
   if(n===100)assert(salute.outcome.includes('全境通关'));
-  if([5,10,20,100].includes(n))checkPaint()
+  if([5,10,20,35,40,100].includes(n))checkPaint()
  }
  console.log('Last-enemy victory, all 20 boss triggers, timers, rendering and unchanged score OK');
  for(const n of [6,8]){
@@ -52,21 +58,23 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   escortArrived=true;for(const o of missionObjects)o.done=true;checkWin();
   assert.equal(state,'win');assert(!salute.shot&&!salute.crowned&&salute.lead===0)
  }
- last(5);salute.quiet=true;draw();
+ for(const n of [5,40]){
+ last(n);salute.quiet=true;draw();
  for(const [w,h] of [[640,360],[852,393],[956,440],[1024,768]]){
   el.clientWidth=w;el.clientHeight=h;sample(0);
   assert(salute.plate&&!salute.sharp&&!salute.shine);
   const a=el.toBuffer('image/png');sample(1740);assert(a.equals(el.toBuffer('image/png')))
  }
+ }
  console.log('Delayed capture/escort, static crest, resize and reduced motion OK');
- for(const n of [1,5]){
+ for(const n of [1,5,35,40]){
   last(n,true);const shot=copy(salute.shot),snapshot=copy(compactFrame(link,linkSnapshot()));
   assert.deepStrictEqual(copy(snapshot.finalHit),shot);
   for(const hit of [shot,undefined,[145,97,0,78,0],[-10,10,0,1,0]]){
    clearDebrief();state='ready';link=mock('guest');link.connected=true;
    const net={...snapshot,finalHit:hit};
    applyLinkSnapshot(link,copy(net));assert.equal(state,'win');
-   assert.equal(salute.crowned,n===5);assert.deepStrictEqual(copy(salute.shot),hit===shot?shot:null);
+   assert.equal(salute.crowned,n%5===0);assert.deepStrictEqual(copy(salute.shot),hit===shot?shot:null);
    if(hit===shot)checkPaint();
    const once=salute;
    applyLinkSnapshot(link,copy({...net,seq:net.seq+1}));assert.strictEqual(salute,once)

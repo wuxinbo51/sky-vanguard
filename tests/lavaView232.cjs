@@ -23,13 +23,24 @@ function hooks(){
   return window.advance('start')
  };
  window.warmed=()=>!!lava.ready&&!!worldArt.active;
- window.finalFrame=()=>{
+ window.finalFrame=(ms=232)=>{
   if(state!=='win'||!salute?.crowned||!salute.shot)return false;
-  drawSalute(salute.start+232);return true
+  drawSalute(salute.start+ms);return true
  };
+ function scene(){
+  const ops=lava.snapshot().ops;
+  if(!ops)return '';
+  if(level===34&&cargo&&ops.express&&time-cargo.pickupAt>.21&&time-cargo.pickupAt<.75)return 'relay';
+  if(level===35&&lavaAce.chasing&&lavaAce.snapshot()[16]===9&&time-lavaAce.snapshot()[1]>.55)return 'swing';
+  if(level===38&&ops.convoy?.kind===1&&time-ops.convoy.start>.36)return 'rush';
+  if(level===38&&ops.convoy?.kind===2&&time-ops.convoy.start>.44)return 'mine';
+  if(level===39&&ops.blast?.step===2&&time-ops.blast.start>.52)return 'burst';
+  return ''
+ }
  window.advance=goal=>{
   const stop=frame+(typeof goal==='number'?goal:10800);
   while(goal!=='start'&&state==='play'&&frame<stop){
+   if(frame%2===0&&['relay','swing','rush','mine','burst'].includes(goal)&&scene()===goal)break;
    if(goal==='echo'&&lavaAce.echoing&&time>lavaAce.snapshot()[1]+.71)break;
    if(goal==='chase'&&lavaAce.chasing&&time>lavaAce.snapshot()[1]+.69)break;
    if(goal==='arc'&&lava.snapshot().arcGate&&time>lava.snapshot().arcGate.end-2.56)break;
@@ -51,7 +62,7 @@ function hooks(){
   const geometry=()=>JSON.stringify([time,base,p,ally,kills,spawned,walls,turrets,foes,missionObjects,shots,loot,powerItems,lava.snapshot(),typeof lavaAce==='undefined'?null:lavaAce.snapshot?.()]);
   const before=geometry();hud();draw();
   if(before!==geometry())throw Error('draw changed simulation on '+level);
-  return {echo:lavaAce.echoing,arc:!!lava.snapshot().arcGate,lock:!!lava.snapshot().claw?.side,chase:lavaAce.chasing,closing:lavaAce.closing,sealing:lavaAce.sealing,front:!!lava.snapshot().cut,last:missionObjects.some(o=>o.i===6&&taskReady(o)),state,frame,time,kills,N,phase,h:p.hp,b:baseMin(),boss:bossStage(),active:!!lava.active,events:events.slice(-6),regions:[...regions]}
+  return {scene:scene(),echo:lavaAce.echoing,arc:!!lava.snapshot().arcGate,lock:!!lava.snapshot().claw?.side,chase:lavaAce.chasing,closing:lavaAce.closing,sealing:lavaAce.sealing,front:!!lava.snapshot().cut,last:missionObjects.some(o=>o.i===6&&taskReady(o)),state,frame,time,kills,N,phase,h:p.hp,b:baseMin(),boss:bossStage(),active:!!lava.active,events:events.slice(-6),regions:[...regions]}
  }
 }
 const html=src.replace('function loop(t){',()=>';'+pilotSource(src)+';('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
@@ -106,11 +117,32 @@ const seeds=(process.env.LAVA_SEEDS||'61,63,65,70,85,88').split(',').map(Number)
      const clear=await draw('win');
      if(clear.state!=='win')continue;
      assert(await p.evaluate(()=>window.finalFrame()),'missing finisher');
-     await shot(p,'lava-'+n+'-finisher')
+     await shot(p,'lava-'+n+'-finisher');
+     if(n===40&&src.includes('phoenixWings(')){
+      assert(await p.evaluate(()=>window.finalFrame(735)),'missing cooling stage');
+      await shot(p,'lava-40-cooling');
+      assert(await p.evaluate(()=>window.finalFrame(1610)),'missing reveal');
+      await shot(p,'lava-40-crown')
+     }
     }
     if(ok){complete=true;break}
    }
    assert(complete,'No seed reached all requested frames in '+n);
+   if(src.includes('function opsSnapshot()')){
+    for(const goal of ({34:['relay'],35:['swing'],38:['rush','mine'],39:['burst']})[n]||[]){
+     let reached=false;
+     for(const seed of seeds){
+      await p.evaluate(args=>stage(args),[n,false,seed,goal==='mine'?'hold':'read']);
+      await p.waitForFunction(()=>warmed());
+      const s=await draw(goal);
+      if(s.state==='play'&&s.scene===goal){
+       await shot(p,'lava-'+n+'-'+goal);
+       reached=true;break
+      }
+     }
+     assert(reached,'missing '+goal+' on '+n)
+    }
+   }
    if([35,40].includes(n)){
     let reached=false,combo=false;
     for(const seed of seeds){

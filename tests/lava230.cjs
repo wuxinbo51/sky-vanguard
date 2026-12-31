@@ -5,6 +5,7 @@ const tests=fs.existsSync(path.join(__dirname,'chapter150.cjs'))?__dirname:path.
 const chapter=fs.readFileSync(path.join(tests,'chapter150.cjs'),'utf8');
 const checks=String.raw`
 sound=musicOn=cloudEnabled=false;
+const active233='vertical' in lavaAce;
 const combos232='chasing' in lavaAce;
 function enterLava(n,mode='solo'){
  level=n;state='play';coopMode=mode!=='solo';link=mode==='host'?mock('host'):null;
@@ -253,7 +254,7 @@ console.log('PASS 10 distinct medals, no credit for defeat, replay reset and bou
  deadline();deadline();assert.equal(mode(),2);paint();
  const count=shots.length;deadline();assert.equal(shots.length,count+3);
  e.hp=e.maxHp/2+1;hit(e);assert.equal(e.acePhase,2);
- if(combos232){assert.equal(mode(),7);assert(lavaAce.pulse(p));deadline();deadline()}
+ if(combos232){assert.equal(mode(),active233?9:7);assert(lavaAce.pulse(p));deadline();deadline()}
  assert.equal(mode(),1);
  p.x+=116;p.inv=0;assert(Number.isFinite(lavaAce.danger(p)),'second hammer');
  p.alt=1;deadline();assert.equal(p.hp,hp-1);assert(e.aceRecover>2.5);
@@ -527,6 +528,119 @@ for(const n of [35,40]){
 }
 console.log('PASS opener primes one burst, stage changes, alternate axis escape and guest warning');
 
+if(active233){
+{
+ const until=(seconds=0)=>{time=lavaAce.snapshot()[2]+seconds+.00001;lavaAce.tick(.001)};
+ const shot=e=>lavaAce.hit(e,{team:'player',vx:441,vy:0,x:e.x,y:e.y});
+ function vertical(mode='solo'){
+  startLava(35,mode);const e=foes.find(v=>v.ace);
+  Object.assign(p,{x:463,y:212,alt:0,boost:0,inv:0});
+  until();assert(lavaAce.pulse(p));e.hp=28;shot(e);
+  assert.equal(e.hp,27);assert.equal(lavaAce.attack,'纵锤');assert(lavaAce.vertical);
+  assert(lavaAce.danger(p)>2.2);draw();return e
+ }
+ for(const hz of [30,60,120]){
+  for(const opt of ['dodge','full','miss','save']){
+   const e=vertical(),h=p.hp;
+   const wait=()=>{let left=lavaAce.snapshot()[2]-time;while(left>1/hz){time+=1/hz;lavaAce.tick(1/hz);left=lavaAce.snapshot()[2]-time}};
+   wait();assert.equal(h,p.hp);
+   if(opt!=='miss')p.x+=98;
+   if(opt==='save'){assert(lavaAce.pulse(p));assert(!lavaAce.chasing);continue}
+   until();assert.equal(p.hp,opt==='miss'?h-2:h);assert.equal(lavaAce.attack,'回锤');assert(lavaAce.danger(p)>2);
+   p.inv=0;wait();if(opt==='dodge')p.y-=93;else p.boost=.21;until();
+   assert(!lavaAce.chasing);assert.equal(lavaAce.snapshot()[24],opt==='full'?2:0);
+   const hp=e.hp;shot(e);assert.equal(hp-e.hp,opt==='full'?6:1);time+=.41;shot(e);assert.equal(hp-e.hp,opt==='full'?7:2)
+  }
+ }
+ vertical('host');const stateBefore=asJSON(lava.snapshot());peer232();assert(lavaAce.vertical);
+ assert.deepEqual(asJSON(lava.snapshot()),stateBefore);draw();
+ const bad=stateBefore.ace.slice();bad[8]=1;lavaAce.read(bad);assert(!lavaAce.blocking)
+}
+console.log('PASS deliberate vertical opener, rotated return, cancel, one burst, hit cost and guest lane at 30/60/120 Hz');
+{
+ enterLava(34,'host');let items=missionObjects;
+ shipLava(items[0],1.04);assert.equal(lava.snapshot().ops.express,1);
+ kills=20;const item=items[1];placeLava(p,item);advanceTasks(.01);assert.strictEqual(cargo,item);
+ const a=angle(base,item);Object.assign(p,{x:base.x+Math.cos(a)*174,y:base.y+Math.sin(a)*174});
+ assert(d(p,base)>REPAIR_RADIUS);time+=.78;assert(lava.catchBox(p,item));
+ draw();advanceTasks(.01);assert(!cargo&&item.done);assert(p.twinUntil>time);
+ assert.equal(lava.snapshot().ops.express,2);assert(lava.achieved());
+ const record=asJSON(lava.snapshot());peer232();assert.deepEqual(asJSON(lava.snapshot()),record);
+ enterLava(34);items=missionObjects;shipLava(items[0],1.08);kills=20;shipLava(items[1],1.16);
+ assert.equal(lava.snapshot().ops.express,0);assert(!lava.achieved());
+ enterLava(39);assert(!lava.catchBox(p,missionObjects[0]))
+}
+console.log('PASS fast delivery relay, outer circle, normal delivery, missed streak, medal and guest restore');
+{
+ for(const hz of [30,60,120]){
+  enterLava(39,'host');shipLava(missionObjects[0]);const origin=missionObjects[1];
+  for(let i=0;i<3;i++){assert(spawn(150+i*215));Object.assign(foes.at(-1),{x:origin.x+i*106,y:origin.y,hp:3,shield:1,support:false})}
+  finishTask(origin);assert.equal(lava.snapshot().ops.blast.step,0);
+  for(let i=0;i<hz;i++){time+=1/hz;lava.tick(1/hz)}
+  assert.equal(kills,3);assert.equal(foes.length,0);assert.equal(lava.snapshot().ops.blast.step,3);
+  const rec=asJSON(lava.snapshot());draw();peer232();assert.deepEqual(asJSON(lava.snapshot()),rec);
+  lava.read({...rec,ops:{...rec.ops,blast:{step:300}}});assert.deepEqual(asJSON(lava.snapshot()),rec);
+  enterLava(39);shipLava(missionObjects[0]);time+=1.32;finishTask(missionObjects[1]);assert(!lava.snapshot().ops.blast)
+ }
+}
+console.log('PASS blue ignition, three staggered kills, expired window, malformed replica and frame-rate parity');
+{
+ function lock(w){
+  enterLava(38,'host');kills=spawned=w*5;spawn(144);
+  Object.assign(base,{y:195,hp:5,shield:0});Object.assign(p,{x:840,y:311,alt:0,inv:0,boost:0});
+  Object.assign(ally,{x:630,y:310,alt:0,boost:0,inv:0});
+  time=lava.snapshot().claw.end+.001;lava.tick(.001);
+  assert.equal(lava.snapshot().ops.convoy.kind,2);assert.equal(base.hp,4);
+  return lava.snapshot().ops.convoy
+ }
+ for(const hz of [30,60,120]){
+  lock(8);assert.equal(lava.snapshot().ops.convoy.plates,2);draw();
+  const bullet={team:'player',r:4,x:264,y:116,alt:0,life:1};
+  for(const i of [1,2]){shots.push({...bullet});time+=1/hz;lava.tick(1/hz);assert.equal(shots.at(-1).life,0)}
+  assert.equal(lava.snapshot().ops.convoy.step,1);
+  Object.assign(ally,{x:669,y:116,alt:1});time+=1/hz;lava.tick(1/hz);
+  assert(!lava.snapshot().ops.convoy);assert.equal(base.hp,4);
+  const c=lock(8);Object.assign(p,{x:base.x-63,y:base.y});time=c.start+2.85+.001;base.shield=Math.max(0,base.shield-2.851);lava.tick(.001);
+  assert.equal(p.hp,2);assert.equal(base.hp,3);assert.equal(lava.snapshot().ops.convoy.step,1);
+  Object.assign(p,{x:720,y:336,inv:0});time+=2.85;base.shield=0;lava.tick(.001);
+  assert(!lava.snapshot().ops.convoy);assert.equal(base.hp,2);lava.tick(.001);assert.equal(base.hp,2)
+ }
+ lock(6);currentLava();assert(!lava.snapshot().ops.convoy);
+ lock(8);const rec=asJSON(lava.snapshot());peer232();draw();assert.deepEqual(asJSON(lava.snapshot()),rec);
+ for(const patch of [{step:-3},{plates:7},{last:2},{x:9000},{kind:7},{start:NaN}]){
+  lava.read({...rec,ops:{...rec.ops,convoy:{...rec.ops.convoy,...patch}}});assert.deepEqual(asJSON(lava.snapshot()),rec)
+ }
+ enterLava(38);kills=spawned=10;spawn(144);placeLava(p,{x:base.x+64,y:base.y});time++;lava.tick(.9);
+ assert.equal(lava.snapshot().ops.convoy.kind,1);const y=base.y;lava.train(.1);assert(base.y<y);
+ enterLava(31);const empty=asJSON(lava.snapshot());assert(!empty.ops.convoy);lava.read(rec);assert.deepEqual(asJSON(lava.snapshot()),empty)
+}
+console.log('PASS ore rush, late mines, shoot, cross, absorb, rescue, cooldown, sync and cleanup at 30/60/120 Hz');
+{
+ enterLava(36);base.hp=3;secondary.hp=2;
+ for(let i=0;i<3;i++){time+=.92;lava.takedown({x:52,y:105},'player')}
+ assert(secondary.shield>0&&base.shield===0);secondary.shield=0;lava.protect('重弹拦截');assert.equal(secondary.shield,0);
+ time+=13;lava.protect('重弹拦截');assert(secondary.shield>3);
+ enterLava(34);lava.takedown({special:'M',lock:{at:time+.55}},'player');assert(base.shield>0);
+ enterLava(30);lava.protect('三连击');assert(!base.shield)
+}
+console.log('PASS rapid takedown shield, emergency interception, weak tower selection, cooldown and level boundary');
+for(const n of [35,40])for(const hz of [30,60,120]){
+ startLava(n);base.shield=0;
+ const bullet={x:80,y:162,vx:0,vy:0,life:2.2,alt:0,r:7,team:'enemy',heavy:true,armor:3};
+ const counter={x:74,y:162,vx:475,vy:0,life:2,alt:0,r:4,team:'player'};
+ for(let x=96;x<836;x+=18){bullet.x=x;counter.x=x-6;if(!shotBlockedBefore(bullet,0,1/hz)&&!shotBlockedBefore(counter,0,1/hz))break}
+ assert(!shotBlockedBefore(bullet,0,1/hz)&&!shotBlockedBefore(counter,0,1/hz));
+ shots.push(bullet);
+ for(let i=0;i<3;i++){
+  shots.push({...counter});interceptShots(1/hz);assert.equal(bullet.armor,2-i);
+  if(i<2){assert.equal(shots.length,1);assert.equal(base.shield,0)}
+ }
+ assert.equal(shots.length,0);assert(base.shield>3);
+ const h=base.hp;baseHit('enemy',base);assert.equal(base.hp,h)
+}
+console.log('PASS third hit on heavy ammunition protects the base during both boss fights at 30/60/120 Hz');
+
+}
 }
 `;
 const footer=chapter.slice(chapter.indexOf("const fs=require('fs')"));
