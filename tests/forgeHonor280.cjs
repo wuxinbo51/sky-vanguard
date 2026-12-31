@@ -52,7 +52,13 @@ forge.crestPanel(75);assert.equal($('tideMap').dataset.crown,'true');
 forge.report(true,false);assert.equal($('tidePrize').dataset.landmark,'false');
 assert(!forge.honored(50)&&!forge.honored(81));
 launch(50);debrief('win');assert($('tidePrize').hidden);
-launch(81);debrief('win');assert($('tidePrize').hidden);
+launch(81);debrief('win');
+if(typeof orbit==='undefined')assert($('tidePrize').hidden);
+else{
+ assert.equal($('tidePrize').dataset.orbit,'1');assert(!$('tidePrize').dataset.forge);
+ launch(80);debrief('win');assert.equal($('tidePrize').dataset.forge,'1');assert(!$('tidePrize').dataset.orbit);
+ launch(91);debrief('win');assert($('tidePrize').hidden)
+}
 console.log('PASS ten stones, unique crown reveal, no score changes, reset and chapter isolation');
 `;
 new Function('checks','require','process','__dirname',chapter.slice(chapter.indexOf("const fs=require('fs')")))(checks,require,process,__dirname);
