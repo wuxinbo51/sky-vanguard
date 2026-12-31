@@ -19,7 +19,7 @@ function shipLava(o,duration=1){
  const before=base.hp;placeLava(p,o,1);advanceTasks(.02);assert(!cargo);
  p.alt=0;advanceTasks(.02);assert.strictEqual(cargo,o);assert(!o.done);
  time+=duration;placeLava(p,{x:base.x+60,y:base.y});advanceTasks(.02);
- assert(o.done&&!cargo);assert.equal(base.hp,Math.min(before+(duration<=(level===39?1.5:1.9)?1:0),5))
+ assert(o.done&&!cargo);assert.equal(base.hp,Math.min(before+(duration<=(level===39?1.5:typeof lava.perfect==='function'?2.15:1.9)?1:0),5))
 }
 function currentLava(){
  p.alt=0;p.y=lava.line();p.dash=0;p.boost=0;dash();assert(p.boost>0);
@@ -51,8 +51,8 @@ function chartLava(){
  for(const b of targets())assert(valid.some(a=>d(a,b)<REPAIR_RADIUS-8),'repair '+level)
 }
 {
- const routes=['DD','RRRR','DD','SSS','CC','TTTT','DDDD','RRR','SDSDSD','DCD'];
- const gates=[[0,5],[0,0,6,6],[1,6],[0,4,8],[0,5],[0,0,6,6],[0,0,5,5],[0,4,8],[0,0,4,4,9,9],[0,3,6]];
+ const routes=typeof lava.perfect==='function'?['DDD','RRRRRR','DD','SSS','CC','TTTTTT','DDDDRRDD','RRR','SDSDSD','DCD']:['DD','RRRR','DD','SSS','CC','TTTT','DDDD','RRR','SDSDSD','DCD'];
+ const gates=typeof lava.perfect==='function'?[[0,4,9],[0,0,4,4,9,9],[1,6],[0,4,10],[0,8],[0,0,5,5,10,10],[0,0,5,5,8,8,11,11],[0,4,8],[0,0,4,4,10,10],[0,3,9]]:[[0,5],[0,0,6,6],[1,6],[0,4,8],[0,5],[0,0,6,6],[0,0,5,5],[0,4,8],[0,0,4,4,9,9],[0,3,6]];
  for(const mode of ['solo','ai','host'])for(let n=31;n<=40;n++){
   enterLava(n,mode);assert(lava.active&&!polar.active);assert(!lava.achieved());
   assert.equal(!!secondary,n===36);assert.equal(!!mod('e'),n===33||n===38);
@@ -252,10 +252,10 @@ console.log('PASS 10 distinct medals, no credit for defeat, replay reset and bou
  e.hp=e.maxHp/2+1;hit(e);assert.equal(e.acePhase,2);assert.equal(mode(),1);
  p.x+=116;p.inv=0;assert(Number.isFinite(lavaAce.danger(p)),'second hammer');
  p.alt=1;deadline();assert.equal(p.hp,hp-1);assert(e.aceRecover>2.5);
- e=begin(40);const prior=rebirth(e);deadline(.55);paint();
+ e=begin(40);const prior=rebirth(e),regain=typeof lava.perfect==='function'?8:4;deadline(.55);paint();
  assert.equal(p.hp,armorMax(p)-1);advance(.16);assert.equal(p.hp,armorMax(p)-1);
- advance(2);assert.equal(e.hp,prior+4);assert.equal(mode(),5);advance(.5);
- assert.equal(e.hp,prior+4,'no repeated healing');
+ advance(2);assert.equal(e.hp,prior+regain);assert.equal(mode(),5);advance(.5);
+ assert.equal(e.hp,prior+regain,'no repeated healing');
  e=begin(40);const shield=rebirth(e);p.alt=1;deadline(.54);p.alt=0;
  advance(2);assert.equal(e.hp,shield,'airborne player cancels repair');
  assert.equal(p.hp,armorMax(p));assert(e.aceRecover>2.5);
@@ -317,6 +317,90 @@ enterLava(36,'host');kills=45;secondary.hp=3;traceBegin();
 }
 console.log('PASS chapter replay, fourth-sector wave and second tower');
 
+if(typeof lava.perfect==="function"){
+{
+ const advance=t=>{time+=t;lavaAce.tick(t)};
+ const deadline=(offset=.001)=>advance(lavaAce.snapshot()[2]-time+offset);
+ const json=v=>JSON.parse(JSON.stringify(v));
+ function burn(n,mode='solo',other=false){
+  startLava(n,mode);const v=other?ally:p;
+  v.inv=v.alt=v.boost=0;v.x=463;v.y=297;
+  lavaAce.scorch(v);assert.equal(lavaAce.snapshot()[other?18:17],1);
+  lavaAce.scorch(v);deadline();assert(lavaAce.pulse(v));deadline();
+  assert(lavaAce.sealing);assert.equal(lavaAce.snapshot()[19],other?2:1);
+  assert(lavaAce.danger(v)>2.8);
+  const saved=json(lava.snapshot());lavaAce.below();lavaAce.above();assert.deepEqual(json(lava.snapshot()),saved);
+  return v
+ }
+ for(const n of [35,40]){
+  for(const action of ['exit','alt','boost','late','miss']){
+   const v=burn(n),hp=v.hp;deadline(-.09);assert.equal(hp,v.hp);
+   if(action==='exit')v.x=170;
+   if(action==='alt'||action==='boost')v[action]=1;
+   if(action==='late')assert(lavaAce.pulse(v));
+   advance(.1);
+   if(action==='miss'){assert.equal(v.hp,0);assert.notEqual(state,'play');continue}
+   assert.equal(hp,v.hp);assert.equal(lavaAce.snapshot()[17],0);
+   assert.equal(lavaAce.snapshot()[0],5);assert.equal(lava.snapshot().proof[0],action==='exit'?0:1)
+  }
+  burn(n,'host',true);deadline(-.33);assert(lavaAce.pulse(p));assert(ally.hp>0);
+  assert.equal(lavaAce.snapshot()[18],0);assert(!lavaAce.sealing);
+  burn(n,'host');deadline();assert.equal(p.hp,0);assert(p.respawn>0&&ally.hp>0&&state==='play');
+  burn(n,'host',true);const packet=json(compactFrame(link,linkSnapshot()));
+  link=mock('guest');link.connected=true;applyLinkSnapshot(link,packet);
+  assert(lavaAce.sealing&&Number.isFinite(lavaAce.danger(p))&&lavaAce.danger(ally)===Infinity);
+  assert(lavaAce.hint().includes('出圈'));draw()
+ }
+ console.log('PASS lethal mark timing, flight, dash, escape, charge, teammate save, respawn and guest inversion');
+ for(const hz of [30,60,120])for(const wave of [7,9,12])for(const action of ['hit','boost','alt']){
+  enterLava(37);kills=spawned=wave*5;spawn(144);
+  const h=lava.snapshot().cut;assert(h&&h.at-time>=1.89);
+  assert.equal(h.dir,wave===9?-1:1);
+  Object.assign(p,{x:467,y:338,inv:0,boost:0,alt:0,flight:.94});
+  if(action!=='hit')p[action]=1;
+  const hp=p.hp;for(let i=0;i<hz*6;i++){time+=1/hz;lava.tick(1/hz)}
+  assert(!lava.snapshot().cut);assert.equal(hp-p.hp,action==='hit'?1:0);
+  assert.equal(lava.snapshot().proof[0],action==='hit'?0:1)
+ }
+ for(const fast of [true,false]){
+  enterLava(37,'host');kills=spawned=45;spawn(144);
+  const f=missionObjects;assert(lava.snapshot().cut);for(let i=0;i<4;i++)f[i].done=true;
+  finishTask(f[4]);assert(!lava.snapshot().cut);
+  time+=fast?1.3:2.3;finishTask(f[5]);assert.equal(f[6].hp,fast?2:4);assert.equal(f[7].hp,f[6].hp);
+  kills=spawned=60;spawn(720);assert(lava.snapshot().cut);
+  const before=json(lava.snapshot()),packet=json(compactFrame(link,linkSnapshot()));
+  link=mock('guest');link.connected=true;applyLinkSnapshot(link,packet);
+  assert.deepEqual(json(lava.snapshot()),before);draw();
+  for(const patch of [{proof:[]},{proof:Array(8).fill(Infinity)},{cut:{at:99,dir:99,passed:1}}]){
+   lava.read({...before,...patch,flash:6});assert.deepEqual(json(lava.snapshot()),before)
+  }
+ }
+ console.log('PASS 3 lava fronts at 30/60/120 Hz, fast/slow gate pair, compact sync and invalid snapshots');
+ enterLava(34);const initial=score;
+ for(let i=0;i<9;i++){time+=1;lava.perfect(p,'充能');lava.perfect(p,'充能')}
+ assert.equal(score-initial,1200);assert.deepEqual(lava.snapshot().proof.slice(0,3),[9,9,6]);
+ traceEvent('base_damage');assert.equal(lava.snapshot().proof[0],0);
+ time+=1;lava.perfect(p,'充能');traceEvent('damage');assert.equal(lava.snapshot().proof[0],0);
+ state='win';debrief('win');assert.equal($('rComboLabel').textContent,'完美连携');
+ assert($('rCombo').textContent.includes('+1200'));enterLava(30);const prev=score;lava.perfect(p,'充能');
+ assert.equal(score,prev);assert.equal(lava.snapshot().proof[1],0);
+ console.log('PASS score cap, simultaneous actions, reset, win report and chapter boundary');
+}
+{
+ for(const [when,expected] of [['early',4],['late',4],['miss',3],['over',5]]){
+  enterLava(38);base.hp=when==='over'?5:3;
+  if(when==='early'||when==='over'){currentLava();time+=4.8}
+  finishTask(missionObjects[0]);
+  if(when==='late'||when==='miss'){assert.equal(base.hp,3);time+=when==='late'?2.9:3.1;currentLava()}
+  assert.equal(base.hp,expected,when);
+  time+=6;currentLava();assert.equal(base.hp,expected,'one service per ring')
+ }
+ enterLava(33);base.hp=2;finishTask(missionObjects[0]);assert.equal(base.hp,3);
+ finishTask(missionObjects[0]);assert.equal(base.hp,3);
+ console.log('PASS mine cart repair, flight charge on both sides of the ring, timeout, cap and duplicate guards')
+}
+
+}
 `;
 const footer=chapter.slice(chapter.indexOf("const fs=require('fs')"));
 new Function('checks','require','process','__dirname',footer)(checks,require,process,tests);
