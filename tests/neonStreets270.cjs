@@ -74,6 +74,11 @@ function coherent(){
  const v=streets.view();
  if(v){
   assert(!missionObjects.some(taskReady),'two competing tasks');
+  if(v.express){
+   const q=v.express;
+   assert(navSafe(p,q.x,q.y)&&!thumbZone(q,q.r)&&d(v,q)>q.r+v.r);
+   assert(missionObjects.every(o=>o.done||d(q,o)>q.r+32))
+  }
   assert(!thumbZone(v,21),'target in controls '+level+' '+JSON.stringify(v));
   assert(!missionHint().includes('undefined'));
   if(v.action!=='fly')assert(navSafe(p,v.x,v.y),'wall under target '+level+' '+JSON.stringify(v))
@@ -101,7 +106,7 @@ function trigger(o,v=p,hz=60){
 }
 function solve(hz,v=p){
  let z=streets.view();assert(z);
- place(v,z,+(z.action==='fly'));v.boost=.22;
+ place(v,z.express||z,+(z.action==='fly'));v.boost=.22;
  tick(1,hz);coherent();
  if(streets.alert){
   assert(z.kind===5);assert.equal(streets.view().action,'dash');
@@ -114,6 +119,30 @@ function solve(hz,v=p){
   assert(!cargo);coherent();tick(1,hz);coherent()
  }
 }
+for(const n of [61,62,63,64,66,67,68,69]){
+ const layouts=[];
+ for(const reverse of [false,true]){
+  enter(n);
+  attackPlan[1]=attackPlan[2]=reverse?[792,468,144]:[144,468,792];
+  const pts=[];
+  for(const o of missionObjects){
+   trigger(o);
+   const z=streets.view();pts.push([z.ax,z.ay,z.tx,z.ty]);
+   place(p,{x:470,y:355},1);
+   for(let j=0;j<40;j++){tick(1,30);coherent()}
+   solve(60)
+  }
+  layouts.push(pts);
+  assert(neon.achieved()&&neon.exReady());
+  const w=attackPlan.findIndex((_,i)=>neon.peak(i)&&i>=2);
+  previousLane=null;
+  assert([144,792].includes(neon.lane(468,w,0)),'outside lane '+n);
+  assert.equal(neon.lane(144,w,1),468)
+ }
+ // Twin-city arcs keep the landing point fixed on the receiving bank.
+ if(n!==67)assert.notDeepEqual(layouts[0],layouts[1],'repeat course '+n)
+}
+console.log('PASS mirrored attacks, 16 main courses, alternate targets, 30 Hz path sampling');
 for(const hz of [30,60,120]){
  for(const n of [61,62,63,64,66,67,68,69]){
   enter(n);
@@ -196,6 +225,41 @@ for(const hz of [30,60,120]){
  tick(hz*3,hz);checkWin();assert.equal(state,'win');clearDebrief()
 }
 console.log('PASS 30/60/120 Hz all eight routes, optional expiry, simultaneous pilots, hit tests, geometry boundaries, failed delivery and late victory');
+for(const n of [61,66])for(const idx of [0,1,2,3])for(const second of n===66?[true,false]:[false]){
+ enter(n);
+ missionObjects.slice(0,idx).forEach(o=>o.done=true);
+ trigger(missionObjects[idx]);
+ if(second){
+  place(p,streets.view(),1);tick();assert.equal(streets.view().kind,6)
+ }
+ const z=streets.view(),cost=idx<2?0:n===66&&idx===3?2:1;
+ assert.equal(z.armed,cost>0);assert.equal(z.heavy,cost===2);
+ if(cost)assert(missionHint().includes('−'+cost));
+ place(p,{x:472,y:360},1);
+ tick(60*6);
+ assert.equal(base.hp,5-cost);assert(!streets.pendingStrike)
+}
+enter(67);secondary.hp=2;trigger(missionObjects[0]);solve(60);
+assert.equal(secondary.hp,3);assert.equal(base.hp,5);
+console.log('PASS 12 practice vs armed misses, both relay legs and weakest-city repair');
+for(const hz of [30,60,120]){
+ for(const dx of [null,26,27]){
+  enter(64);
+  trigger(missionObjects[0],p,hz);
+  const z=streets.view(),q=z.express;
+  place(p,dx===null?z:{x:q.x-dx,y:q.y});p.boost=.22;tick(1,hz);coherent();
+  if(dx===27){assert(streets.alert);assert.equal(streets.snapshot()[13],0);continue}
+  assert.equal(streets.snapshot()[13],dx===null?1:2);
+  place(p,{x:base.x,y:base.y-62});advanceTasks(1/hz);
+  assert.equal(snap()[1],1);assert.equal(snap()[5],+(dx===26))
+ }
+ for(const extra of [0,1]){
+  enter(66);trigger(missionObjects[0],p,hz);place(p,{x:470,y:355},1);
+  tick(Math.round(1.8*hz)-2+extra,hz);solve(hz);
+  assert.equal(snap()[1],1);assert.equal(snap()[5],1-extra)
+ }
+}
+console.log('PASS express gate boundary, gold delivery, time limit and next frame at three speeds');
 let reinforcements=0,doubleHits=0;
 for(const n of [61,62,63,64,66,67,68,69]){
  enter(n);

@@ -28,7 +28,7 @@ function hooks(processPolicy){
   while(goal!=='start'&&state==='play'&&frame<stop){
    const v=neon.boss.view();
    if(Array.isArray(goal)&&v.mode===goal[0]&&v.stage===goal[1]&&time>=v.start+goal[2])break;
-   if(goal==='street'&&neon.streets.view()?.t>.125||goal==='last'&&v.last===1&&time-v.start>.47||goal==='arc'&&v.mode===9&&v.live&&v.charged)break;
+   if(goal==='rail'&&neon.chain.view()?.t>.27||goal==='street'&&neon.streets.view()?.t>.125||goal==='last'&&v.last===1&&time-v.start>.47||goal==='arc'&&v.mode===9&&v.live&&v.charged)break;
    if(frame%5===0)think();
    step(1/30,false);frame++
   }

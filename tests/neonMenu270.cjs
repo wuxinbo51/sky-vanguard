@@ -8,7 +8,7 @@ window.mapsTest=(n,perfect)=>{
  level=n;link=null;coopMode=false;state='ready';clearDebrief();reset();clearTouch();
  progress.unlocked=71;progress.selected=n;
  for(let j=61;j<=70;j++){
-  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect===3?[neon.mark(j)[0],'霓虹蓝钻']:perfect?[neon.mark(j)[0],neon.mastery(j)[0],...(perfect===2?['霓虹蓝钻','完美通关']:[])]:[]
+  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect===3?[neon.mark(j)[0],'霓虹蓝钻']:perfect?[neon.mark(j)[0],neon.mastery(j)[0],...(perfect===2?['霓虹蓝钻','完美通关',...(j%5?['追光飞翼']:[])]:[])]:[]
  }
  $('overlay').style.display='grid';showHangar('maps');
 };
@@ -21,7 +21,7 @@ window.pauseTest=(n,perfect)=>{
   clearDebrief();state='play';
   if(perfect===2){
    for(let j=61;j<=70;j++)if(j!==n)progress.medals[j]=['霓虹蓝钻'];
-   const a=neon.snapshot();a[1]=neon.mark(n)[1];a[2]=neon.mastery(n)[2];a[5]=neon.diamond(n)[1];neon.read(a)
+   const a=neon.snapshot();a[1]=neon.mark(n)[1];a[2]=neon.mastery(n)[2];a[5]=neon.diamond(n)[1];if(n%5)a[6]=[0,1,2,0,0,1];neon.read(a)
   }
   finish(true);closeSalute()
  }
@@ -47,6 +47,7 @@ function loop(t){return;`)
      if(kind==='maps')elements.push('.sea-insignia');
      if(panel.hidden||panel.querySelectorAll('.sea-stone').length!==10)throw Error('missing honor '+kind);
      if(perfect===2){
+      if(n%5&&(!panel.querySelector('.sea-stone.chosen.rail')||kind==='maps'&&!panel.textContent.includes('8/8')))throw Error('missing wings '+n);
       if(panel.dataset.crown!=='true'||!panel.textContent.includes('霓虹之冠'))throw Error('missing crown');
       if(kind==='maps'&&document.querySelectorAll('#campaignSelect [data-honor]').length!==10)throw Error('missing stage badges');
      }
@@ -75,6 +76,7 @@ function loop(t){return;`)
     if(kind==='maps')assert(rects[1][1].includes('◆ 10/10')&&rects[1][1].includes('完美 10/10'))
    }
    for(const r of rects)if(!r[2]||r[2]<r[3]-1||r[4]+1<r[6]||r[5]+1<r[7])assert.fail('Overflow '+JSON.stringify({dim,kind,perfect,n,r}));
+   if(n===64&&dim[0]===936&&perfect===2&&kind==='maps')await shot(p,'neon-map-wings');
    if(n===65&&dim[0]===936){
     await p.waitForTimeout(kind==='pause'&&perfect===2?670:100);
     await shot(p,'neon-menu-'+kind+perfect)

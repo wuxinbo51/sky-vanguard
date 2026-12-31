@@ -3,6 +3,7 @@
 // read seeks counter opportunities. plain defends normally. late ignores chapter cues.
 // crown also returns to repair late in the sortie, using the game's normal energy and radius.
 // gem seeks riskier alternate routes for the optional distinctions.
+// rail chases a gold star or attempts an overtake / return arc.
 // mix skips one in three prompts including an occasional round of the boss.
 // shoot handles the tower and skips the last dash.
 // drift keeps the same strategy but varies aim by up to 9 degrees and direction by up to 6.
@@ -23,18 +24,22 @@ function autopilot(policy='read'){
   const live=neon.inBattle,z=live?neon.boss.view():{},act=z.mode;
   const prompt=live?z.turn*10+z.round:neon.streets.view()?neon.streets.snapshot()[1]:null;
   if(prompt!==null&&prompt!==previous){seen++;previous=prompt}
-  const gem=policy==='gem',look=policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
+  const racing=policy==='rail',gem=policy==='gem',look=racing||policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
   if(crown&&!site&&p.energy>=REPAIR_COST&&kills>=N-17&&(!enemy||!enemy.lock&&d(enemy,p)>145)){
    const damaged=targets().filter(b=>b.hp<5).sort((a,b)=>a.hp-b.hp)[0];
    if(damaged&&!docked())site=damaged
   }
   const gate=live&&act>=3&&act<=5,tower=live&&(act===6||act===7||act===9);
-  const target=look&&!live&&neon.streets.view();
+  const street=look&&!live&&neon.streets.view();
+  const target=gem&&street?.express?{...street,...street.express}:street;
   const chase=look&&act===9&&z.live&&policy!=='shoot';
+  const rail=racing&&!target&&!live&&neon.chain.view(),pass=racing&&z.sprint===1;
+  if(rail)site=rail.t<.33?{x:rail.mx,y:rail.my}:rail;
   if(target)site=target;
   if(look&&(gate||tower))site=chase?{x:z.pulseX,y:z.pulseY}:z;
+  if(pass)site={x:z.passX,y:z.passY};
   const aerial=site?.type==='R'||target?.action==='fly',destroy=site?.type==='D',toBase=site===base||!!secondary&&site===secondary;
-  const safe=toBase?Math.min(REPAIR_RADIUS-14,68):site===z||chase?15:site?.type==='S'||target?21:31;
+  const safe=toBase?Math.min(REPAIR_RADIUS-14,68):site===z||chase||rail||pass?15:site?.type==='S'||target?21:31;
   const obj=site||enemy,fight=!site||destroy;
   const beam=foes.some(e=>e.lock&&e.lock.at-time<=.42&&['X','L'].includes(e.special)&&inBeam(e,p));
   const warning=live?neon.boss.danger(p):neon.streets.danger(p);
@@ -43,7 +48,7 @@ function autopilot(policy='read'){
   const tap=target?.action==='fire'&&(!gem||target.left<.93);
   const shootAt=rescue?rescue:tap?target:look&&z.hits?z:destroy&&clearShot(p,site)?site:enemy;
   if(!p.alt&&p.flightCD<=0&&(aerial&&d(p,site)<(target?186:127)||evade||stuck>1.2))toggle();
-  if(p.alt&&!evade&&!aerial&&(target||live||p.flight<.74)&&navSafe(p,p.x,p.y))toggle();
+  if(p.alt&&!evade&&!aerial&&(target||live||rail||p.flight<.74)&&navSafe(p,p.x,p.y))toggle();
   fire=!!shootAt&&!p.alt;dragAngle=shootAt?angle(p,shootAt):null;
   joy=[0,0];let dest;
   if(obj){
@@ -60,7 +65,7 @@ function autopilot(policy='read'){
    else if(fight&&dist<(destroy?43:72))dest={x:p.x*2-obj.x,y:p.y*2-obj.y}
   }else if(d(p,home)>152)dest={x:home.x-58,y:home.y-42};
 
-  if(site===z||chase||target){
+  if(site===z||chase||target||rail||pass){
    if(d(p,site)<=safe)dest=null;
    else if(live||navLine(p,p,site))dest=site
   }
@@ -72,10 +77,12 @@ function autopilot(policy='read'){
 
   if(look&&p.dash<=0&&!p.boost){
    const near=target&&d(p,target);
-   if(chase&&!p.alt&&z.charged&&d(p,site)<55||
+   if(rail&&!rail.readyIn&&rail.t>=.37&&!p.alt&&d(p,rail)<55||
+      pass&&z.passReady<=0&&!p.alt&&d(p,site)<64||
+      chase&&(!racing||z.reverse)&&!p.alt&&z.charged&&d(p,site)<55||
       look&&z.hits&&!p.alt&&!z.readyIn&&d(p,z)<53||
       target&&(gem||['dash','fire'].includes(target.action))&&!!p.alt===(target.action==='fly')&&near<65||
-      !p.alt&&warning<.21)dash()
+      !p.alt&&warning<.21&&!(racing&&chase))dash()
   }
   if(policy==='drift'){
    const da=.10472*Math.sin(6.3*time+level),co=Math.cos(da),si=Math.sin(da);
@@ -130,9 +137,10 @@ function trials({levels,seeds,policy,slow,modes,roundtrip}){
 
   const crown=state==='win'&&baseMin()===5&&events.neon_medal&&(events.neon_challenge||events.neon_diamond);
   if(policy==='crown'&&crown)assert(neon.honored(n),'missing earned crown '+n);
+  assert.notEqual(state,'play','sortie timed out '+JSON.stringify({n,seed,ai,policy,slow,kills,targets:foes.map(e=>[e.x,e.y,e.hp])}));
   if(state==='win'){assert.equal(kills,N);assert(objectiveDone())}
   console.log(JSON.stringify({n,seed,ai,policy,slow,time:+time.toFixed(1),kills,N,state,why,
-   crown:!!crown,diamond:events.neon_diamond||0,hp:p.hp,b:baseMin(),bmin,hpmin,medal:events.neon_medal||0,mastery:events.neon_challenge||0,damage:events.damage||0,basehits:events.base_damage||0,heal:events.heal||0,repair:events.repair||0,
+   rings:events.neon_rail||0,passes:events.neon_pass||0,reverse:events.neon_reverse||0,crown:!!crown,diamond:events.neon_diamond||0,hp:p.hp,b:baseMin(),bmin,hpmin,medal:events.neon_medal||0,mastery:events.neon_challenge||0,damage:events.damage||0,basehits:events.base_damage||0,heal:events.heal||0,repair:events.repair||0,
    bossAt:+entry.toFixed(2),boss:entry?+((end||time)-entry).toFixed(2):0,tasks:missionObjects.filter(o=>o.done).length,
    dashes:events.dash||0,px:Math.round(p.x),py:Math.round(p.y),stamps,...(state==='play'?{unmet:missionObjects.filter(o=>!o.done),enemies:foes.map(e=>[e.kind,e.x,e.y,e.hp]),base:[base.x,base.y],snapshot:typeof neon!=='undefined'?neon.snapshot():null}:{} )}))
  }
@@ -142,7 +150,7 @@ if(require.main===module){
  const levels=(process.argv[3]||'61,62,63,64,65,66,67,68,69,70').split(',').map(Number);
  const seeds=(process.argv[4]||'61,63,65,70').split(',').map(Number);
  const policy=process.argv[5]||'read',slow=+(process.argv[6]||5),modes=process.argv[7]?[process.argv[7]==='ai']:[false,true];
- if(!levels.every(n=>Number.isInteger(n)&&n>=61&&n<=70)||!seeds.every(Number.isInteger)||!['read','plain','late','drift','gem','crown','shoot','mix'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|plain|late|drift|gem|crown|shoot|mix, interval and optional solo|ai');
+ if(!levels.every(n=>Number.isInteger(n)&&n>=61&&n<=70)||!seeds.every(Number.isInteger)||!['read','plain','late','drift','gem','crown','shoot','mix','rail'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|plain|late|drift|gem|crown|shoot|mix|rail, interval and optional solo|ai');
  const checks=pilotSource(src)+';('+trials.toString()+')('+JSON.stringify({levels,seeds,policy,slow,modes,roundtrip:process.env.NEON_ROUNDTRIP==='1'})+');';
  const chapter=fs.readFileSync(path.join(__dirname,'chapter150.cjs'),'utf8');
  const footer=chapter.slice(chapter.indexOf("const fs=require('fs')"))
