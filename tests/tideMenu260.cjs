@@ -8,7 +8,7 @@ window.mapsTest=(n,perfect)=>{
  level=n;link=null;coopMode=false;state='ready';clearDebrief();reset();clearTouch();
  progress.unlocked=61;progress.selected=n;
  for(let j=51;j<=60;j++){
-  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect===3?[tide.mark(j)[0],'深海蓝钻']:perfect?[tide.mark(j)[0],tide.mastery(j)[0],...(perfect===2?['深海蓝钻']:[])]:[]
+  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect===3?[tide.mark(j)[0],'深海蓝钻']:perfect?[tide.mark(j)[0],tide.mastery(j)[0],...(perfect===2?['深海蓝钻','完美通关']:[])]:[]
  }
  $('overlay').style.display='grid';showHangar('maps');
 };
@@ -20,6 +20,7 @@ window.pauseTest=(n,perfect)=>{
  if(perfect){
   clearDebrief();state='play';
   if(perfect===2){
+   for(let j=51;j<=60;j++)if(j!==n)progress.medals[j]=['深海蓝钻'];
    const a=tide.snapshot();a[1]=tide.mark(n)[1];a[2]=tide.mastery(n)[2];a[6][0]=tide.diamond(n)[1];tide.read(a)
   }
   finish(true);closeSalute()
@@ -40,6 +41,21 @@ function loop(t){return;`)
    const rects=await p.evaluate(({kind,perfect,n})=>{
     window[kind+'Test'](n,perfect);
     const ids=kind==='maps'?['s21desc','s21campaignProgress']:['s21rZone','s21rMission'];
+    const panel=document.getElementById(kind==='maps'?'s21tideMap':'s21tidePrize');
+    if(kind==='maps'||perfect){
+     const elements=['.sea-title','.sea-run','.sea-tip'];
+     if(kind==='maps')elements.push('.sea-insignia');
+     if(panel.hidden||panel.querySelectorAll('.sea-stone').length!==10)throw Error('missing honor '+kind);
+     if(perfect===2){
+      if(panel.dataset.crown!=='true'||!panel.textContent.includes('深海之冠'))throw Error('missing crown');
+      if(kind==='maps'&&document.querySelectorAll('#campaignSelect [data-honor]').length!==10)throw Error('missing stage badges');
+     }
+     for(const part of elements){
+      const k=panel.querySelector(part),rect=k.getBoundingClientRect();
+      if(!rect.width||k.scrollWidth>panel.clientWidth+1||rect.left<-.5||rect.top<-.5||
+         rect.right>innerWidth+.5||rect.bottom>innerHeight+.5)throw Error('honor clips '+part+' '+k.textContent+' '+JSON.stringify(rect))
+     }
+    }else if(!panel.hidden)throw Error('prize visible on pause');
     return ids.map(id=>document.getElementById(id)).map(x=>{
      // The animated ::before star expands by 20%. Measure the text itself
      // in viewport coordinates so its halo does not count as a clipped line.
@@ -56,11 +72,11 @@ function loop(t){return;`)
    }
    if(perfect===2){
     assert(rects[0][1].includes('蓝钻'),JSON.stringify(rects));
-    if(kind==='maps')assert(rects[1][1].includes('◆ 10/10'))
+    if(kind==='maps')assert(rects[1][1].includes('◆ 10/10')&&rects[1][1].includes('完美 10/10'))
    }
    for(const r of rects)if(!r[2]||r[2]<r[3]-1||r[4]+1<r[6]||r[5]+1<r[7])assert.fail('Overflow '+JSON.stringify({dim,kind,perfect,n,r}));
    if(n===55&&dim[0]===936){
-    await p.waitForTimeout(100);
+    await p.waitForTimeout(kind==='pause'&&perfect===2?670:100);
     await shot(p,'tide-menu-'+kind+perfect)
    }
   }

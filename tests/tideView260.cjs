@@ -3,7 +3,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict');
 const {chromium}=require('playwright'),{file,load,shot}=require('./android189.cjs');
 const {pilotSource}=require('./tideFlights260.cjs'),src=fs.readFileSync(file,'utf8');
-function hooks(){
+function hooks(processPolicy){
  sound=musicOn=cloudEnabled=false;
  let think,frame;
  // A leaked canvas save can hide an entire second-phase body while the
@@ -19,7 +19,7 @@ function hooks(){
  window.stage=([n,seed])=>{
   let rng=seed;Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
   clearDebrief();state='play';level=n;link=null;coopMode=false;reset();clearTouch();
-  $('overlay').style.display='none';modeUI();think=autopilot('read');frame=0;
+  $('overlay').style.display='none';modeUI();think=autopilot(processPolicy);frame=0;
   return window.advance('start')
  };
  window.warmed=()=>!!sky24.tiled&&!!worldArt.active;
@@ -30,7 +30,7 @@ function hooks(){
    if(Array.isArray(goal)&&s[0]===goal[0]&&s[9]===goal[1]&&(goal.length<4||s[25]===goal[3])&&time>=s[1]+goal[2])break;
    if(typeof goal==='string'&&goal!=='end'){
     const c=tide.reef.crossing(),h=tide.snapshot()[6];
-    if(goal==='shark'&&h[1]>0||goal==='rescue'&&c?.kind===3||goal==='gate'&&c?.kind===2||goal==='eel'&&c?.kind===1)break
+    if(goal==='ambush'&&tide.ambush.live||goal==='heavy'&&tide.ambush.live&&tide.ambush.point()?.count===1||goal==='last'&&v.last===1&&time-v.start>.86||goal==='shark'&&h[1]>0||goal==='rescue'&&c?.kind===3||goal==='gate'&&c?.kind===2||goal==='eel'&&c?.kind===1)break
    }
    if(frame%5===0)think();
    step(1/30,false);frame++
@@ -48,7 +48,7 @@ function hooks(){
   sample.sort((a,b)=>a-b);return [sample[32],sample[60]]
  }
 }
-const html=src.replace('function loop(t){',()=>';'+pilotSource(src)+';('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
+const html=src.replace('function loop(t){',()=>';'+pilotSource(src)+';('+hooks.toString()+')('+JSON.stringify(process.env.TIDE_STYLE||'read')+');function loop(t){if(state!=="ready")return;')
  .replace('reset();cloudInit();audioLabel();','reset();cloudEnabled=false;audioLabel();')
  .replace(/<script src="sky-rank\.js[^>]+><\/script>/,'');
 const mobile=file.includes('mobile-offline');
@@ -63,7 +63,7 @@ const mobile=file.includes('mobile-offline');
   const draw=goal=>p.evaluate(g=>advance(g),goal);
   const levels=(process.env.TIDE_LEVELS||'51,52,53,54,55,56,57,58,59,60').split(',').map(Number);
   for(const n of levels){
-   const goals=n===55?[[3,1,0],[4,1,.39],[5,2,.11],[8,2,.19]]:n===60?[[6,1,1.77],[7,2,.11],[6,3,1.25,1],[7,3,.08,1],[8,3,.08]]:n===59?[725,'rescue']:n===51?['eel']:n===52?['gate']:[24,'shark'];
+   const goals=process.env.TIDE_CAPTURE?[process.env.TIDE_CAPTURE]:n===55?[[3,1,0],[4,1,.39],[5,2,.11],[8,2,.19],'last']:n===60?[[6,1,1.77],[7,2,.11],[6,3,1.25,1],[7,3,.08,1],[8,3,.08],'last']:n===59?[725,'rescue']:n===51?['eel']:n===52?['gate']:[24,'shark'];
    let pass=false;
    for(const seed of [61,72,77,83,138,120,211,541]){
     await start(n,seed);await p.waitForFunction(()=>warmed());await draw(0);
@@ -75,6 +75,7 @@ const mobile=file.includes('mobile-offline');
      if(n%5===0&&count===3)console.log(n,'render CPU ms median/p95',await p.evaluate(()=>benchmark()))
     }
     if(count!==goals.length)continue;
+    if(process.env.TIDE_CAPTURE){pass=true;break}
     const z=await draw('end');if(z.state==='win'){
      if(n%5===0)await shot(p,'tide'+n+'-final');
      console.log(n,seed,z.frame,count,z.state);pass=true;break

@@ -22,8 +22,8 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   if(goals){
    assert(salute&&salute.won&&salute.shot);assert.equal(salute.shot[0],145);
    assert.equal(salute.shot[4],-1.1);assert.equal(salute.crowned,n%5===0);
-   assert.equal(salute.limit,n%5===0?2700:2100);
-   assert.equal(salute.lead,n===40?915:n===45?640:n===50?825:n===55?685:n===60?868:n%5===0?390:195);
+   assert.equal(salute.limit,n===60?3100:n%5===0?2700:2100);
+   assert.equal(salute.lead,n===40?915:n===45?640:n===50?825:n===55?685:n===60?1280:n%5===0?390:195);
    assert.equal(resultReadyAt,salute.start+salute.limit);
   }
  }
