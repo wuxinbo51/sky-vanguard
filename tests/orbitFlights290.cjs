@@ -7,6 +7,7 @@
 // mix skips one in three prompts including an occasional round of the boss.
 // scatter changes the skipped position in each triple, independently of game RNG.
 // Otherwise the meteor and the two tow prompts on 87 can fall into lockstep.
+// weave chooses the beam, uses the sling, then alternates shadow and corona.
 // anchor aims only at the boss body after unlocking it.
 // ORBIT_ROUNDTRIP=1 checks each frame. ORBIT_HOST=1 feeds simulated guest inputs
 // and checks the compact snapshots too. Choose solo to run one local test host.
@@ -37,16 +38,16 @@ function autopilot(policy='read',decisionSeed=1){
    }
    seen++;previous=prompt
   }
-  const powered=policy==='moon',gem=policy==='gem',look=powered||policy==='scatter'&&(seen!==miss||z.sosHits)||policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
+  const weave=policy==='weave',powered=policy==='moon',gem=policy==='gem',look=powered||weave||policy==='scatter'&&(seen!==miss||z.sosHits)||policy==='mix'&&(seen%3!==1||z.sosHits)||gem||crown||policy==='shoot'||policy==='read'||policy==='drift',warn=policy!=='late';
   if(crown&&!site&&p.energy>=REPAIR_COST&&kills>=N-17&&(!enemy||!enemy.lock&&d(enemy,p)>145)){
    const damaged=targets().filter(b=>b.hp<5).sort((a,b)=>a.hp-b.hp)[0];
    if(damaged&&!docked())site=damaged
   }
   const gate=live&&look&&(act===3||act===5);
   const street=look&&!live&&orbit.works.view();
-  const target=gem&&street?.express?{...street,...street.express}:street;
+  const target=weave&&street?.altStar?{...street,...street.altStar}:gem&&street?.express?{...street,...street.express}:street;
   const beamOn=powered&&!target&&!live&&orbit.tether.view();
-  const reverse=gate&&(powered||policy==='shoot')&&z.moon;
+  const reverse=gate&&(powered||policy==='shoot'||weave&&z.round%2===1&&!z.last)&&z.moon;
   if(target)site=target;
   if(gate)site=reverse||z;
   if(beamOn&&!site&&beamOn.count<3){
@@ -64,7 +65,8 @@ function autopilot(policy='read',decisionSeed=1){
   const shootAt=reverse?null:rescue?rescue:tap?target:gate&&z.hits&&!reverse?(policy==='shoot'||z.seconds<.78&&d(p,site)>110?z:null):destroy&&clearShot(p,site)?site:enemy;
   if(!p.alt&&p.flightCD<=0&&(aerial&&site&&d(p,site)<(target?186:127)||evade||stuck>1.2))toggle();
   if(p.alt&&!evade&&!aerial&&(target||live||beamOn||p.flight<.74)&&navSafe(p,p.x,p.y))toggle();
-  fire=!!shootAt&&!p.alt&&!(beamOn&&!destroy&&beamOn.count<3&&!enemy?.lock&&beamOn.left>9&&foes.length<4&&home.hp>2);dragAngle=shootAt?angle(p,shootAt):null;
+  const waitGem=(gem||crown)&&gate&&z.last&&level===85;
+  fire=!!shootAt&&!p.alt&&!waitGem&&!(gem&&target?.kind===2)&&!(beamOn&&!destroy&&beamOn.count<3&&!enemy?.lock&&beamOn.left>9&&foes.length<4&&home.hp>2);dragAngle=shootAt?angle(p,shootAt):null;
   joy=[0,0];let dest;
   if(obj){
    const dist=d(p,obj);
@@ -92,8 +94,8 @@ function autopilot(policy='read',decisionSeed=1){
 
   if(look&&p.dash<=0&&!p.boost){
    const near=target&&d(p,target);
-   if(gate&&!reverse&&policy!=='shoot'&&!p.alt&&!z.readyIn&&d(p,site)<51||
-      target&&(gem||['dash','fire'].includes(target.action))&&!!p.alt===(target.action==='fly')&&near<65||
+   if(gate&&!reverse&&policy!=='shoot'&&!p.alt&&!z.readyIn&&(!(gem||crown)||!z.sparkIn)&&d(p,site)<51||
+      target&&(gem||weave&&target.kind===6&&target.step||['dash','fire'].includes(target.action))&&!!p.alt===(target.action==='fly')&&near<65||
       !p.alt&&warning<.21&&!gate)dash()
   }
   if(policy==='drift'){
@@ -177,7 +179,7 @@ if(require.main===module){
  const levels=(process.argv[3]||'81,82,83,84,85,86,87,88,89,90').split(',').map(Number);
  const seeds=(process.argv[4]||'81,83,85,90').split(',').map(Number);
  const policy=process.argv[5]||'read',slow=+(process.argv[6]||5),modes=process.argv[7]?[process.argv[7]==='ai']:[false,true];
- if(!levels.every(n=>Number.isInteger(n)&&n>=81&&n<=90)||!seeds.every(Number.isInteger)||!['read','plain','late','drift','gem','crown','shoot','mix','scatter','moon','anchor'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|plain|late|drift|gem|crown|shoot|mix|scatter|moon|anchor, interval and optional solo|ai');
+ if(!levels.every(n=>Number.isInteger(n)&&n>=81&&n<=90)||!seeds.every(Number.isInteger)||!['read','plain','late','drift','gem','crown','shoot','mix','scatter','moon','weave','anchor'].includes(policy)||!Number.isInteger(slow)||slow<1||process.argv[7]&&!['solo','ai'].includes(process.argv[7]))throw Error('Check stages, seeds, read|plain|late|drift|gem|crown|shoot|mix|scatter|moon|weave|anchor, interval and optional solo|ai');
  const checks=pilotSource(src)+';('+trials.toString()+')('+JSON.stringify({levels,seeds,policy,slow,modes,roundtrip:process.env.ORBIT_ROUNDTRIP==='1'||process.env.ORBIT_HOST==='1',host:process.env.ORBIT_HOST==='1'})+');';
  const chapter=fs.readFileSync(path.join(__dirname,'chapter150.cjs'),'utf8');
  const footer=chapter.slice(chapter.indexOf("const fs=require('fs')"))

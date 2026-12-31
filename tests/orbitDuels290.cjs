@@ -74,7 +74,8 @@ function counter(method='dash',v=p){
  const a=aiming();assert(a.readyIn>0&&!shoot());
  assert(navSafe(p,a.x,a.y)&&!thumbZone(a,25),'bad target '+JSON.stringify(a));
  if(a.moon)assert(navSafe(p,a.moon.x,a.moon.y)&&!thumbZone(a.moon,25));
- dodge();const z=ready();
+ dodge();let z=ready();
+ if(method==='dash'&&z.sparkIn){z=until(t=>t.spark);assert(!z.sparkIn)}
  if(method==='shot')discharge();
  else if(method==='moon'){
   place(v,z.moon);
@@ -242,6 +243,96 @@ for(hz of [30,60,120]){
   blades(true);counter();counter();mode(8);guest(compact)
  }
 }
+// Follow the real host's warning geometry at every simulated height and side.
+// Keep the radius checks above and exercise both early and expert victories.
+for(hz of [30,60,120]){
+ for(const n of [85,90]){
+  const e=n===85?blades():eclipse();
+  if(n===85)counter();
+  assert(aiming().sparkIn>0);
+  counter('early');
+  assert(info().dashed&&!info().jewel);mode(8);
+  finishOrbit(e);assert(!orbit.ready(),'premature low dash auto-awarded a blue diamond');
+ }
+ for(const from of [1,-1]){
+  first(85);
+  const z=aiming();assert(Math.abs(z.aimSide)===1);
+  const v=ready();
+  place(p,{x:v.x+from*v.aimSide*22,y:v.y},0,.21);frame();p.boost=0;
+  assert.equal(info().bank,from*v.aimSide);assert.equal(info().cuts,+(from>0));
+  const k=aiming();curve(k);const x=k.e.x,y=k.e.y;
+  const l=until(q=>q.fraction>=.49);
+  assert(Math.abs(l.lean)>.98&&Math.abs(l.e.x-x)>29&&l.e.y>y+20,'no one-wing banking');
+  place(p,l,0,.2);frame();p.boost=0;
+  const exposed=mode(8);
+  assert.equal(exposed.cuts,+(from>0));assert.equal(exposed.bonus,from>0?14:10);
+  assert.equal(exposed.e.x,x);assert.equal(exposed.e.y,y)
+ }
+ for(const route of ['moon','dash']){
+  first(90);counter(route);
+  const z=aiming();
+  assert.equal(z.heat,route==='dash');assert.equal(z.glow,route==='moon');
+  bad('trace',3);bad('combo',1);
+  counter();const x=mode(8);
+  assert.equal(x.combo,+(route==='moon'));
+  assert.equal(x.bonus,route==='moon'?20:16)
+ }
+ // Freeze captured enemy rounds as well as the solar fan. Premature entry,
+ // the dwell route, a missed rescue and rejection of malformed packets
+ // should never let stale projectiles deal a second hit.
+ const k=eclipse(),a=aiming();
+ assert.equal(a.flock.length,11);bad('jewel',1);bad('ice0',-1);bad('ice0',800000);
+ const b=ready();assert.equal(b.totality,1);
+ const c=until(t=>t.sparkIn<.37);
+ for(const key of ['x','y']){assert.equal(c[key],b[key]);assert.equal(c.moon[key],b.moon[key])}
+ assert.deepEqual(c.flock,b.flock);assert(!c.spark);
+ const u=until(t=>t.spark);assert(u.x!==c.x);
+ place(p,u,0,.22);frame();p.boost=0;
+ const v=until(t=>t.mode===4&&t.fraction>.6);
+ assert(v.totality<.5&&v.jewel);
+ assert(d(v.flock[3],v.e)<d(c.flock[3],c.e)*.68);
+ mode(8);assert(!info().flock.length);finishOrbit(k);
+ eclipse();dodge();const before=shots.length;
+ mode(8);assert.equal(shots.length,before+6);assert(info().sosHits);
+ assert(shots.slice(-6).every(b=>b.team==='enemy'&&b.life>0&&b.vy>0));
+ base.shield=0;base.hp=3;
+ const again=aiming();assert.equal(again.last,1);assert.equal(again.flock.length,15);
+ assert(shots.slice(-6).every(b=>!b.life));assert(!again.repaired);
+ counter('moon');mode(8);assert.equal(base.hp,3)
+}
+// Every branch and sampled roll must keep the visual target off the HUD
+// and inside navigable space, even when the effect varies on the next pass.
+hz=30;
+for(const n of [85,90]){
+ first(n);
+ for(const method of n===85?['dash']:['dash','moon']){
+  if(method==='moon')first(n);
+  counter(method);aiming();
+  const save=data(),keys=Object.keys(info()).slice(0,save.length);
+  for(const arc of [0,1,2]){
+   const packet=copy(save);packet[keys.indexOf('arc')]=arc;
+   assert(bb.read(packet));const q=info();
+   if(n===85)curve(q);
+   const start=time;
+   for(let i=0;i<=60;i++){
+    time=q.start+(q.end-q.start)*i/60;const z=info();
+    for(const v of [z,z.moon].filter(Boolean)){
+     assert(navSafe(p,v.x,v.y)&&!thumbZone(v,24),'inaccessible target '+[n,arc,i,v.x,v.y])
+    }
+   }
+   time=start
+  }
+  assert(bb.read(save))
+ }
+}
+for(const compact of [false,true]){
+ first(85,true);const w=aiming();let z=ready();place(ally,{x:z.x+21*w.aimSide,y:z.y},0,.22);frame();guest(compact);
+ first(90,true);counter('moon',ally);aiming();guest(compact);
+ first(90,true);counter('dash',ally);aiming();guest(compact);
+ eclipse(true);ready();guest(compact);
+ eclipse(true);counter('dash',ally);guest(compact)
+}
+console.log('PASS 85 true wing offset, crosscut and parry windows, 90 hot corona, lunar ignition, arrested volley, release, rescue and guest replay');
 // Entering battle and a malformed sibling component can arrive together.
 // Even a valid boss body must roll back when the whole frame is rejected.
 for(const n of [85,90]){
