@@ -5,6 +5,7 @@ const tests=fs.existsSync(path.join(__dirname,'chapter150.cjs'))?__dirname:path.
 const chapter=fs.readFileSync(path.join(tests,'chapter150.cjs'),'utf8');
 const checks=String.raw`
 sound=musicOn=cloudEnabled=false;
+const combos232='chasing' in lavaAce;
 function enterLava(n,mode='solo'){
  level=n;state='play';coopMode=mode!=='solo';link=mode==='host'?mock('host'):null;
  if(link)Object.assign(link,{started:true,connected:true,round:1});
@@ -245,11 +246,15 @@ console.log('PASS 10 distinct medals, no credit for defeat, replay reset and bou
  assert(lavaAce.danger(p)>1.5);
  e.frozen=1;advance(.7);assert(lavaAce.danger(p)>1.5);e.frozen=0;
  deadline(-.01);assert.equal(p.hp,hp,'no early hammer');advance(.02);
- assert.equal(p.hp,hp-1);assert.equal(mode(),5);paint();
+ assert.equal(p.hp,hp-1);
+ if(combos232){assert.equal(mode(),7);paint();p.y-=99;deadline();assert.equal(p.hp,hp-1)}
+ assert.equal(mode(),5);paint();
  advance(.5);assert.equal(p.hp,hp-1,'one strike only');
  deadline();deadline();assert.equal(mode(),2);paint();
  const count=shots.length;deadline();assert.equal(shots.length,count+3);
- e.hp=e.maxHp/2+1;hit(e);assert.equal(e.acePhase,2);assert.equal(mode(),1);
+ e.hp=e.maxHp/2+1;hit(e);assert.equal(e.acePhase,2);
+ if(combos232){assert.equal(mode(),7);assert(lavaAce.pulse(p));deadline();deadline()}
+ assert.equal(mode(),1);
  p.x+=116;p.inv=0;assert(Number.isFinite(lavaAce.danger(p)),'second hammer');
  p.alt=1;deadline();assert.equal(p.hp,hp-1);assert(e.aceRecover>2.5);
  e=begin(40);const prior=rebirth(e),regain=typeof lava.perfect==='function'?8:4;deadline(.55);paint();
@@ -260,7 +265,7 @@ console.log('PASS 10 distinct medals, no credit for defeat, replay reset and bou
  advance(2);assert.equal(e.hp,shield,'airborne player cancels repair');
  assert.equal(p.hp,armorMax(p));assert(e.aceRecover>2.5);
  e.hp=e.maxHp/3+1;hit(e);assert.equal(e.acePhase,3);assert.equal(mode(),3);
- assert(lavaAce.pulse(p));deadline();deadline();assert.equal(mode(),2);paint();
+ assert(lavaAce.pulse(p));deadline();deadline();assert.equal(mode(),combos232?8:2);paint();
  assert(lavaAce.pulse(p));deadline();deadline();assert.equal(mode(),4);paint();
  assert(lavaAce.pulse(p));e.hp=1;hit(e);
  assert(!lavaAce.blocking&&!foes.includes(e));
@@ -339,19 +344,23 @@ if(typeof lava.perfect==="function"){
    if(action==='alt'||action==='boost')v[action]=1;
    if(action==='late')assert(lavaAce.pulse(v));
    advance(.1);
-   if(action==='miss'){assert.equal(v.hp,0);assert.notEqual(state,'play');continue}
+   if(action==='miss'){
+    assert.equal(v.hp,combos232?hp-2:0);
+    if(combos232)assert.equal(state,'play');else assert.notEqual(state,'play');
+    continue
+   }
    assert.equal(hp,v.hp);assert.equal(lavaAce.snapshot()[17],0);
    assert.equal(lavaAce.snapshot()[0],5);assert.equal(lava.snapshot().proof[0],action==='exit'?0:1)
   }
   burn(n,'host',true);deadline(-.33);assert(lavaAce.pulse(p));assert(ally.hp>0);
   assert.equal(lavaAce.snapshot()[18],0);assert(!lavaAce.sealing);
-  burn(n,'host');deadline();assert.equal(p.hp,0);assert(p.respawn>0&&ally.hp>0&&state==='play');
+  burn(n,'host');if(combos232)p.hp=2;deadline();assert.equal(p.hp,0);assert(p.respawn>0&&ally.hp>0&&state==='play');
   burn(n,'host',true);const packet=json(compactFrame(link,linkSnapshot()));
   link=mock('guest');link.connected=true;applyLinkSnapshot(link,packet);
   assert(lavaAce.sealing&&Number.isFinite(lavaAce.danger(p))&&lavaAce.danger(ally)===Infinity);
   assert(lavaAce.hint().includes('出圈'));draw()
  }
- console.log('PASS lethal mark timing, flight, dash, escape, charge, teammate save, respawn and guest inversion');
+ console.log('PASS double mark timing, flight, dash, escape, charge, teammate save, respawn and guest inversion');
  for(const hz of [30,60,120])for(const wave of [7,9,12])for(const action of ['hit','boost','alt']){
   enterLava(37);kills=spawned=wave*5;spawn(144);
   const h=lava.snapshot().cut;assert(h&&h.at-time>=1.89);
@@ -399,6 +408,124 @@ if(typeof lava.perfect==="function"){
  finishTask(missionObjects[0]);assert.equal(base.hp,3);
  console.log('PASS mine cart repair, flight charge on both sides of the ring, timeout, cap and duplicate guards')
 }
+
+}
+if(combos232){
+const asJSON=o=>JSON.parse(JSON.stringify(o));
+function peer232(){
+ const frame=asJSON(compactFrame(link,linkSnapshot()));
+ link=mock('guest');link.connected=true;applyLinkSnapshot(link,frame);
+ assert.equal(link.lastSnapshotSeq,frame.seq)
+}
+function chase232(n,mode='solo'){
+ startLava(n,mode);
+ const e=foes.find(a=>a.ace);
+ Object.assign(p,{x:450,y:219,inv:0,boost:0,alt:0});if(ally)Object.assign(ally,{x:810,y:87,alt:1,inv:0});
+ const next=()=>{time=lavaAce.snapshot()[2]+.001;lavaAce.tick(.001)};
+ next();
+ if(n===40){
+  assert(lavaAce.pulse(p));next();next();
+  assert.equal(lavaAce.attack,'火雨')
+ }
+ next();if(ally)ally.alt=0;assert(lavaAce.chasing);
+ assert.equal(p.hp,3);assert(lavaAce.danger(p)>2);p.inv=0;
+ return e
+}
+for(const n of [35,40]){
+ for(const hz of [30,60,120])for(const action of ['miss','away','dash','fly','pulse','rescue']){
+  const e=chase232(n,action==='rescue'?'host':'solo');
+  const h=p.hp,def=lavaAce.snapshot(),dt=1/hz,at=def[2];
+  assert.equal(def[0],n===35?7:8);
+  if(n===40){p.x+=100;p.y+=72;assert(isFinite(lavaAce.danger(p)));p.x-=100;p.y-=72}
+  while(time+dt<at-.000001){time+=dt;lavaAce.tick(dt);assert.equal(p.hp,h)}
+  if(action==='away'){p.y-=100;assert(!Number.isFinite(lavaAce.danger(p)))}
+  if(action==='fly')Object.assign(p,{alt:1,flightSpan:1.1,flight:1});
+  if(action==='dash')p.boost=.2;
+  if(action==='rescue'||action==='pulse')assert(lavaAce.pulse(action==='rescue'?ally:p));
+  time=at+.001;lavaAce.tick(dt);
+  assert.equal(lavaAce.snapshot()[0],5);assert.equal(p.hp,action==='miss'?1:h,action);
+  time+=.2;lavaAce.tick(.2);assert.equal(p.hp,action==='miss'?1:h);
+  const boosted=false; // A rescue after a missed opener does not prime the bonus.
+  assert.equal(lavaAce.snapshot()[24],boosted?1:0);
+  const hit=()=>lavaAce.hit(e,{x:e.x,y:e.y,vx:440,vy:0,team:'player'});
+  let hp=e.hp;hit();assert.equal(hp-e.hp,boosted?4:1);
+  hp=e.hp;time+=.41;hit();assert.equal(hp-e.hp,1,'no double bonus')
+ }
+ chase232(n,'host');const saved=asJSON(lava.snapshot());peer232();
+ assert(lavaAce.chasing);assert.deepEqual(asJSON(lava.snapshot()),saved);
+ assert(lavaAce.hint().includes('安全'));draw();
+ const broken=[...saved.ace];broken[0]=n===35?8:7;lavaAce.read(broken);assert(!lavaAce.blocking)
+}
+console.log('PASS chained hammers and shears, geometry, remote save, single retaliation, guest and invalid cross-chapter state');
+for(const hz of [30,60,120])for(const counter of [true,false]){
+ startLava(40);const e=foes.find(q=>q.ace),dt=1/hz;
+ const a=lavaAce.snapshot();a[0]=3;a[8]=3;a[1]=time;a[2]=time+1.35;
+ e.acePhase=3;lavaAce.read(a);assert(lavaAce.closing);
+ Object.assign(e,{x:288,y:195});Object.assign(p,{x:492,y:195,alt:+counter,flight:1,flightSpan:1.1,boost:0,inv:0});
+ const h=p.hp,arrival=time+lavaAce.danger(p);
+ assert(Math.abs(arrival-time-1.35-(388-204-13)/184)<.001);
+ while(time+dt<arrival-.0001){time+=dt;lavaAce.tick(dt);assert.equal(p.hp,h)}
+ time=arrival+.0001;lavaAce.tick(dt);assert.equal(p.hp,counter?h:h-2);
+ while(lavaAce.closing){time+=dt;lavaAce.tick(dt);assert(time<arrival+4)}
+ assert.equal(p.hp,counter?h:h-2);assert.equal(lavaAce.echoing,!counter)
+}
+console.log('PASS Phoenix contracting halo arrival and single hit, flight, and follow-up at 30/60/120 Hz');
+for(const hz of [30,60,120])for(const i of [0,2,4]){
+ enterLava(32,'host');kills=missionObjects[i].opens*5;const goal=missionObjects[i],next=missionObjects[i+1];
+ for(let j=0;j<i;j++)missionObjects[j].done=true;
+ finishTask(goal);const gate=asJSON(lava.snapshot().arcGate);assert(gate&&gate.id===i);
+ Object.assign(p,{x:(goal.x+next.x)/2,y:(goal.y+next.y)/2,inv:0,alt:0,boost:0});
+ const h=p.hp;time=gate.end-.001;lava.tick(1/hz);assert.equal(h,p.hp);
+ time+=1/hz;lava.tick(1/hz);assert.equal(p.hp,h-1);p.inv=0;lava.tick(1/hz);assert.equal(p.hp,h-1);
+ assert(taskReady(next));finishTask(next);assert(!lava.snapshot().arcGate);
+ enterLava(32,'host');finishTask(missionObjects[0]);const pair=asJSON(lava.snapshot());peer232();assert.deepEqual(asJSON(lava.snapshot()),pair);
+}
+console.log('PASS three ring pairs, telegraph expiry, late recovery and online state at 30/60/120 Hz');
+for(const wave of [2,6,8]){
+ function beginClaw(){
+  enterLava(38,'host');kills=spawned=wave*5;spawn(144);base.y=220;base.shield=0;
+  const c=lava.snapshot().claw;assert(c);
+  Object.assign(ally,{x:639,y:110,alt:0,boost:0});
+  Object.assign(p,{x:base.x+49,y:base.y,alt:0,boost:0});
+  return c
+ }
+ const c=beginClaw();
+ for(let j=0;j<55;j++){time+=1/60;lava.tick(1/60)}
+ if(c.side){
+  assert(lava.snapshot().claw);p.alt=1;p.x=base.x-c.side*108;lava.tick(.01);assert(lava.snapshot().claw);
+  p.x=base.x+c.side*108;lava.tick(.01)
+ }
+ assert(!lava.snapshot().claw&&base.shield>0);
+ const pulse=asJSON(lava.snapshot().pulseFX);assert(pulse&&pulse.kind===3);peer232();assert.deepEqual(asJSON(lava.snapshot().pulseFX),pulse);
+ const hit=beginClaw();p.x=734;time=hit.end+.01;lava.tick(.01);assert.equal(base.hp,4);base.shield=0;lava.tick(.01);assert.equal(base.hp,4);
+ beginClaw();Object.assign(ally,{y:lava.line(),boost:.2});lava.tick(.01);assert(!lava.snapshot().claw&&base.shield>0);
+ beginClaw();const saved=asJSON(lava.snapshot());peer232();assert.deepEqual(asJSON(lava.snapshot()),saved);
+ lava.read({...saved,claw:{...saved.claw,side:9},cool:999});assert.deepEqual(asJSON(lava.snapshot()),saved)
+}
+console.log('PASS escort latch, correct and wrong air flank, partner charge, timeout and frame validation');
+for(const n of [35,40]){
+ for(const mode of ['solo','host']){
+  startLava(n,mode);const e=foes.find(f=>f.ace);
+  Object.assign(p,{x:435,y:203,inv:0,alt:0,boost:0});if(ally)ally.alt=1;
+  const hit=()=>lavaAce.hit(e,{x:e.x,y:e.y,vx:440,vy:0,team:'player'});
+  const next=(delta=.001)=>{time=lavaAce.snapshot()[2]+delta;lavaAce.tick(.001)};
+  next();next(-.12);assert(lavaAce.pulse(p));assert.equal(lavaAce.snapshot()[24],1);
+  let hp=e.hp;hit();assert.equal(e.hp,hp-4);hp=e.hp;time+=.5;hit();assert.equal(hp-e.hp,1);
+  hp=e.hp;e.hp=(n===35?27:64)+1;time+=.5;hit();assert.equal(e.acePhase,2);
+  assert(lavaAce.pulse(p));next();next();
+  assert.equal(lavaAce.attack,n===35?'熔锤':'火雨');next();
+  assert(lavaAce.echoing&&p.hp===3);assert.equal(lavaAce.attack,n===35?'纵锤':'焚羽');
+  assert(lavaAce.hint().includes(n===35?'左右移':'上下移'));assert(lavaAce.danger(p)>1.95);
+  if(mode==='host'){
+   const saved=asJSON(lava.snapshot());peer232();assert.deepEqual(asJSON(lava.snapshot()),saved);draw();
+   continue
+  }
+  if(n===35)p.x+=122;else p.y+=122;
+  assert(!Number.isFinite(lavaAce.danger(p)));p.inv=0;next();assert.equal(p.hp,3);assert(!lavaAce.echoing);
+  assert.equal(lavaAce.snapshot()[0],5);assert.equal(lavaAce.snapshot()[24],0)
+ }
+}
+console.log('PASS opener primes one burst, stage changes, alternate axis escape and guest warning');
 
 }
 `;
