@@ -19,12 +19,12 @@ begin
 end;
 $stub$;
 `);
-for(const file of ['supabase/migrations/20261231221500_sky_rank_v2.sql','tests/rank301.sql']){await db.exec(fs.readFileSync(file,'utf8'));console.log(file,'OK')}
+for(const file of ['supabase/migrations/20261231221500_sky_rank_v2.sql','tests/rank301.sql','supabase/migrations/20261231225000_sky_honors_v3.sql','tests/honors303.sql']){await db.exec(fs.readFileSync(file,'utf8'));console.log(file,'OK')}
 const edge=require('./rankEdge301.cjs'),assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
 const handler=edge(async(url,opts)=>{
  const func=url.split('/').at(-1),args=JSON.parse(opts.body);
  if(func==='game_rank_guest_rename')return Response.json(0);
- assert(['sky_rank_board_v2','sky_rank_sync_v2'].includes(func));
+ assert(['sky_rank_board_v2','sky_rank_sync_v2','sky_rank_board_v3','sky_rank_sync_v3','sky_career_v3'].includes(func));
  const {rows}=await db.query('select public.'+func+'('+Object.keys(args).map((x,i)=>x+'=> $'+(i+1)).join(',')+') as result',Object.values(args).map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));
  return Response.json(rows[0].result);
 });
@@ -43,11 +43,13 @@ try{
  for(const [w,h,n] of [[844,390,1],[667,320,2],[390,844,3],[568,320,4],[1280,720,5]]){
  const file=n===3?'mobile-offline/index.html':'campaign.html',html=fs.readFileSync(file,'utf8')
  .replace('function loop(t){',`
- window.gameEnd=(n,s,win=true,ai=false)=>{
+ window.gameEnd=(n,s,win=true,ai=false,armor=4)=>{
  level=n;link=null;coopMode=ai;state='play';clearDebrief();reset();clearTouch();sound=musicOn=cloudEnabled=false;
- progress.unlocked=100;progress.selected=n;modeUI();time=90;kills=win?N:N-2;score=s;
+ progress.unlocked=100;progress.selected=n;modeUI();traceBegin();time=90;kills=win?N:N-2;score=s;p.hp=armor;
+ if(n===18){interceptCount=4;resonanceCount=1;recording.metrics.counts.elite_down=1}
  finish(win,win?'':'基地失守');closeSalute();resultReadyAt=0
  };
+ window.roomCase=()=>{link={role:'host',created:true,connected:true,compatible:true,stage:1,peerName:'飞越云海的王牌飞行员',peerReady:true,peerHonor:6};setLinkPanel(true)};
  window.gameState=()=>[state,level];function loop(t){return;`)
  .replace('reset();cloudInit();audioLabel();','reset();cloudEnabled=false;audioLabel();');
  const p=await b.newPage({viewport:{width:w,height:h},isMobile:true,hasTouch:true,userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'});
@@ -60,7 +62,7 @@ try{
   if(!localStorage.getItem('initialized')){
    put('pending',JSON.stringify({'solo-01':17000}));localStorage.setItem('initialized',1);
    localStorage.setItem('sky-vanguard.campaign.v1',JSON.stringify({unlocked:3,selected:1,cleared:{1:{score:17000}},coopCleared:{2:{score:15000},3:{score:19999}},failed:{4:12300}}));
-   localStorage.setItem('sky-vanguard.playtest.v1',JSON.stringify([{id:'old',result:'win',summary:{mode:'ai_duo',level:2,score:15000},frames:[{s:15000}]},{id:'other',result:'win',summary:{mode:'real_duo',level:3,score:19999},frames:[{s:19999}]}]));
+   localStorage.setItem('sky-vanguard.playtest.v1',JSON.stringify(n===5?[{id:'priorgrade',result:'win',summary:{mode:'solo',level:1,score:17000,hp:4,base:4},frames:[{s:17000}]}]:[{id:'old',result:'win',summary:{mode:'ai_duo',level:2,score:15000},frames:[{s:15000}]},{id:'other',result:'win',summary:{mode:'real_duo',level:3,score:19999},frames:[{s:19999}]}]));
   }
  },n);
  await p.route('**/*',async r=>{
@@ -84,9 +86,25 @@ try{
  const snap=async s=>{if(!process.env.SKY_SHOTS)return;await p.waitForTimeout(540);await p.screenshot({path:path.join(process.env.SKY_SHOTS,'view-'+n+s+'.png')})};
  const drain=async()=>p.waitForFunction(()=>localStorage.getItem('sky-vanguard.rank.v1.pending')==='{}',{},{polling:60});
  await p.goto('https://game.test/'+file);await drain();
- await p.locator('#skyRankOpen').tap();await wait();await snap('board');
+ await snap('home');
+ await p.locator('#skyHonors').tap();await snap('gallery');
+ const hc=k=>p.locator('[data-hc="'+k+'"]');
+ assert.equal(await p.locator('.hc-medal').count(),6);
+ assert.equal(await hc('wins').innerText(),'通关 3 / 100');
+ await p.locator('.hc-medal[data-number="6"]').tap();
+ assert.equal(await hc('name').innerText(),'苍穹传奇');await snap('legend');
+ await hc('personal').tap();await snap('record');await hc('next').tap();await hc('duo').tap();
+ assert.equal(await hc('stage').inputValue(),'2');
+ assert.match(await hc('sync').innerText(),/找回 1 项/);
+ if(n===5)await hc('sync').tap();else {await hc('exit').tap();await p.locator('#skyRankOpen').tap()}
+ await wait();await snap('board');
  assert.equal(await p.locator('[data-sr=overall]').getAttribute('aria-pressed'),'true');
  assert.equal(await p.locator('[data-sr=recover]').innerText(),'找回 1 项');
+ if(n===5){
+   p.once('dialog',d=>d.accept());await tap('recover');await drain();await p.waitForTimeout(300);
+   assert(calls.some(c=>c.marks?.['solo-01']?.[1]===4));
+   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sky-vanguard.rank.v1.aces303'))['solo-01']),1);
+ }
  if(n===1){p.once('dialog',d=>d.accept());await tap('recover');await drain();
    assert(calls.some(c=>c.items?.['duo-02']===15000));assert(!calls.some(c=>c.items?.['duo-03']===19999));
 await p.waitForTimeout(330)}
@@ -97,8 +115,14 @@ await p.waitForTimeout(330)}
  await tap('close');
  await db.exec("update game_rank_guest.scores set last_submit=now()-interval '10 seconds'");
  await p.evaluate(()=>gameEnd(1,21620));await drain();await snap('win');
+ assert.equal(await p.evaluate(()=>SkyRank.publicTier()),0);
+ if(n===2)assert.match(await p.locator('#skyRankDelta.hc-climb').innerText(),/→/);
+ await p.locator('#hcResult').tap();
+ assert.equal(await hc('stars').innerText(),'S 级 1 / 100');await snap('first');await hc('exit').tap();
  assert.match(await p.locator('#skyRankDelta').innerText(),/本关新高/);
  await p.evaluate(()=>gameEnd(18,17500,true,true));await drain();await snap('mid');
+ assert.equal(await p.locator('#s21rMedals span i').count(),5);
+ assert.match(await p.locator('#s21rMedals span i').first().evaluate(el=>getComputedStyle(el).backgroundImage),/medals303.webp/);
  await p.locator('#s21rReplay').tap();assert.deepEqual(await p.evaluate(()=>gameState()),['play',18]);
  await p.evaluate(()=>gameEnd(90,23100));await drain();await snap('late');
  await p.evaluate(()=>gameEnd(76,12110,false));await drain();await snap('fail');
@@ -113,6 +137,40 @@ await p.waitForTimeout(330)}
    await p.waitForTimeout(920);assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sky-vanguard.rank.v1.pending'))['solo-05']),18120);
    await drain();assert.match(await p.locator('#skyRankDelta').innerText(),/7,120/);lag=0;
  }
+ if(n===2||n===3||n===4){
+   const queued=Object.fromEntries(Array.from({length:7},(_,i)=>['solo-'+String(i+1).padStart(2,'0'),17000]));
+   await p.evaluate(q=>localStorage.setItem('sky-vanguard.rank.v1.pending',JSON.stringify(q)),queued);
+   await p.reload();await drain();
+   assert.equal(await p.evaluate(()=>SkyRank.publicTier()),0);
+   await p.evaluate(()=>gameEnd(8,18500));await drain();
+   assert.equal(await p.evaluate(()=>SkyRank.publicTier()),1);
+   assert.match(await p.locator('#hcResult.hc-earned').innerText(),/云海先锋/);
+   await snap('newTier');await p.locator('#hcResult').tap();await snap('unlocked');await hc('exit').tap();
+   await p.reload();await drain();
+   await snap('ranked');await p.locator('#skyRankOpen').tap();await wait();await snap('rankedBoard');await tap('close');
+   await p.evaluate(()=>roomCase());await snap('room');
+   assert.equal(await p.locator('#s21teamHost .hc-room').innerText(),'云海先锋');
+   assert.equal(await p.locator('#s21teamGuest .hc-room').innerText(),'苍穹传奇');
+   assert(await p.locator('.team-slot:has(.hc-room)>div').evaluateAll(els=>els.every(e=>e.scrollWidth<=e.clientWidth+1&&e.scrollHeight<=e.parentElement.clientHeight+1)));
+   if(n===4){
+    await p.evaluate(()=>{
+      const pref='sky-vanguard.rank.v1.',q={},m={};
+      for(let i=1;i<100;i++){const k='solo-'+String(i).padStart(2,'0');q[k]=19500;m[k]=[4,4]}
+      localStorage.setItem(pref+'pending',JSON.stringify(q));localStorage.setItem(pref+'marks303',JSON.stringify(m));
+    });
+    await db.exec("update game_rank_guest.scores set last_submit=now()-interval '10 seconds'");
+    await p.reload();await drain();assert.equal(await p.evaluate(()=>SkyRank.publicTier()),4);
+    await p.evaluate(()=>gameEnd(100,30000,true,false,2));await drain();
+    assert.equal(await p.evaluate(()=>SkyRank.publicTier()),5);
+    assert.match(await p.locator('#hcResult.hc-earned').innerText(),/神域征服者/);
+    await p.evaluate(()=>gameEnd(100,28200));await drain();
+    assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('sky-vanguard.rank.v1.confirmed'))['solo-100']),30000);
+    assert.equal(await p.evaluate(()=>SkyRank.publicTier()),6);
+    assert.match(await p.locator('#hcResult.hc-earned').innerText(),/苍穹传奇/);
+    await snap('legendWin');await p.locator('#hcResult').tap();await snap('full');
+    assert.equal(await hc('stars').innerText(),'S 级 100 / 100');await hc('exit').tap();
+   }
+  }
  assert.deepEqual(errors,[]);console.log('PASS',w,h,file);await p.close();
  }
 }finally{await b.close()}

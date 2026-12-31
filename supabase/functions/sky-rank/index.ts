@@ -27,13 +27,17 @@ Deno.serve(async req=>{
   const b=JSON.parse(raw);if(!b||typeof b.mode!=="string"||b.game!=="sky-vanguard"||!allowed.has(b.game+":"+b.mode))return response({error:"Unknown leaderboard"},400);
   const token=typeof b.token==="string"&&/^[0-9a-f]{64}$/.test(b.token)?b.token:null;
   const base={p_game:b.game,p_mode:b.mode,p_hash:token?await hash(token):null};
+  if(b.action==="career"){
+   if(!token||b.mode!=="overall")return response({error:"Invalid player"},400);
+   return response(await rpc("sky_career_v3",{p_hash:base.p_hash}));
+  }
   if(b.action==="list"){
    const offset=Number.isSafeInteger(b.offset)?Math.max(0,Math.min(100000,b.offset)):0;
    if(b.mode==="overall"||b.mode.startsWith("chapter-")||(!b.mode.startsWith("fail-")&&levelKey.test(b.mode))){
     const single=levelKey.test(b.mode);
     const scope=single?b.mode.split("-")[0]:b.scope??"all";
     if(!["all","solo","duo"].includes(scope))return response({error:"Invalid scope"},400);
-    return response(await rpc("sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
+    return response(await rpc(b.honors===true?"sky_rank_board_v3":"sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
       p_stage:single?Number(b.mode.split("-")[1]):0,p_offset:offset,p_limit:50}));
    }
    if(b.mode==="progress")return response(await rpc("sky_rank_progress",{p_hash:base.p_hash,p_offset:offset,p_limit:50}));
@@ -47,6 +51,12 @@ Deno.serve(async req=>{
    if(!name||Array.from(name).length>12||/[\x00-\x1f\x7f]/.test(name)||keys.length<1||keys.length>24||
     keys.some(m=>!levelKey.test(m)||!Number.isSafeInteger(b.items[m])||b.items[m]<0||b.items[m]>9999999)||
     (b.focus!=null&&(keys.length!==1||keys[0]!==b.focus)))return response({error:"Invalid scores"},400);
+   if(b.honors===true){
+    const marks=b.marks??{};
+    if(typeof marks!=="object"||Array.isArray(marks)||Object.keys(marks).some(k=>!keys.includes(k)||k.startsWith("fail-")||
+     !Array.isArray(marks[k])||marks[k].length!==2||marks[k][0]!==4||![4,5].includes(marks[k][1])))return response({error:"Invalid marks"},400);
+    return response(await rpc("sky_rank_sync_v3",{p_hash:base.p_hash,p_nickname:name,p_items:b.items,p_focus:b.focus??null,p_marks:marks}));
+   }
    return response(await rpc("sky_rank_sync_v2",{p_hash:base.p_hash,p_nickname:name,p_items:b.items,p_focus:b.focus??null}));
   }
   if(b.action==="rename"){

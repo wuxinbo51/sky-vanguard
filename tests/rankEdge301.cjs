@@ -30,5 +30,13 @@ if(require.main===module)(async()=>{
  assert.equal((await request(batch)).status,200);assert.equal(rpc,'sky_rank_sync_v2');assert.notEqual(params.p_hash,'1'.repeat(64));
  for(const more of [{token:null},{nickname:' '},{focus:'solo-01'},{items:{}},{items:{overall:1}},{items:{'fail-duo-09':-1}},{items:{'solo-01':'10'}},{items:{'real_duo-09':100}}])
  assert.equal((await request({...batch,...more})).status,400);
- console.log('PASS v1/v2, ceilings, scope, guest, CORS, batch and mode validation');
+ const v3={...batch,honors:true,marks:{'solo-01':[4,5]}};
+ assert.equal((await request(v3)).status,200);assert.equal(rpc,'sky_rank_sync_v3');assert.deepEqual(params.p_marks,v3.marks);
+ for(const marks of [{'solo-01':[3,5]},{'solo-01':[4,3]},{'duo-99':'S'},{'solo-02':[4,4]},[]])
+   assert.equal((await request({...v3,marks})).status,400);
+ assert.equal((await request({...v3,items:{'fail-solo-01':1000},marks:{'fail-solo-01':[4,5]}})).status,400);
+ assert.equal((await request({action:'career',mode:'overall',token:null})).status,400);
+ assert.equal((await request({action:'career',mode:'overall'})).status,200);assert.equal(rpc,'sky_career_v3');assert.deepEqual(Object.keys(params),['p_hash']);
+ assert.equal((await request({action:'list',mode:'solo-01',honors:true})).status,200);assert.equal(rpc,'sky_rank_board_v3');
+ console.log('PASS v1/v2/v3, ceilings, scope, guest, CORS, batch and mode validation');
 })().catch(e=>{console.error(e);process.exitCode=1});

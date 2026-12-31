@@ -117,6 +117,122 @@ html dialog#sky-rank-dialog.sr301:before{top:0;mask-image:linear-gradient(90deg,
 #sky-rank-dialog.sr301 .sr-network{flex-wrap:wrap;row-gap:0}
 #sky-rank-dialog.sr301 .sr-profile [data-sr=personal]{flex-wrap:wrap;row-gap:0}
 #sky-rank-dialog.sr301 button:focus-visible{outline-offset:-2px}
+
+/* Flight decorations. All measurements use the game's logical landscape viewport. */
+.hc-crest{display:inline-block;flex:none;width:2.18em;aspect-ratio:1;background-repeat:no-repeat;background-size:300% 200%;vertical-align:middle;filter:drop-shadow(0 .09em .12em #0009);pointer-events:none}
+.hc-crest[data-tier="0"],#sky21 #s21debrief #s21rMedals span i{background-image:url("${new URL('art-v112/medals303.webp',assetRoot).href}")}
+#sky21 #s21overlay[data-home=flight] #skyHonors{padding:0 .4em 0 .24em;gap:.28em;color:var(--tint);border-bottom:1px solid #f6d88f70;line-height:1.2;background:linear-gradient(0deg,#071c3399,transparent)}
+#sky21 #s21overlay[data-home=flight] #skyHonors .hc-crest{width:2.55em}
+#sky21 #s21overlay[data-home=flight] #skyRankName{max-width:13cqw}
+#sky21 #s21overlay[data-home=flight] #skyRankName:before{display:none}
+#sky21 #s21overlay[data-home=flight] #skyRankLobby{gap:.7cqw}
+#sky21 #s21overlay[data-home=flight] #skyRankName{display:block;text-overflow:ellipsis;white-space:nowrap;text-align:right}
+html dialog#skyCareer{
+ --w:var(--sky-logical-w,100vw);--h:var(--sky-logical-h,100dvh);--hu:min(calc(.01 * var(--w)),calc(.021 * var(--h)));
+ position:fixed;inset:auto;left:var(--sky-center-x,50vw);top:var(--sky-center-y,50vh);margin:0;transform:translate(-50%,-50%);
+ width:var(--w);height:var(--h);max-width:none;max-height:none;box-sizing:border-box;padding:calc(.046 * var(--h)) var(--ui-side,6vw);border:0;border-radius:0;
+ color:#fef4da;background:radial-gradient(ellipse at 18% 12%,#1e4563,transparent 52%),linear-gradient(116deg,#061627,#0b263c 68%,#061323);
+ font:500 clamp(10px,calc(1.82 * var(--hu)),29px)/1.35 'PingFang SC','Noto Sans CJK SC',system-ui;
+ overflow:hidden;isolation:isolate;--hair:1px solid #9bbacc42;--hero:'Songti SC','STSong','Noto Serif CJK SC',serif;
+}
+html[data-virtual-landscape="1"] dialog#skyCareer{transform:translate(-50%,-50%) rotate(90deg)}
+html dialog#skyCareer[open]{display:grid;grid-template-columns:33% 63%;gap:4%}
+#skyCareer:before{content:"";position:absolute;inset:0 55% 0 0;background:linear-gradient(#02152670,#03132588 56%,#051729f5),url("${new URL('art-v112/skywin.webp',assetRoot).href}") 56% center/cover;mask-image:linear-gradient(90deg,#000 40%,transparent);z-index:-2}
+#skyCareer button,#skyCareer select{appearance:none;font:inherit;cursor:pointer;border:none;box-shadow:none;background:none;color:inherit;padding:0;border-radius:0}
+#skyCareer button:active{filter:brightness(1.3)}
+#skyCareer button:focus-visible{outline:1px solid #ffe8ab;outline-offset:-2px}
+#skyCareer .hc-left{display:grid;grid-template-rows:13% 49% 12% 9% 5% 9%;align-content:center;align-items:center;justify-items:center;min-height:0;text-align:center;text-shadow:0 .15em .6em #001023}
+#skyCareer .hc-caption{font:700 1.25em var(--hero);display:flex;gap:.6em;align-items:center;white-space:nowrap;color:#ffe5ab}
+.hc-caption i{width:2.3em;height:1px;background:linear-gradient(to right,transparent,#f0c46f);position:relative}
+.hc-caption i:last-child{transform:scaleX(-1)}
+.hc-caption i:after{content:"";position:absolute;right:0;top:-.13em;width:.3em;aspect-ratio:1;transform:rotate(45deg);background:#f5d391}
+.hc-radiance{position:relative;height:100%;aspect-ratio:1;display:grid;place-items:center}
+.hc-radiance:before,.hc-radiance:after{position:absolute;content:"";border-radius:50%;inset:3%;border:1px solid var(--tint);box-shadow:0 0 2em #fee19e26,inset 0 0 2em #f6e4b829;opacity:.5;z-index:-1}
+.hc-radiance:after{inset:0;background:repeating-conic-gradient(var(--tint) 0deg .65deg,transparent .7deg 6deg);mask:radial-gradient(closest-side,transparent 88%,#000 90%);opacity:.58}
+.hc-radiance .hc-crest:not([data-tier="1"]){width:102%}
+.hc-radiance .hc-crest{width:116%;filter:drop-shadow(0 .55em .42em #001022bb) drop-shadow(0 0 .9em #ffecd132)}
+#skyCareer [data-hc=name]{font:900 1.78em var(--hero);letter-spacing:.09em;color:var(--tint)}
+#skyCareer [data-hc=condition]{font-size:.93em;color:#ffe8c3}
+#skyCareer [data-hc=goal]{font-size:.88em;color:#dcf5ff}
+.hc-meter{width:85%;height:.27em;background:#afcbe738;transform:skewX(-22deg);text-align:left}
+.hc-meter i{display:block;background:linear-gradient(90deg,#c28740,#ffe6a0);height:100%;box-shadow:0 0 .4em #ffd6879c}
+#skyCareer .hc-main{display:grid;grid-template-rows:14% 12% minmax(0,61%) 13%;min-height:0}
+#skyCareer nav,.hc-total,#skyCareer footer,.hc-pick{display:flex;align-items:center;justify-content:space-between;gap:.6em;min-width:0}
+#skyCareer nav{border-bottom:var(--hair)}
+#skyCareer nav button{height:100%;width:35%;color:#b0cbde;font:700 1.3em var(--hero);letter-spacing:.06em}
+#skyCareer nav button[aria-pressed=true]{color:#ffe2a1;background:linear-gradient(90deg,#ba8841,#ffffd4,#b78a3a) bottom/100% 2px no-repeat}
+#skyCareer nav [data-hc=exit]{width:10%;font:300 2em Arial;color:#ffe4ae}
+#skyCareer .hc-total{font-size:.92em;color:#b7d3e8}
+#skyCareer .hc-total span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:bold;color:white}
+#skyCareer [data-hc=stars]{color:#ffe3a3}
+#skyCareer .hc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4% 2.7%;min-height:0}
+#skyCareer .hc-medal{position:relative;display:grid;grid-template-rows:60% 22% 18%;justify-items:center;align-items:center;padding:.16em .12em .35em;background:linear-gradient(170deg,#24455e70,#102b4150);border-block:1px solid #99cce430;clip-path:polygon(0 .68em,.68em 0,100% 0,100% calc(100% - .68em),calc(100% - .68em) 100%,0 100%)}
+#skyCareer .hc-medal[aria-pressed=true]{background:linear-gradient(148deg,#b988414d,#092637 78%);border-block-color:#ffdf9ed9;box-shadow:inset 0 0 1em #efc98026}
+#skyCareer .hc-medal .hc-crest{height:103%;width:auto;max-width:88%}
+#skyCareer .hc-medal strong{font:800 1em var(--hero);white-space:nowrap}
+#skyCareer .hc-medal small{color:#b6d4ec;font-size:.79em}
+#skyCareer .hc-medal[data-state=locked] .hc-crest{filter:grayscale(.62) brightness(.85);opacity:.83}
+#skyCareer .hc-medal[data-state=locked]:after{content:'';position:absolute;top:.38em;right:.48em;height:.52em;width:.66em;background:#aec5cf;border-radius:.09em;transform:translateY(.26em)}
+#skyCareer .hc-medal[data-state=locked]:before{content:'';position:absolute;top:.40em;right:.59em;height:.32em;width:.44em;border:.10em solid #aec5cf;border-radius:50% 50% 0 0;box-sizing:border-box}
+#skyCareer .hc-medal[data-state=wear] small{color:#ffdb83}
+#skyCareer .hc-medal[data-state=won] small{color:#80e1d8}
+#skyCareer footer{color:#bad4e9;font-size:.85em;white-space:nowrap}
+#skyCareer footer button{height:100%;padding-inline:.32em;color:#ffdc95;font-size:1.12em;font-weight:bold}
+#skyCareer .hc-stats{display:grid;grid-template-rows:20% 62% 18%;min-height:0}
+#skyCareer .hc-pick button{flex:none;color:#b2ccdb;min-width:18%;height:86%;background:#214156;border:1px solid #7eb9de33;border-radius:.22em;font-size:.92em}
+#skyCareer .hc-pick button[aria-pressed=true]{background:#175362;color:#aeffed;border-color:#56c7bd}
+#skyCareer .hc-pick :is([data-hc=prev],[data-hc=next]){font:1.65em Georgia;height:100%;min-width:8%;background:none;color:#ffe5af;border:0}
+#skyCareer .hc-pick select{width:100%;text-align:center;text-align-last:center;min-width:0;font-size:.95em;text-overflow:ellipsis;height:100%}
+#skyCareer option{background:#092137}
+#skyCareer .hc-scorecard{display:grid;grid-template-columns:repeat(3,1fr);align-items:center;text-align:center;background:linear-gradient(95deg,#03112355,#3459792b);border-block:var(--hair);margin-top:.4em}
+.hc-scorecard>div:nth-child(3n+2){border-inline:var(--hair)}
+.hc-scorecard strong,.hc-scorecard small{display:block;font-variant-numeric:tabular-nums}
+.hc-scorecard strong{font:700 1.5em Georgia,'Songti SC',serif;color:#ffe2a6}
+.hc-scorecard small{font-size:.85em;color:#bfdbed}
+#skyCareer [data-hc=analysis]{align-self:center;text-align:center;color:#94f3de;font-size:.88em}
+#sky21 #s21linkPanel[data-pair="1"] .link-team{grid-template-rows:1fr 14cqh;grid-template-columns:repeat(2,minmax(0,1fr))}
+#sky21 #s21linkPanel .team-slot:has(.hc-room)>div{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;line-height:1.24;gap:0 .38em}
+#sky21 #s21linkPanel .team-slot:has(.hc-room) b{display:block;max-width:none;text-overflow:ellipsis;overflow:hidden;margin:0}
+#sky21 #s21linkPanel .team-slot:has(.hc-room) small{margin:0;font-size:.81em}
+#sky21 #s21linkPanel .team-slot:has(.hc-room) .hc-room{grid-column:1/-1;display:flex;gap:.32em;align-items:center;font-size:.88em}
+#sky21 #s21linkPanel .hc-room .hc-crest{width:1.95em;margin-block:-.13em}
+#sky21 #s21linkPanel[data-pair="1"] .team-slot:has(.hc-room) .team-avatar{width:2.25em;padding:.04em .15em}
+#sky21 #s21debrief .hc-result{display:flex;align-items:center;gap:.48em;width:max-content;max-width:100%;height:max(25px,8cqh);border:0;border-radius:0;box-shadow:none;background:linear-gradient(90deg,#031b30db,transparent);color:var(--tint);padding:0 .4em;font:700 min(1.79cqw,3.8cqh) var(--serif);text-shadow:0 1px 4px #031326;white-space:nowrap}
+#sky21 #s21debrief .hc-result .hc-crest{width:min(5.6cqw,11cqh)}
+#sky21 #s21debrief .hc-result span{font:600 .85em system-ui;color:#d4efff}
+#sky21 #s21debrief .hc-earned{background:linear-gradient(105deg,#472a19db,#805622ce,transparent);border-left:2px solid #ffdd97}
+#sky21 #s21debrief #skyRankDelta.hc-climb{border-color:#84ffdc;background:linear-gradient(108deg,#082839fa,#0f575bbd 72%,transparent);overflow:hidden;position:relative}
+#sky-rank-dialog.sr301 .hc-pilot{display:flex;gap:.42em;align-items:center;min-width:0}
+#sky-rank-dialog.sr301 .hc-pilot>div{min-width:0;line-height:1}
+#sky-rank-dialog.sr301 .sr-row .hc-pilot span{display:block;line-height:1.26;font-size:.93em}
+#sky-rank-dialog.sr301 .hc-pilot small{display:block;white-space:nowrap;font:500 max(9px,.68em)/1.1 system-ui;letter-spacing:.08em;color:var(--tint)}
+#sky-rank-dialog.sr301 .hc-pilot .hc-crest{width:2em}
+#sky-rank-dialog.sr301 .sr-row[data-place]{background:linear-gradient(92deg,var(--pod),transparent 98%);border-left:2px solid var(--stripe)}
+#sky-rank-dialog.sr301 .sr-row[data-place="1"]{--pod:#a876243f;--stripe:#f4c367}
+#sky-rank-dialog.sr301 .sr-row[data-place="2"]{--pod:#749ac12b;--stripe:#bad6ec}
+#sky-rank-dialog.sr301 .sr-row[data-place="3"]{--pod:#bd764325;--stripe:#d59060}
+#sky-rank-dialog.sr301 .sr-row.sr-me{background:linear-gradient(90deg,#126766aa,transparent);border-left-color:#8affdf}
+#sky-rank-dialog.sr301 [data-sr=personal] .hc-crest{width:2.2em}
+@media(prefers-reduced-motion:no-preference){
+ .hc-radiance .hc-crest,.hc-earned .hc-crest{animation:hcArrive .46s ease-out both}
+ .hc-radiance:after{animation:hcOrbit 52s linear infinite}
+ #skyRankDelta.hc-climb:before,#sky-rank-dialog.sr301 .sr-row[data-place="1"]:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#ffecc539 50%,transparent 60%);animation:hcGlint .85s .1s ease-out both}
+ #sky-rank-dialog.sr301 .sr-row[data-place="1"]{position:relative;overflow:hidden}
+ @keyframes hcArrive{0%{opacity:0;transform:translateY(.6em) scale(.84)}70%{transform:translateY(-.05em) scale(1.03)}100%{opacity:1;transform:none}}
+ @keyframes hcOrbit{to{transform:rotate(360deg)}}
+ @keyframes hcGlint{from{transform:translateX(-75%)}to{transform:translateX(75%)}}
+}
+
+#skyCareer footer [data-hc=sync]{padding-inline:0;font-size:1em;color:#ffe3a7}
+#skyCareer footer [data-hc=sync]:disabled{font-weight:500;opacity:1;color:#bed6e6;cursor:default}
+#sky21 #s21debrief .hc-result.hc-earned{position:relative;isolation:isolate;overflow:hidden;font-size:min(2.08cqw,4.25cqh);height:max(29px,9.2cqh);background:linear-gradient(102deg,#1a1316f0,#573921e8 62%,#11223375);border-block:1px solid #ffc86988;padding-right:.85em}
+#sky21 #s21debrief .hc-result.hc-earned span{font-size:.78em;color:#fff0c6}
+@media(prefers-reduced-motion:no-preference){
+ #sky21 #s21debrief .hc-result.hc-earned:after{content:'';position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffe4a560 50%,transparent 60%);animation:hcGlint 1.15s .35s ease-out both;pointer-events:none}
+}
+#skyCareer .hc-medal[data-state=locked][aria-pressed=true] .hc-crest{filter:saturate(.93);opacity:1}
+#sky-rank-dialog.sr301 .hc-pilot .hc-crest:not([data-tier="0"]){width:2.22em}
+#sky21 #s21linkPanel .hc-room .hc-crest:not([data-tier="0"]){width:2.15em;margin-block:-.24em}
 `;document.head.appendChild(css);
 function editName(first=!name){
  if(identity?.open)return;
@@ -129,9 +245,223 @@ function editName(first=!name){
  f.oninput=()=>f.setCustomValidity("");d.addEventListener("cancel",e=>{if(first)e.preventDefault()});d.addEventListener("close",()=>{d.remove();if(identity===d)identity=null});
  (document.fullscreenElement||document.body).appendChild(d);openModal(d);
 }
+// Permanent career marks. A pilot can win the same stage in both modes,
+// but that stage contributes exactly once to each career milestone.
+const titles=['新锐飞行员','云海先锋','王牌飞行员','苍穹骑士','星域统帅','神域征服者','苍穹传奇'];
+const thresholds=[0,10,30,50,80,100,100];
+const metal=['#b1d6e5','#ffe1aa','#9edfff','#92ffcf','#84bdff','#e5b4ff','#ffdb79'];
+const regular=k=>modeKey.test(k)&&!k.startsWith('fail-');
+const tier=(wins,stars)=>wins===100&&stars===100?6:thresholds.slice(0,6).filter(v=>wins>=v).length-1;
+const validMark=v=>Array.isArray(v)&&v.length===2&&v[0]===4&&(v[1]===4||v[1]===5);
+const atlas=new URL('art-v112/honors303.webp',assetRoot).href;
+const personal=Object.fromEntries(Object.entries(read('skill303')).filter(([k,r])=>regular(k)&&r&&typeof r==='object'));
+const aces=new Set(existing?Object.keys(read('aces303')).filter(regular):[]);
+const marks=Object.fromEntries(Object.entries(existing?read('marks303'):{}).filter(([k,v])=>regular(k)&&validMark(v)));
+let career=null,careerTab=0,preview=1,recordStage=1,recordMode='solo',lastTier=0,cloudState='',checking=false;
+const profile=()=>cfg?.getProgress?.()||{};
+function summary(online=false){
+ const passed=new Set(),s=new Set();
+ for(const k in confirmed)if(regular(k))passed.add(Number(k.split('-')[1]));
+ for(const k of aces)if(confirmed[k]!==undefined)s.add(Number(k.split('-')[1]));
+ if(!online){
+  const p=profile();
+  for(let n=1;n<=100;n++)for(const mode of ['solo','duo']){
+   const k=mode+'-'+id2(n),saved=(mode==='solo'?p.cleared:p.coopCleared)?.[n];
+   if(saved||personal[k]?.won)passed.add(n);
+   if(personal[k]?.grade==='S'&&passed.has(n))s.add(n);
+  }
+ }
+ return {passed,s,wins:passed.size,stars:s.size,tier:tier(passed.size,s.size)};
+}
+function publicTier(){return summary(true).tier}
+function crest(n){
+ const i=node('i',null,'hc-crest');i.dataset.tier=n;i.setAttribute('aria-hidden','true');
+ if(n>0){
+  i.style.backgroundImage='url("'+atlas+'")';
+  i.style.backgroundPosition=(((n-1)%3)*50)+'% '+(n>3?100:0)+'%';
+ }
+ return i;
+}
+function showRoom(slot,index){
+ const n=Number.isInteger(index)&&index>=0&&index<=6?index:0;
+ const chip=node('strong',null,'hc-room');chip.style.color=metal[n];
+ chip.append(crest(n),node('span',titles[n]));slot.append(chip);
+}
+function deadline(n,a){
+ if(n===6)return a.stars===100?'百关全部取得 S 级':'还差 '+(100-a.stars)+' 关 S 级';
+ return a.wins>=thresholds[n]?'已达成':'还差 '+(thresholds[n]-a.wins)+' 关';
+}
+function refreshHonor(){
+ const btn=el('skyHonors');if(!btn||!cfg)return;
+ const a=summary(),n=lastTier=a.tier;
+ btn.replaceChildren(crest(n),node('span',n?titles[n]:'荣誉'));
+ btn.title=titles[n]+' · 飞行荣誉与个人纪录';btn.style.setProperty('--tint',metal[n]);
+ if(career?.open)paintCareer();
+}
+function combine(snapshot){
+ if(!snapshot?.bests||!Array.isArray(snapshot.aces)||get('token')!==token)return false;
+ for(const [m,s] of Object.entries(snapshot.bests).filter(validEntry))confirmed[m]=Math.max(s,confirmed[m]??-1);
+ for(const m of snapshot.aces)if(regular(m)&&confirmed[m]!=null){aces.add(m);delete marks[m]}
+ put('confirmed',JSON.stringify(confirmed));put('aces303',JSON.stringify(Object.fromEntries([...aces].map(m=>[m,1]))));
+ put('marks303',JSON.stringify(marks));cloudState='已确认';
+ if(career?.open||dialog?.open)recoverable=localFallback();
+ refreshHonor();return true;
+}
+async function reconcile(){
+ if(checking||!name||!token||get('token')!==token)return;
+ checking=true;cloudState='核对中';
+ try{
+  const data=await request('career','overall');
+  if(!combine(data))throw Error('incomplete snapshot');
+  // Only retry S proof attached to a played victory or its own pending result.
+  for(const k of Object.keys(marks))if(queue[k]==null&&confirmed[k]!=null)queue[k]=confirmed[k];
+  if(Object.keys(queue).length&&!posting){persist();void flush()}
+ }catch{cloudState='暂未连接'}
+ finally{checking=false;if(career?.open)paintCareer()}
+}
+function setupHonor(){
+ const btn=node('button');btn.id='skyHonors';btn.type='button';btn.setAttribute('aria-label','飞行荣誉与个人纪录');
+ el('skyRankOpen').before(btn);btn.onclick=()=>openCareer(0);
+ refreshHonor();
+ if(existing&&name)void reconcile();
+}
+function takeRecord(info,x){
+ const k=x.key,won=x.won,previous=lastTier;
+ const stats={seconds:info.seconds,combo:info.combo,intercepts:info.intercepts,parries:info.parries,damage:info.damage};
+ const best=personal[k]||{},g=grade(info.hp,info.base);
+ let badge='';
+ if(won){
+  const r=personal[k]={...best,won:true};
+  if(!best.grade||'SABC'.indexOf(g)<'SABC'.indexOf(best.grade))r.grade=g;
+  if(g==='S'&&!aces.has(k)&&validMark([info.hp,info.base])){
+   marks[k]=[info.hp,info.base];put('marks303',JSON.stringify(marks));
+   if(best.grade!=='S')badge='首次 S 级';
+  }
+  for(const m of ['combo','intercepts','parries'])if(Number.isFinite(stats[m]))r[m]=Math.max(best[m]||0,stats[m]);
+  if(Number.isFinite(stats.damage))r.clean=!!best.clean||stats.damage===0;
+  r.defense=!!best.defense||info.base===5;
+  if(!badge&&best.combo!=null&&stats.combo>best.combo)badge='连击新高 ×'+stats.combo;
+  if(!badge&&best.seconds&&stats.seconds>0&&stats.seconds<best.seconds-.05)badge='提速 '+(best.seconds-stats.seconds).toFixed(1)+' 秒';
+  if(stats.seconds>0)r.seconds=Math.min(best.seconds||Infinity,stats.seconds);
+  r.score=Math.max(best.score||0,x.score);
+  put('skill303',JSON.stringify(personal));
+ }
+ refreshHonor();
+ const n=lastTier,up=won&&n>previous;
+ let ribbon=el('hcResult');if(ribbon)ribbon.remove();
+ const anchor=el('s21rSave');if(!anchor)return;
+ ribbon=node('button',null,'hc-result');ribbon.id='hcResult';ribbon.type='button';
+ ribbon.setAttribute('aria-label','查看飞行荣誉和本关纪录');
+ ribbon.classList.toggle('hc-earned',up);ribbon.style.setProperty('--tint',metal[n]);
+ const label=up?'解锁 · '+titles[n]:(n?titles[n]:'飞行纪录');
+ ribbon.append(crest(n),node('strong',label),node('span',(up?'查看荣誉':badge||'本关纪录')+'  ›'));
+ ribbon.onclick=()=>openCareer(up?0:1,info.level,info.mode);
+ anchor.before(ribbon);
+}
+function syncStatus(){
+ const a=summary(true),n=Object.keys(queue).length,old=Object.keys(recoverable).length;
+ if(n)return '待补传 '+n+' 项 ›';
+ if(old)return '云端 '+a.wins+' 关 · 找回 '+old+' 项 ›';
+ if(cloudState==='暂未连接')return '暂未连接 · 重试 ›';
+ return cloudState==='已确认'?'云端已确认 '+a.wins+' 关 · '+a.stars+' 关 S 级':cloudState||'本机存档';
+}
+const hx=k=>career.querySelector('[data-hc="'+k+'"]');
+function makeCareer(){
+ career=node('dialog',null,'sky-rank-modal hc-career');career.id='skyCareer';
+ career.setAttribute('aria-label','飞行荣誉和单关纪录');
+ career.innerHTML=`
+ <div class="hc-left">
+  <div class="hc-caption"><i></i> 飞 行 荣 誉 <i></i></div>
+  <div class="hc-radiance" data-hc="crest"></div>
+  <strong data-hc="name"></strong><div data-hc="condition"></div>
+  <div class="hc-meter"><i data-hc="bar"></i></div><small data-hc="goal"></small>
+ </div>
+ <div class="hc-main">
+  <nav><button data-hc="medals">荣誉殿堂</button><button data-hc="personal">单关纪录</button><button data-hc="exit" aria-label="关闭荣誉">×</button></nav>
+  <div class="hc-total"><span data-hc="owner"></span><b data-hc="wins"></b><b data-hc="stars"></b></div>
+  <div class="hc-grid" data-hc="grid"></div>
+  <div class="hc-stats" data-hc="stats" hidden>
+   <div class="hc-pick"><button data-hc="solo">单人</button><button data-hc="duo">双机 AI</button>
+    <button data-hc="prev" aria-label="上一关">‹</button><select data-hc="stage" aria-label="选择纪录关卡"></select><button data-hc="next" aria-label="下一关">›</button></div>
+   <div class="hc-scorecard" data-hc="values"></div><div data-hc="analysis"></div>
+  </div>
+  <footer><button data-hc="sync"></button><button data-hc="jump"></button></footer>
+ </div>`;
+ hx('exit').onclick=()=>closeModal(career);
+ hx('medals').onclick=()=>{careerTab=0;paintCareer()};
+ hx('personal').onclick=()=>{careerTab=1;paintCareer()};
+ for(const m of ['solo','duo'])hx(m).onclick=()=>{recordMode=m;paintCareer()};
+ cfg.levels.forEach((n,i)=>hx('stage').add(new Option(id2(i+1)+' '+n,String(i+1))));
+ hx('stage').onchange=()=>{recordStage=+hx('stage').value;paintCareer()};
+ hx('prev').onclick=()=>{recordStage=Math.max(1,recordStage-1);paintCareer()};
+ hx('next').onclick=()=>{recordStage=Math.min(100,recordStage+1);paintCareer()};
+ for(let n=1;n<=6;n++){
+  const item=node('button',null,'hc-medal');item.dataset.number=n;
+  item.append(crest(n),node('strong',titles[n]),node('small',n===6?'百关 S 级':'通关 '+thresholds[n]+' 关'));
+  item.onclick=()=>{preview=n;paintCareer()};hx('grid').append(item)
+ }
+ hx('sync').onclick=()=>{
+  if(Object.keys(queue).length||Object.keys(recoverable).length){closeModal(career);open();return}
+  if(cloudState==='暂未连接')void reconcile();
+ };
+ hx('jump').onclick=()=>{
+  if(careerTab){closeModal(career);open(recordMode+'-'+id2(recordStage));return}
+  const a=summary(),missing=Array.from({length:100},(_,i)=>i+1).find(i=>a.passed.has(i)&&!a.s.has(i));
+  if(!missing){careerTab=1;paintCareer();return}
+  recordStage=missing;recordMode=profile().cleared?.[missing]||confirmed['solo-'+id2(missing)]!=null?'solo':'duo';careerTab=1;paintCareer()
+ };
+}
+function openCareer(tab=0,n=cfg.getLevel(),m=cfg.getMode()){
+ if(!career)makeCareer();
+ careerTab=tab;recordMode=m==='duo'?'duo':'solo';recordStage=Math.min(100,Math.max(1,n));
+ preview=summary().tier||1;
+ const host=document.fullscreenElement||document.body;
+ if(career.parentElement!==host)host.appendChild(career);
+ recoverable=localFallback();paintCareer();openModal(career);
+ if(cloudState!=='已确认')void reconcile()
+}
+function paintCareer(){
+ const a=summary(),active=careerTab?(a.tier||1):preview,owned=active<=a.tier;
+ const icon=hx('crest');
+ if(icon.dataset.choice!==String(active)){
+  icon.dataset.choice=active;icon.replaceChildren(crest(active))
+ }
+ career.style.setProperty('--tint',metal[active]);
+ hx('name').textContent=titles[active];
+ hx('condition').textContent=(owned?(active===a.tier?'当前佩戴':'永久拥有'):'尚未解锁')+' · '+(active===6?'百关 S 级':'通关 '+thresholds[active]+' 关');
+ const t=owned?Math.min(6,a.tier+1):active;
+ hx('bar').style.width=Math.min(100,(t===6?a.stars:a.wins)*100/thresholds[t])+'%';
+ hx('goal').textContent=a.tier===6?'百关全部取得 S 级':titles[t]+' · '+deadline(t,a);
+ hx('owner').textContent=name;hx('wins').textContent='通关 '+a.wins+' / 100';hx('stars').textContent='S 级 '+a.stars+' / 100';
+ hx('grid').hidden=!!careerTab;hx('stats').hidden=!careerTab;
+ for(const [i,k] of ['medals','personal'].entries())hx(k).setAttribute('aria-pressed',String(careerTab===i));
+ for(const item of hx('grid').children){
+  const i=+item.dataset.number;
+  item.dataset.state=i===a.tier?'wear':i<a.tier?'won':'locked';
+  item.setAttribute('aria-pressed',String(active===i));
+  item.lastElementChild.textContent=i===a.tier?'佩戴中':i<a.tier?'已获得':i===6?'百关 S 级':'通关 '+thresholds[i]+' 关';
+ }
+ hx('sync').textContent=syncStatus();
+ hx('sync').disabled=!Object.keys(queue).length&&!Object.keys(recoverable).length&&cloudState!=='暂未连接';
+ hx('jump').textContent=careerTab?'查看单关榜 ›':a.wins>a.stars?'查找未获 S 关卡 ›':'查看纪录 ›';
+ if(!careerTab)return;
+ const k=recordMode+'-'+id2(recordStage),r=personal[k]||{};
+ const c=profile()[recordMode==='solo'?'cleared':'coopCleared']?.[recordStage];
+ const score=Math.max(c?.score??-1,confirmed[k]??-1,r.score??-1);
+ const time=Math.min(r.seconds||Infinity,c?.bestTime||Infinity),g=aces.has(k)?'S':r.grade;
+ hx('stage').value=String(recordStage);hx('prev').disabled=recordStage<=1;hx('next').disabled=recordStage>=100;
+ for(const m of ['solo','duo'])hx(m).setAttribute('aria-pressed',String(m===recordMode));
+ const values=hx('values');values.replaceChildren();
+ for(const [label,value] of [['通关最高分',score>=0?num(score):null],['最佳评级',g],['最快通关',Number.isFinite(time)?time.toFixed(1)+' 秒':null],
+ ['最高连击',r.combo],['最多拦截',r.intercepts],['最多冲刺反击',r.parries]]){
+  const cell=node('div');cell.append(node('strong',value??'—'),node('small',label));values.append(cell)
+ }
+ const feats=[r.clean?'无伤飞行':'',r.defense?'完美防守':''].filter(Boolean);
+ hx('analysis').textContent=score<0?'本模式尚未通关 · 通关后记录最佳表现':g==='S'?'已获 S 级'+(feats.length?' · '+feats.join(' · '):' · 挑战更快通关'):(g?'冲击 S 级':'暂无评级')+' · 结算时满甲、基地至少 4 点';
+}
 // Only the original queue is automatic. The optional fallback cross-checks
 // old score, result, mode and final frame locally. No replay or device ID is sent.
-function localFallback(){
+function localFallback(restoreGrades=false){
  const found={};
  if(!existing||!name)return found;
  try{
@@ -142,7 +472,10 @@ function localFallback(){
    if(!x||(!win&&r.result!=='lost')||!['solo','ai_duo'].includes(x.mode)||!Number.isInteger(x.level)||x.level<1||x.level>100)continue;
    const k=keyOf({won:win,mode:x.mode==='solo'?'solo':'duo',level:x.level});
    const fileScore=win?save[x.mode==='solo'?'cleared':'coopCleared']?.[x.level]?.score:save.failed?.[x.level];
-   if(!validEntry([k,x.score])||fileScore!==x.score||x.score<=10000||r.frames?.at(-1)?.s!==x.score||x.score<=Math.max(confirmed[k]??-1,queue[k]??-1))continue;
+   if(!validEntry([k,x.score])||fileScore!==x.score||r.frames?.at(-1)?.s!==x.score)continue;
+   const gradeMissing=win&&validMark([x.hp,x.base])&&!aces.has(k)&&!marks[k];
+   if(queue[k]!=null&&queue[k]>=x.score||!gradeMissing&&x.score<=(confirmed[k]??-1))continue;
+   if(restoreGrades&&win&&validMark([x.hp,x.base]))marks[k]=[x.hp,x.base];
    found[k]=x.score;
   }
  }catch{}
@@ -152,8 +485,8 @@ let recoverable={};
 function recover(){
  const items=localFallback(),n=Object.keys(items).length;
  if(!n){recoverable={};updateStatus();return}
- if(!confirm('本机有 '+n+' 项超过一万分的旧成绩，已核对关卡、模式和回放。确认是你用当前身份打出的成绩？将以「'+name+'」补传，云端只保留较高分。'))return;
- Object.assign(queue,items);Object.keys(items).forEach(m=>backlog.add(m));
+ if(!confirm('本机有 '+n+' 项待核对的旧成绩，已核对关卡、模式和回放。确认是你用当前身份打出的成绩？将以「'+name+'」补传，云端只保留较高分。'))return;
+ localFallback(true);put("marks303",JSON.stringify(marks));Object.assign(queue,items);Object.keys(items).forEach(m=>backlog.add(m));
  recoverable={};persist();attempts=0;void flush();
 }
 function target(me,rows,single=false){
@@ -171,7 +504,7 @@ function target(me,rows,single=false){
  return '距第 '+next.rank+' 名还差 '+num(next.score-me.score)+' 分';
 }
 function clearResult(){
- current=null;el('skyRankDelta')?.remove();
+ current=null;el('skyRankDelta')?.remove();el('hcResult')?.remove();
 }
 function report(x,msg,data){
  if(!x||x!==current)return;
@@ -189,6 +522,12 @@ function report(x,msg,data){
  const row=node('div',null,'sr-change');
  row.append(node('span','百关总榜'),node('b',(old!=null&&me.rank!==old?'第 '+old+' → '+me.rank:'第 '+me.rank)+' 名'));
  if(result)row.append(node('em',result));
+ const rising=old!=null&&old>me.rank;
+ box.classList.toggle('hc-climb',rising);
+ if(rising){
+  row.firstElementChild.textContent='总榜';
+  if(result.startsWith('▲'))row.lastElementChild.textContent='超越 '+(old-me.rank)+' 人';
+ }
  box.append(row,node('small',target(me,data.nearby)));
 }
 function updateStatus(){
@@ -219,16 +558,19 @@ async function flush(){
    const batch=Object.fromEntries((one?[x.key]:keys.slice(0,24)).map(k=>[k,queue[k]]));
    for(const [k,v] of Object.entries(batch))seen.add(k+':'+v);
    if(one)x.sent=batch[x.key];
-   const d=await request('sync','overall',{nickname:name,items:batch,focus:one?x.key:null});
+   const proofs=Object.fromEntries(Object.keys(batch).filter(k=>marks[k]).map(k=>[k,marks[k]]));
+   const d=await request('sync','overall',{nickname:name,items:batch,focus:one?x.key:null,honors:true,marks:proofs});
    if(!d?.ok||!Array.isArray(d.accepted)||!Array.isArray(d.blocked))throw Error('missing confirmation');
    if(get('token')!==token)throw Error('changed identity');
+   if(!combine(d))throw Error('missing career');
    for(const [k,v] of Object.entries(batch)){
     if(d.accepted.includes(k)){
      changed=true;
      confirmed[k]=Math.max(confirmed[k]??-1,v);
      if(backlog.delete(k)){savedCount++;if(d.improved?.includes(k))updatedCount++}
-     if(queue[k]===v)delete queue[k];
-     if(one&&x===current){x.acked=true;report(x,'已同步 · 排名待刷新',d)}
+     if(queue[k]===v&&!marks[k])delete queue[k];
+     if(marks[k])retry=true;
+     if(one&&x===current&&!marks[k]){x.acked=true;report(x,'已同步 · 排名待刷新',d)}
      else if(current&&!current.acked&&current.key===k&&current.score<=v&&queue[k]==null){
       current.acked=true;report(current,'已合并本关最高分 · 查看全服榜');
      }
@@ -247,7 +589,8 @@ async function flush(){
    if(++attempts<=5)schedule(offline?Math.min(60000,4000*2**(attempts-1)):3400);
   }else attempts=0;
   updateStatus();
-  if(changed&&dialog?.open)void load();
+  if(career?.open)paintCareer();
+  if(changed&&dialog?.open){recoverable=localFallback();void load()}
  }
 }
 function recordResult(info){
@@ -255,6 +598,7 @@ function recordResult(info){
  const k=keyOf(info),score=Math.round(info.score);
  if(!validEntry([k,score]))return;
  current={key:k,won:info.won!==false,score};
+ takeRecord(info,current);
  queue[k]=Math.max(queue[k]??-1,score);
  const saved=persist();
  current.durable=saved;report(current,saved?'百关总榜 · 正在确认成绩':'存储不可用 · 正在尝试上传');
@@ -292,16 +636,19 @@ function makeDialog(){
  q('next').onclick=()=>{offset+=50;void load()};
  q('close').onclick=()=>closeModal(d);q('recover').onclick=recover;
  q('around').onclick=()=>{near=!near;offset=0;void load()};
- q('refresh').onclick=()=>void load();
+ q('refresh').onclick=()=>{void load();void reconcile()};
  q('retry').onclick=()=>{attempts=0;void flush()};
  d.addEventListener('close',()=>{seq++});
 }
 function row(r,progress){
  const line=node('div',null,'sr-row'+(r.is_me?' sr-me':''));
  if([1,2,3].includes(r.rank))line.dataset.place=r.rank;
- const nick=node('span',r.nickname+(r.is_me?'（我）':''));
+ const nick=node('span',r.nickname);
  nick.title=r.nickname;
- line.append(node('b',id2(r.rank)),nick);
+ const n=tier(r.wins??0,r.stars??0),pilot=node('div',null,'hc-pilot');
+ const words=node('div');words.append(nick,node('small',(r.is_me?'我 · ':'')+titles[n]));
+ pilot.append(crest(n),words);pilot.style.setProperty('--tint',metal[n]);
+ line.append(node('b',id2(r.rank)),pilot);
  if(progress)line.append(node('em',r.cleared+' 关'));
  line.append(node('strong',num(r.score)));
  return line;
@@ -325,7 +672,7 @@ async function load(){
  personal.textContent='正在确认名次…';q('target').textContent='';
  q('status').textContent='正在读取全服榜单…';updateStatus();
  try{
-  const data=await request('list',m,{scope,offset});
+  const data=await request('list',m,{scope,offset,honors:true});
   if(id!==seq||!dialog?.open)return;
   if(!Array.isArray(data.rows)||!Array.isArray(data.nearby)||!Number.isInteger(data.total))throw Error('invalid board');
   const me=data.me;
@@ -344,6 +691,10 @@ async function load(){
   q('status').textContent=single?'仅计本模式通关最高分 · 同分先达成者优先':range+'通关数优先 · 每关取通关最高分，未过取挑战最高分';
   personal.replaceChildren(node('b',me?'第 '+num(me.rank)+' 名':'暂未上榜'));
   if(me)personal.append(node('span',(single?'':me.cleared+' 关 · ')+num(me.score)+' 分'));
+  if(me){
+   const n=tier(me.wins??0,me.stars??0);
+   if(n)personal.prepend(crest(n))
+  }
   q('target').textContent=!me&&chapter?'完成本章任意一局即可上榜':target(me,data.nearby,single);
  }catch{
   if(id!==seq||!dialog?.open)return;
@@ -363,14 +714,14 @@ function open(m=null,result=null){
 }
 function grade(armor,base){const rate=(armor/4+base/5)/2;return rate>=.9?"S":rate>=.75?"A":rate>=.55?"B":"C"}
 function init(options){
- cfg=options;updateName();
+ cfg=options;updateName();setupHonor();
  el('skyRankName').onclick=()=>editName(!name);
  el('skyRankOpen').onclick=()=>open();
  if(!name)editName(true);else void flush();
 }
-const resume=()=>{if(name&&(Object.keys(queue).length||renameDirty)){attempts=0;void flush()}};
+const resume=()=>{if(name&&(Object.keys(queue).length||renameDirty)){attempts=0;void flush()}else if(cloudState!=='已确认')void reconcile()};
 window.addEventListener("online",resume);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
 const recordWin=x=>recordResult({...x,won:true});
-window.SkyRank={init,recordWin,recordResult,clearResult,finishStage:()=>open(),finishCampaign:x=>open('overall',x),settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(identity?.open||dialog?.open),grade};
+window.SkyRank={init,publicTier,showRoom,refreshHonor,recordWin,recordResult,clearResult,finishStage:()=>open(),finishCampaign:x=>open('overall',x),settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(identity?.open||dialog?.open||career?.open),grade};
 })();
