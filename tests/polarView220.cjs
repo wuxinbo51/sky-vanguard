@@ -30,7 +30,7 @@ function hooks(){
    if(frame%5===0)think();
    step(1/30,false);frame++
   }
-  const geometry=()=>JSON.stringify([time,base,p,ally,kills,spawned,walls,turrets,foes,missionObjects,shots,loot,powerItems,polar.snapshot(),polar.encodeOps()]);
+  const geometry=()=>JSON.stringify([time,base,p,ally,kills,spawned,walls,turrets,foes,missionObjects,shots,loot,powerItems,polar.snapshot(),polar.encodeOps(),polar.trialState()]);
   const saved=geometry();hud();draw();
   if(salute&&state==='win'){
    clearTimeout(wrapTimer);drawSalute(salute.start+ending*1000/30);ending++
@@ -39,7 +39,7 @@ function hooks(){
   return {state,frame,time,kills,N,h:p.hp,b:baseMin(),events:evs,stamps:[...stamps]}
  }
 }
-const html=src.replace('function loop(t){',()=>';'+nav+';function autopilot(){'+pilot+';('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
+const html=src.replace('function loop(t){',()=>';'+nav+';const policy="read";function autopilot(){'+pilot+';('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
  .replace('reset();cloudInit();audioLabel();','reset();cloudEnabled=false;audioLabel();')
  .replace(/<script src="sky-rank\.js[^>]+><\/script>/,'');
 const mobile=file.includes('mobile-offline');
@@ -64,7 +64,7 @@ const clips=process.env.POLAR_MOVIE;
   }
   await begin(21);await p.waitForFunction(()=>warmed());await p.waitForTimeout(130);
   const seen=new Set();
-  for(const [n,ai,seed,at,dur] of JSON.parse(clips||'[[21,0,61,1.8],[22,0,61,58.5],[23,0,61,1.2],[24,0,61,1.51],[25,0,61,121.5],[26,0,61,6.1],[27,0,61,29.0],[28,0,61,17],[29,0,61,1.86],[30,0,63,100.4],[30,0,63,115.3],[30,0,63,131.1],[30,0,63,135.4]]')){
+  for(const [n,ai,seed,at,dur] of JSON.parse(clips||'[[21,0,61,1.8],[22,0,61,58.5],[23,0,61,1.2],[24,0,61,1.51],[25,0,61,23.3],[25,0,61,121.5],[25,0,61,130.7],[26,0,61,0.3],[26,0,61,6.1],[27,0,61,29.0],[28,0,61,17],[29,0,61,1.86],[30,0,63,100.4],[30,0,63,115.3],[30,0,63,131.1],[30,0,63,135.4]]')){
    await begin(n,!!ai,seed);
    let s=await draw(Math.round(at*30));assert.equal(s.state,'play',JSON.stringify({n,...s}));assert(s.stamps.length>=4);
    if(clips){

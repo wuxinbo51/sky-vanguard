@@ -1,10 +1,8 @@
-// Chapter 3 fixed-seed pilots. Arguments: file, stages, seeds, placeholder, decision interval (frames), solo|ai.
+// Chapter 3 fixed-seed pilots. Arguments: file, stages, seeds, read|hold|hunt, decision interval (frames), solo|ai.
 const fs=require('node:fs'),path=require('node:path');
 const read=n=>fs.readFileSync(path.join(__dirname,n+'.cjs'),'utf8');
 const chapter=read('chapter150'),file=process.argv[2]||'campaign.html',source=fs.readFileSync(file,'utf8');
-// chase reproduces the prior release. read anticipates visible cues. dry
-// skips manual plane heals. rest / rest-read only heal during wave breaks.
-// loose rounds aim to 30 degrees with short gaps in fire. skip ignores the gate.
+// hold suppresses only the active pilot's ice-band dash. All other inputs use the same policy.
 const nav=source.slice(source.indexOf('function routeToFire('),source.indexOf('function steerEnemy('))
  .replace('function routeToFire(e,target)','function headTo(e,target,rad)')
  .replace(/if\(dist>=\(isBase\(target\).*?\{end=i;break\}/,'if(dist<=rad){end=i;break}');
@@ -24,7 +22,7 @@ function battle(n,ai,seed){
   assert(Number.isFinite(p.x+p.y+base.hp+p.hp+time));
  }
  traceEvent=orig;
- console.log(JSON.stringify({n,seed,ai,damage:events.damage||0,heal:events.heal||0,basehits:events.base_damage||0,time:+time.toFixed(1),kills,N,state,hp:p.hp,b:baseMin(),tasks:missionObjects.filter(o=>o.done).length,why,stamps,px:Math.round(p.x),py:Math.round(p.y)}))
+ console.log(JSON.stringify({n,seed,ai,damage:events.damage||0,heal:events.heal||0,basehits:events.base_damage||0,time:+time.toFixed(1),kills,N,state,mark:polar.trialState()[0],hp:p.hp,b:baseMin(),tasks:missionObjects.filter(o=>o.done).length,why,stamps,px:Math.round(p.x),py:Math.round(p.y)}))
 }
 function autopilot(){
  let planAt=0,route=[],target,stuck=0,prior,stamp=0;
@@ -56,7 +54,16 @@ function autopilot(){
   }else if(d(p,base)>160)dest={x:base.x-54,y:base.y-45};
   if(dest){
    joy=[Math.cos(angle(p,dest))*.92,Math.sin(angle(p,dest))*.92];
-   if(!p.dash&&!p.boost&&!p.alt&&Math.abs(iceLine()-p.y)<38&&time>=(p.iceCD||0)&&foes.length&&(!site||d(site,p)>105))dash()
+   if(policy!=='hold'&&!p.dash&&!p.boost&&!p.alt&&Math.abs(iceLine()-p.y)<38&&time>=(p.iceCD||0)&&foes.length&&(!site||d(site,p)>105))dash()
+  }
+  // Optional practiced route. Read only visible targets and warning circles.
+  if(policy==='hunt'){
+   if(level===24&&destroy&&!foes.some(e=>d(site,e)<390)&&kills<N&&time<175)fire=false;
+   if(level===29&&enemy&&!site&&!polar.achieved()&&time<155){
+    const gap=d(p,enemy);
+    if(!strike&&strikeNext-time<1.25&&gap<230&&!enemy.lock){joy=[Math.cos(angle(p,enemy)),Math.sin(angle(p,enemy))];if(gap<135)fire=false}
+    if(strike&&d(enemy,strike)<92)fire=false
+   }
   }
   stuck=dest&&prior&&d(prior,p)<3?stuck+time-stamp:0;stamp=time;prior={x:p.x,y:p.y}
  }

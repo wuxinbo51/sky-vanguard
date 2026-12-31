@@ -121,7 +121,7 @@ for(const hz of [30,60,120]){
  assert(clearShot({x:cx,y:cy},{x:ex,y:ey}));
  p.x=cx;p.y=cy;const bank=score;
  for(let i=0;i<5*hz&&e.fold;i++){time+=1/hz;polar.tick()}
- assert.equal(score,bank+300);assert.equal(e.aceRecover,2.65);assert.equal(p.hp,4);
+ assert.equal(score,bank+300+350);assert(polar.achieved());assert.equal(e.aceRecover,2.65);assert.equal(p.hp,4);
  time=e.followAt+.01;polar.tick();assert.equal(e.fold[8],2);
  const r=e.fold;p.x=(r[0]+r[2])/2;p.y=(r[1]+r[3])/2;
  for(let i=0;i<5*hz&&e.fold;i++){time+=1/hz;polar.tick()}
@@ -152,6 +152,107 @@ for(const hz of [30,60,120])for(const dodge of [true,false]){
  assert.equal(p.hp,dodge?4:3);assert(frost.aceRecover>1);
 }
 console.log('PASS chains, radar pulse, linked blasts and replication, rescue bonus, escort raid, repair, lure and fracture evasion');
+// Rescue tickets are consumed by order of return. The pilot chosen for each
+// ticket determines the sortie. Delayed rescues can still be completed.
+for(const order of [[0,1,2],[0,2,1],[1,2,0],[1,0,2],[2,0,1],[2,1,0]]){
+ loadTactics(26);
+ for(const [idx,j] of order.entries()){
+  kills=spawned=[0,20,45][idx];
+  const box=missionObjects[j];
+  assert.equal(missionObjects.filter(taskReady).length,3-idx);
+  Object.assign(p,{x:box.x,y:box.y});advanceTasks(.016);
+  assert.equal(cargo,box);
+  time+=idx===0?polar.expressLimit(box)-.03:idx===1?2.4:6;
+  p.rapid=0;base.hp=3;Object.assign(p,{x:base.x+58,y:base.y});
+  advanceTasks(.016);assert(!cargo&&box.done);
+  assert.equal(polar.encodeOps()[2],j+1);
+  assert.equal(base.hp,idx===0?4:3);
+  assert.equal(p.rapid>0,idx<2);
+  assert(!missionObjects.some(taskReady));
+ }
+ assert(objectiveDone());
+}
+loadTactics(26,'host');walls=[];spawn(468);foes[0].y=170;
+missionObjects[2].pickupAt=time-2;finishTask(missionObjects[2]);
+Object.assign(foes[0],{special:'M',lock:{at:time+1},frozen:0});
+time+=.21;polar.tick();assert(!foes[0].lock&&foes[0].frozen>0);
+const crewMsg=JSON.parse(JSON.stringify(compactFrame(link,linkSnapshot())));
+link=mock('guest');link.connected=true;applyLinkSnapshot(link,crewMsg);
+assert.equal(polar.encodeOps()[2],3);assert(!missionObjects.some(taskReady));
+kills=20;assert.equal(missionObjects.filter(taskReady).length,2);
+loadTactics(26);walls=[];spawn(468);
+Object.assign(foes[0],{y:161,shield:3,shell:time+2});
+finishTask(missionObjects[1]);time+=.21;polar.tick();
+assert(!foes[0].shell&&!foes[0].shield);
+loadTactics(26);finishTask(missionObjects[0]);
+const inbound={team:'enemy',x:base.x,y:base.y-132,vx:0,vy:164,life:1,alt:0};
+shots.push(inbound);time+=.21;polar.tick();assert.equal(inbound.life,0);
+time+=10;inbound.life=1;polar.tick();assert.equal(inbound.life,1);
+console.log('PASS 6 rescue orders, 3 support roles, timed returns, role expiry and guest handoff');
+
+// V0.22.3: independent warning and skill medal regression checks.
+function incoming23(mode='solo'){
+ loadTactics(23,mode);kills=10;spawned=12;assert(spawn(144));assert(polar.incoming);
+}
+function hunter25(mode='solo'){
+ loadTactics(25,mode);
+ missionObjects.forEach(o=>o.done=true);kills=spawned=N-1;spawn(468);
+ const boss=foes[0];boss.acePhase=2;boss.hp=21;boss.y=108;p.x=468;p.y=205;
+ polar.trap(boss);assert(polar.closing);return boss
+}
+for(const hz of [30,60,120]){
+ for(const action of ['move','fly','hit','dash']){
+  const boss=hunter25();if(action==='move')p.y+=65;if(action==='fly')p.alt=1;
+  for(let j=0;j<hz*4&&polar.closing;j++){
+   time+=1/hz;
+   if(action==='dash'&&j===hz*2)polar.pulse(p);
+   polar.tick()
+  }
+  assert(!polar.closing);assert.equal(p.hp,action==='hit'?3:4);assert(boss.aceRecover>0);
+  assert.equal(polar.achieved(),action==='dash')
+ }
+ for(const how of ['dash','shot','shield','hit','pair']){
+  incoming23();base.shield=how==='shield'?5:0;
+  const old=base.hp,[x]=polar.trialState()[1];
+  if(how==='dash')polar.pulse(p);
+  if(how==='pair'){finishTask(missionObjects[0]);finishTask(missionObjects[1])}
+  if(how==='shot'){
+   const b={team:'player',x,y:47,r:3};
+   assert(!polar.hitLance({...b,team:'enemy'},x,43));
+   for(let k=0;k<3;k++)assert(polar.hitLance(b,x,42));
+  }
+  for(let j=0;j<4*hz;j++){time+=1/hz;polar.tick()}
+  assert(!polar.incoming);assert.equal(base.hp,old-(how==='hit'?1:0))
+ }
+}
+for(const setup of [hunter25,incoming23]){
+ setup('host');
+ const msg=JSON.parse(JSON.stringify(compactFrame(link,linkSnapshot()))),trial=polar.trialState();
+ link=mock('guest');link.connected=true;applyLinkSnapshot(link,msg);
+ assert.deepEqual(polar.trialState(),trial);
+ polar.readTrial([2,[1,2],null]);assert.deepEqual(polar.trialState(),trial)
+}
+loadTactics(24);
+for(const core of missionObjects.slice(0,2)){
+ walls=[];foes=[];spawn(144);Object.assign(foes[0],{x:core.x+63,y:core.y,hp:8,shield:0});
+ finishTask(core);time+=1;polar.tick()
+}
+assert(polar.achieved());
+loadTactics(29);for(let j=0;j<3;j++){
+ foes=[];spawn(468);foes[0].y=120;foes[0].hp=10;
+ const before=score;polar.lure({x:468,y:120});
+ assert.equal(score-before,j===1?350:0)
+}
+assert(polar.achieved());assert(!progress.medals?.[29]?.includes('借火专家'));
+awardMedals(false);assert(!progress.medals?.[29]?.includes('借火专家'));
+awardMedals(true);awardMedals(true);
+assert.equal(progress.medals[29].filter(t=>t==='借火专家').length,1);
+debrief('pause');assert.equal($('rZone').dataset.feat,'polar');
+state='win';debrief('win');assert(!$('rReplay').hidden);assert($('rZone').textContent.includes('借火专家'));
+resultReadyAt=0;delete $('overlay').dataset.wrap;$('rReplay').onclick();assert.equal(level,29);
+assert.equal(state,'play');assert(!polar.achieved());assert.equal(kills,0);
+console.log('PASS timed pincer, escape, lance counters, synced alerts, chained furnace hits, unique medal storage and instant rematch');
+
 for(const n of [1,20,31,100]){loadTactics(n);assert(!polar.active)}
 console.log('PASS freeze, counter, relay, battery, ice blast, rescue, escort, twin shields, radar, two bosses and heart outcomes');
 `;
