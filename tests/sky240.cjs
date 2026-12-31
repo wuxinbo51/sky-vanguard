@@ -131,18 +131,32 @@ async function test(){
  // locations and that each paint hook adds filled geometry.
  const sea=typeof tide!=='undefined'&&!!tide.submarine;
  const cityLights=typeof neon!=='undefined'&&!!neon.art;
+ const summit=typeof zenith!=='undefined'&&!!zenith.art;
  const painted={};
  const custom=sea?[[tide,'submarine'],[tide.art,'wings'],[tide.art,'heart']]:[];
  if(cityLights)custom.push([neon.art,'wings'],[neon.art,'heart']);
+ if(summit)custom.push([zenith.art,'wings'],[zenith.art,'heart']);
  for(const [owner,key] of custom){
   const paint=owner[key];
   owner[key]=function(ctx,o){
    if(key==='submarine')assert(targets().includes(o));
-   else if(key==='heart')assert(foes.includes(o)&&o.ace&&o.r===21);
-   const fill=ctx.fill;let drawn=0;
+   else if(key==='heart')assert(foes.includes(o)&&o.ace&&o.r===(summit&&owner===zenith.art?22:21));
+   // Six clipped wing sprites and the armored hull replace path fills
+   // on the final guardian. Its sealed heart also uses the atlas.
+   const sovereign=summit&&owner===zenith.art&&level===100&&sky24.hero();
+   const fill=ctx.fill,sprite=ctx.drawImage;let drawn=0,sprites=0;
+   if(sovereign)ctx.drawImage=function(...args){sprites++;return sprite.apply(this,args)};
    ctx.fill=function(...args){drawn++;return fill.apply(this,args)};
    try{return paint.apply(this,arguments)}
-   finally{ctx.fill=fill;assert(drawn>=2,key+' has no geometry');painted[key]=level}
+   finally{
+    ctx.fill=fill;
+    if(sovereign){
+     ctx.drawImage=sprite;
+     assert.equal(sprites,key==='wings'?7:1,'sovereign '+key+' sprite count');
+     if(key==='heart')assert(drawn>=1,'core outline missing')
+    }else assert(drawn>=2,key+' has no geometry at '+level);
+    painted[key]=level
+   }
   }
  }
 
@@ -206,14 +220,18 @@ async function test(){
        assert(snap.walls.includes(family)||snap.walls.includes('props188.webp'),n+' missing wall art '+snap.walls);
      }
    }
-   if(heroLevels.includes(n)||sea&&n===55||cityLights&&(n===65||n===70)){
+   if(heroLevels.includes(n)||summit&&n===95||sea&&n===55||cityLights&&(n===65||n===70)){
      reset();clearTouch();kills=spawned=N-1;missionObjects.forEach(o=>o.done=true);assert(spawn(468));
      for(let i=0;i<105;i++)step(1/60,false);
      assert(foes.some(e=>e.ace),'no boss '+n);
      draw();
      const after=window.probe(window.lastLayer),id=heroLevels.indexOf(n);
      const heroes=after.subjects.filter(d=>d.name==='boss.webp');
-     if(sea&&(n===55||n===60)||cityLights&&(n===65||n===70)){
+     if(summit&&(n===95||n===100)){
+        assert.equal(painted.wings,n,'no wings '+n);assert.equal(painted.heart,n,'no reactor '+n);
+        if(updated&&n===100)assert(heroes.length===8&&heroes.every(d=>d.rect[0]===423&&d.rect[1]===423),'wrong sovereign art');
+        else assert(!heroes.length,'unexpected atlas '+n)
+     }else if(sea&&(n===55||n===60)||cityLights&&(n===65||n===70)){
         assert.equal(painted.wings,n,'no boss at '+n);assert.equal(painted.heart,n,'no core at '+n);
         if(n===60&&updated)assert(heroes.length>=1&&heroes.every(d=>d.rect[0]===3&&d.rect[1]===423),'incorrect manta sprite');
         else assert(!heroes.length,'unexpected sprite for custom boss '+n)

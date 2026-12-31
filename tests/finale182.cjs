@@ -22,8 +22,8 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   if(goals){
    assert(salute&&salute.won&&salute.shot);assert.equal(salute.shot[0],145);
    assert.equal(salute.shot[4],-1.1);assert.equal(salute.crowned,n%5===0);
-   assert.equal(salute.limit,n===60||n===70||n===80||n===90?3100:n%5===0?2700:2100);
-   assert.equal(salute.lead,n===40?915:n===45?640:n===50?825:n===55?685:n===65?800:n===75?830:n===80?1120:n===85?890:n===90?1260:n===60||n===70?1280:n%5===0?390:195);
+   assert.equal(salute.limit,n===100?3700:n===60||n===70||n===80||n===90?3100:n%5===0?2700:2100);
+   assert.equal(salute.lead,n===95?960:n===100?1450:n===40?915:n===45?640:n===50?825:n===55?685:n===65?800:n===75?830:n===80?1120:n===85?890:n===90?1260:n===60||n===70?1280:n%5===0?390:195);
    assert.equal(resultReadyAt,salute.start+salute.limit);
   }
  }
@@ -56,8 +56,9 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   if(n===5)assert.equal(salute.outcome,'铁翼 · 首领击破');
   if(n===75||n===80)assert.equal(salute.outcome,(n===75?'磁轨巨钳':'万机时枢')+' · 首领击破');
   if(n===85||n===90)assert.equal(salute.outcome,(n===85?'环刃猎手':'月蚀星君')+' · 首领击破');
-  if(n===100)assert(salute.outcome.includes('全境通关'));
-  if([5,10,20,35,40,45,50,55,60,65,70,75,80,85,90,100].includes(n))checkPaint()
+  if(n===95)assert.equal(salute.outcome,'曙光使者 · 首领击破');
+  if(n===100)assert.equal(salute.outcome,'击败苍穹之主 · 全境通关');
+  if([5,10,20,35,40,45,50,55,60,65,70,75,80,85,90,95,100].includes(n))checkPaint()
  }
  console.log('Last-enemy victory, all 20 boss triggers, timers, rendering and unchanged score OK');
  for(const n of [6,8,47,59]){
@@ -65,7 +66,7 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
   escortArrived=true;for(const o of missionObjects)o.done=true;checkWin();
   assert.equal(state,'win');assert(!salute.shot&&!salute.crowned&&salute.lead===0)
  }
- for(const n of [5,40,45,50,55,60,65,70,75,80,85,90]){
+ for(const n of [5,40,45,50,55,60,65,70,75,80,85,90,95,100]){
  last(n);salute.quiet=true;draw();
  for(const [w,h] of [[640,360],[852,393],[956,440],[1024,768]]){
   el.clientWidth=w;el.clientHeight=h;sample(0);
@@ -74,7 +75,7 @@ sound=musicOn=cloudEnabled=false;level=1;state='play';reset();worldArt.begin();
  }
  }
  console.log('Delayed capture/escort, static crest, resize and reduced motion OK');
- for(const n of [1,5,35,40,45,50,55,60,65,70,75,80,85,90]){
+ for(const n of [1,5,35,40,45,50,55,60,65,70,75,80,85,90,95,100]){
   last(n,true);const shot=copy(salute.shot),snapshot=copy(compactFrame(link,linkSnapshot()));
   assert.deepStrictEqual(copy(snapshot.finalHit),shot);
   for(const hit of [shot,undefined,[145,97,0,78,0],[-10,10,0,1,0]]){

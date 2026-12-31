@@ -58,7 +58,8 @@ if(typeof forge==='undefined')assert($('tidePrize').hidden);
 else{
  assert.equal($('tidePrize').dataset.forge,'1');assert(!$('tidePrize').dataset.neon);
  launch(70);debrief('win');assert(!$('tidePrize').dataset.forge);assert.equal($('tidePrize').dataset.neon,'1');
- launch(typeof orbit==='undefined'?81:91);debrief('win');assert($('tidePrize').hidden)
+ launch(91);debrief('win');assert.equal($('tidePrize').dataset.zenith,'1');assert(!$('tidePrize').hidden);
+ launch(10);debrief('win');assert($('tidePrize').hidden)
 }
 console.log('PASS ten stones, unique crown reveal, no score changes, reset and chapter isolation');
 `;
