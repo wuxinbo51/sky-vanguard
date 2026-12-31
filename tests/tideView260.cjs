@@ -28,6 +28,10 @@ function hooks(){
   while(goal!=='start'&&state==='play'&&frame<stop){
    const v=tide.boss.view(),s=[v.mode,v.start,0,0,0,0,0,0,0,v.stage];s[25]=v.extra;
    if(Array.isArray(goal)&&s[0]===goal[0]&&s[9]===goal[1]&&(goal.length<4||s[25]===goal[3])&&time>=s[1]+goal[2])break;
+   if(typeof goal==='string'&&goal!=='end'){
+    const c=tide.reef.crossing(),h=tide.snapshot()[6];
+    if(goal==='shark'&&h[1]>0||goal==='rescue'&&c?.kind===3||goal==='gate'&&c?.kind===2||goal==='eel'&&c?.kind===1)break
+   }
    if(frame%5===0)think();
    step(1/30,false);frame++
   }
@@ -59,7 +63,7 @@ const mobile=file.includes('mobile-offline');
   const draw=goal=>p.evaluate(g=>advance(g),goal);
   const levels=(process.env.TIDE_LEVELS||'51,52,53,54,55,56,57,58,59,60').split(',').map(Number);
   for(const n of levels){
-   const goals=n===55?[[3,1,0],[4,1,.39],[5,2,.11],[8,2,.19]]:n===60?[[6,1,1.77],[7,2,.11],[6,3,1.25,1],[7,3,.08,1],[8,3,.08]]:n===59?[725]:n===54?[24]:[56];
+   const goals=n===55?[[3,1,0],[4,1,.39],[5,2,.11],[8,2,.19]]:n===60?[[6,1,1.77],[7,2,.11],[6,3,1.25,1],[7,3,.08,1],[8,3,.08]]:n===59?[725,'rescue']:n===51?['eel']:n===52?['gate']:[24,'shark'];
    let pass=false;
    for(const seed of [61,72,77,83,138,120,211,541]){
     await start(n,seed);await p.waitForFunction(()=>warmed());await draw(0);

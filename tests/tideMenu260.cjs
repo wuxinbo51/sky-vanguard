@@ -8,16 +8,22 @@ window.mapsTest=(n,perfect)=>{
  level=n;link=null;coopMode=false;state='ready';clearDebrief();reset();clearTouch();
  progress.unlocked=61;progress.selected=n;
  for(let j=51;j<=60;j++){
-  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect?[tide.mark(j)[0],tide.mastery(j)[0]]:[]
+  progress.cleared[j]={score:1,bestTime:1};progress.medals[j]=perfect===3?[tide.mark(j)[0],'深海蓝钻']:perfect?[tide.mark(j)[0],tide.mastery(j)[0],...(perfect===2?['深海蓝钻']:[])]:[]
  }
  $('overlay').style.display='grid';showHangar('maps');
 };
 window.pauseTest=(n,perfect)=>{
  level=n;link=null;coopMode=false;state='play';clearDebrief();reset();clearTouch();
  progress.unlocked=61;progress.selected=n;
- progress.medals[n]=perfect?[tide.mark(n)[0],tide.mastery(n)[0]]:[];
+ progress.medals[n]=perfect===3?[tide.mark(n)[0],'深海蓝钻']:perfect?[tide.mark(n)[0],tide.mastery(n)[0]]:[];
  pause();
- if(perfect){clearDebrief();state='play';finish(true)}
+ if(perfect){
+  clearDebrief();state='play';
+  if(perfect===2){
+   const a=tide.snapshot();a[1]=tide.mark(n)[1];a[2]=tide.mastery(n)[2];a[6][0]=tide.diamond(n)[1];tide.read(a)
+  }
+  finish(true);closeSalute()
+ }
 };
 function loop(t){return;`)
 .replace('reset();cloudInit();audioLabel();','reset();cloudEnabled=false;audioLabel();').replace(/<script src="sky-rank\.js[^>]+><\/script>/,'');
@@ -30,7 +36,7 @@ function loop(t){return;`)
  await p.emulateMedia({reducedMotion:motion});
  for(const dim of [[936,432],[393,852],[700,343]]){
   await p.setViewportSize({width:dim[0],height:dim[1]});await p.waitForTimeout(470);
-  for(const kind of ['maps','pause'])for(const perfect of [false,true])for(let n=51;n<=60;n++){
+  for(const kind of ['maps','pause'])for(const perfect of [false,true,2,3])for(let n=51;n<=60;n++){
    const rects=await p.evaluate(({kind,perfect,n})=>{
     window[kind+'Test'](n,perfect);
     const ids=kind==='maps'?['s21desc','s21campaignProgress']:['s21rZone','s21rMission'];
@@ -43,9 +49,17 @@ function loop(t){return;`)
      return [x.id,x.textContent,x.offsetWidth,x.scrollWidth,box.width,box.height,text.width,text.height]
     })
    },{kind,perfect,n});
-   if(kind==='maps'&&perfect)assert(rects[1][1].includes('精通 10/10'),JSON.stringify(rects));
+   if(kind==='maps'&&perfect&&perfect!==3)assert(rects[1][1].includes('精通 10/10'),JSON.stringify(rects));
+   if(perfect===3&&kind==='maps'){
+    assert(rects[0][1].includes('精通 · ')&&!rects[0][1].includes('蓝钻'),JSON.stringify(rects));
+    assert(rects[1][1].includes('◆ 10/10'))
+   }
+   if(perfect===2){
+    assert(rects[0][1].includes('蓝钻'),JSON.stringify(rects));
+    if(kind==='maps')assert(rects[1][1].includes('◆ 10/10'))
+   }
    for(const r of rects)if(!r[2]||r[2]<r[3]-1||r[4]+1<r[6]||r[5]+1<r[7])assert.fail('Overflow '+JSON.stringify({dim,kind,perfect,n,r}));
-   if(n===55&&dim[0]===936&&(!perfect||kind==='maps')){
+   if(n===55&&dim[0]===936){
     await p.waitForTimeout(100);
     await shot(p,'tide-menu-'+kind+perfect)
    }
