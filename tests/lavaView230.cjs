@@ -1,0 +1,91 @@
+// SKY_SHOTS=/tmp/caldera CHROMIUM_PATH=/tmp/chromium node tests/lavaView230.cjs campaign.html
+// Optional LAVA_LEVELS=35,40 LAVA_SEEDS=61,63 LAVA_AI=1. No synthetic phase or HP changes.
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require('playwright'),{file,load,shot}=require('./android189.cjs');
+const {pilotSource}=require('./lavaFlights230.cjs'),src=fs.readFileSync(file,'utf8');
+function hooks(){
+ sound=musicOn=cloudEnabled=false;
+ let think,frame,events=[],regions=new Set(),phase=0,warning=-1,phaseAt=0;
+ const send=traceEvent,original=CanvasRenderingContext2D.prototype.drawImage;
+ traceEvent=(k,data)=>{
+  if(/phase|^lava|^caldera|^forge|^cart|^escort|^cargo/.test(k))events.push([k,+time.toFixed(2)]);
+  if(k==='lava_warning')warning=time;
+  send(k,data)
+ };
+ CanvasRenderingContext2D.prototype.drawImage=function(img,...args){
+  if(img.src?.includes('caldera230.webp'))regions.add(args.slice(0,4).join());
+  return original.call(this,img,...args)
+ };
+ window.stage=([n,ai,seed])=>{
+  let rng=seed;Math.random=()=>((rng=(Math.imul(rng,1664525)+1013904223)>>>0)/4294967296);
+  clearDebrief();state='play';level=n;link=null;coopMode=ai;reset();clearTouch();
+  $('overlay').style.display='none';modeUI();think=autopilot('read');phaseAt=phase=frame=0;warning=-1;events=[];regions.clear();
+  return window.advance('start')
+ };
+ window.warmed=()=>!!lava.ready&&!!worldArt.active;
+ window.advance=goal=>{
+  const stop=frame+(typeof goal==='number'?goal:10800);
+  while(goal!=='start'&&state==='play'&&frame<stop){
+   if(goal==='mid'&&(kills>=N*.45||time>=45))break;
+   if(typeof goal==='string'&&goal.startsWith('boss')&&phase>=Number(goal.slice(4))){
+    // Let the boss settle into its first telegraph, without modifying the clock.
+    if(warning>=phaseAt-.001&&time-warning>=.36||time-phaseAt>2.1)break
+   }
+   if(frame%5===0)think();
+   step(1/30,false);frame++;
+   const ace=foes.find(e=>e.ace);
+   if(ace&&(ace.acePhase||1)>phase){phase=ace.acePhase||1;phaseAt=time}
+  }
+  const geometry=()=>JSON.stringify([time,base,p,ally,kills,spawned,walls,turrets,foes,missionObjects,shots,loot,powerItems,lava.snapshot(),typeof lavaAce==='undefined'?null:lavaAce.snapshot?.()]);
+  const before=geometry();hud();draw();
+  if(before!==geometry())throw Error('draw changed simulation on '+level);
+  return {state,frame,time,kills,N,phase,h:p.hp,b:baseMin(),boss:bossStage(),active:!!lava.active,events:events.slice(-6),regions:[...regions]}
+ }
+}
+const html=src.replace('function loop(t){',()=>';'+pilotSource(src)+';('+hooks.toString()+')();function loop(t){if(state!=="ready")return;')
+ .replace('reset();cloudInit();audioLabel();','reset();cloudEnabled=false;audioLabel();')
+ .replace(/<script src="sky-rank\.js[^>]+><\/script>/,'');
+const mobile=file.includes('mobile-offline');
+const levels=(process.env.LAVA_LEVELS||'31,32,33,34,35,36,37,38,39,40').split(',').map(Number);
+const seeds=(process.env.LAVA_SEEDS||'61,63,65,70,85,88').split(',').map(Number);
+(async()=>{
+ const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-accelerated-2d-canvas']});
+ try{
+  const {p,close}=await load(browser,mobile?'portrait':'appleApp',file,{html,init:()=>{}});
+  p.on('pageerror',e=>console.error(e.message));
+  await p.waitForFunction(()=>!!window.stage);
+  if(!mobile)await p.setViewportSize({width:1056,height:488});
+  await p.waitForTimeout(500);
+  const start=(n,seed=61)=>p.evaluate(args=>stage(args),[n,process.env.LAVA_AI==='1',seed]);
+  const draw=goal=>p.evaluate(goal=>advance(goal),goal);
+  const resources=()=>p.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('caldera230.webp')).length);
+  assert.equal(await resources(),0,'chapter atlas on menu');
+  assert.equal((await start(30)).active,false);
+  assert.equal(await resources(),0,'chapter atlas on prior chapter');
+  assert((await start(31)).active);await p.waitForFunction(()=>warmed());await p.waitForTimeout(180);
+  assert(await resources()>0,'missing atlas request');
+  const seen=new Set();
+  for(const n of levels){
+   let complete=false;
+   for(const seed of seeds){
+    const first=await start(n,seed);assert(first.active);
+    const goals=[['open',38],['mid','mid']];
+    if(first.boss)goals.push(['boss1','boss1'],['boss2','boss2']);
+    if(n===40)goals.push(['boss3','boss3']);
+    let ok=true;
+    for(const [label,goal] of goals){
+     const s=await draw(goal);
+     console.log(n,seed,label,s.frame,s.kills,s.state,s.phase,s.regions.length,JSON.stringify(s.events));
+     if(s.state!=='play'||label.startsWith('boss')&&s.phase!==+label.slice(4)){ok=false;break}
+     assert(s.regions.length>0,'No atlas artwork was drawn for stage '+n+' at '+label);
+     s.regions.forEach(r=>seen.add(r));
+     await shot(p,'lava-'+n+'-'+label);
+    }
+    if(ok){complete=true;break}
+   }
+   assert(complete,'No seed reached all requested frames in '+n)
+  }
+  const prior=await start(30);assert.equal(prior.active,false);assert.equal(prior.regions.length,0);
+  await close();console.log('PASS',file,levels.length,'stages, lazy loading, chapter exit and simulation geometry.',seen.size,'direct atlas regions')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e.stack);process.exitCode=1});
