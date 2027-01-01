@@ -250,6 +250,38 @@ async function pair(file,{push=true,miss=false,latency=900,ice=1200,pool=false,m
   h("$('linkStart').onclick()");assert.equal(h("state"),'play');h('linkTick(performance.now())');await advance(90);
   assert.equal(g('state'),'play');g('linkTick(performance.now())');await advance(90);
   assert(h("link.inputSeq>0"));assert.equal(h("link.wallAck"),h("link.wallRev"));
+  if(h('typeof requestSync==="function"')){
+   if(!noIce){
+    const lastIn=h('link.inputSeq'),lastSnap=g('link.lastSnapshotSeq');
+    for(const f of [h,g]){
+     f("handleLinkControl(link,{type:'resync',round:link.round-1})");
+     assert(!f('link.safeUntil>performance.now()'));
+     f("link.normal=link.fast;link.fast={bufferedAmount:0,readyState:'open',send(){}}");
+    }
+    await advance(390);h("linkTick(performance.now())");g("linkTick(performance.now())");await advance(160);
+    assert(h('link.safeUntil>performance.now()&&link.inputSeq')>lastIn);
+    assert(g('link.safeUntil>performance.now()&&link.lastSnapshotSeq')>lastSnap);
+    assert(h('!link.waiting')&&g('!link.waiting'));
+    for(const f of [h,g])f('link.fast=link.normal');
+    await advance(1900);
+    for(const f of [h,g]){
+     assert(f('streamFor(link,true)===link.fast'));
+     assert(f('link.fast.bufferedAmount=13000;streamFor(link,true)===link.channel'));
+     f('link.fast.bufferedAmount=0');
+    }
+    console.log('PASS fast path silent loss, reliable catch-up, normal path restored, backpressure');
+   }else{
+    const old=routes.slice(),last=g('link.lastSnapshotSeq');
+    // Browser reports OPEN while the old sockets silently lose every packet.
+    for(const socket of old)socket.send=()=>{};
+    await advance(2000);for(const f of [h,g])f('linkTick(performance.now())');
+    assert(await advance(2800,()=>routes[0]!==old[0]&&routes[1]!==old[1]&&[h,g].every(f=>f("link.channel.readyState==='open'"))));
+    await advance(200);
+    assert(g('link.lastSnapshotSeq')>last);
+    assert(h("!link.waiting")&&g("!link.waiting"));
+    console.log('PASS stalled bridge recovered while playing');
+   }
+  }
   g("exitBattle()");await advance(120);
   assert.equal(h("state"),'ready');assert.match(h("$('notice').textContent"),/主动退出/);
   assert.equal(h("recording?.reason||''").includes('通道异常'),false);

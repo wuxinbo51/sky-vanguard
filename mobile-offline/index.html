@@ -1679,6 +1679,154 @@ html[data-sky-android] #s21androidFull[data-copy="1"]:before{
 #sky21 #momentScreen .momentHead{justify-self:stretch;text-align:left;max-width:78%;line-height:1.3;min-height:2.1em;align-content:center;text-wrap:balance}
 #sky21 #momentScreen canvas{max-height:72cqh}
 
+</style><style>
+/* Flight desk. Same logical landscape and safe side margins as the hangar. */
+#skyOps[hidden],#opGain[hidden],#sky21 #s21overlay #opDaily{display:none!important}
+#sky21 #s21overlay[data-home=flight] #opDaily{
+ display:flex!important;position:absolute;z-index:3;align-items:center;justify-content:center;gap:.28em;top:68.8%;transform:translate(-50%,-50%);
+ left:42.8%;width:12.6%;height:min(6cqw,12.2cqh);font:700 min(1.68cqw,3.52cqh)/1.24 var(--serif);
+ border:1px solid #d8b475;border-radius:.22em;box-shadow:0 .12em .5em #0008,inset 0 0 .4em #ffdd7336;
+ background:linear-gradient(106deg,#052344fa,#214965fa 62%,#09223d);padding:0;margin:0;color:#fff1c5;white-space:nowrap;letter-spacing:.03em;text-shadow:0 .12em .24em #000}
+#opDaily small{display:block;font:600 .79em/1.26 system-ui;color:#ffdb83;letter-spacing:.28em}
+#opDaily .opStar{font:400 1.85em/.9 Georgia;color:#ffe7a8;text-shadow:0 0 .3em #f6a635}
+#opDaily .opSeal{width:26%;transform:scale(1.32)}
+#sky21 #s21overlay[data-home=flight] #opDaily[data-done=true]{border-color:#85efe0;background:linear-gradient(110deg,#062b34,#1a665d,#082638)}
+#sky21 #s21overlay #opDaily:active{filter:brightness(1.32)}
+#skyPort #fpBody #fpCareer{position:absolute;top:6%;right:0;z-index:3;padding:.58em .66em;color:#ffe2a1;font:700 .82em/1.2 var(--serif);border:1px solid #efc57c97;background:linear-gradient(110deg,#102434b3,#24465cea);clip-path:var(--trim)}
+#sky21 #s21debrief #opGain{white-space:nowrap;text-align:center;color:#c9ebff;font:600 min(1.65cqw,3.52cqh)/1.35 system-ui;letter-spacing:.02em}
+#sky21 #s21debrief #opGain.opEarned{color:#ffe39a;text-shadow:0 .1em .2em #11283b,0 0 .6em #e599315e}
+#skyOps{
+ position:absolute;inset:0;isolation:isolate;container-type:size;z-index:36;overflow:hidden;
+ --oSide:max(6.7cqw,var(--sky-clear,0px));--oFont:min(2cqw,4.3cqh);--oSmall:min(1.59cqw,3.45cqh);
+ --oLine:linear-gradient(to right,transparent,#e6c28090 20%,#ffedc5cc 51%,#d5b87a90 80%,transparent);
+ --oCut:polygon(.48em 0,100% 0,100% calc(100% - .48em),calc(100% - .48em) 100%,0 100%,0 .48em);
+ --oCream:#ffe29e;--oText:#c7dfed;--oTeal:#8affec;
+ background:#071a32;color:var(--oText);text-shadow:0 .1em .2em #031629}
+#skyOps:before,#skyOps:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none}
+#skyOps:before{background:linear-gradient(90deg,#03264133 18%,#031932db 53%,#07192cf7),linear-gradient(transparent 35%,#081e39e8),url(../art-v112/chart201.webp) center/cover}
+#skyOps:after{background:radial-gradient(ellipse 60% 100% at 15% 0%,#4585b455,transparent),linear-gradient(transparent 94%,#00132695)}
+#skyOps[data-section="1"]:before{background:linear-gradient(90deg,#061f3500 12%,#0920366b 35%,#03192ff5 54%,#06162cff),linear-gradient(#041932af,transparent 53%,#031123dc 80%),url(../art-v112/atrium201.webp) left center/100% 100%}
+#skyOps[data-section="2"]:after{background:radial-gradient(ellipse 38% 78% at 24% 41%,#bf803945,#1033534d 48%,transparent)}
+#skyOps button{appearance:none;border-radius:0;border:0;padding:0;margin:0;font:inherit;letter-spacing:inherit;background:none;color:inherit;cursor:pointer;white-space:nowrap;min-width:0;min-height:0;text-shadow:inherit;touch-action:manipulation;outline-offset:-3px}
+#skyOps button:active:enabled{filter:brightness(1.35)}
+#skyOps button:disabled{cursor:default}
+#skyOps :is(h2,p,em,b,small,strong){margin:0;padding:0;font-style:normal;line-height:1.3}
+#skyOps p,#skyOps small{font:500 var(--oSmall)/1.4 system-ui}
+#skyOps h2{font:800 min(3.65cqw,7.9cqh)/1.24 var(--serif);letter-spacing:.1em;color:#fff4d5}
+#opHeader{position:absolute;inset:0 0 auto;height:13%;padding:0 var(--oSide);display:grid;align-items:stretch;grid-template-columns:20% 60% 20%;font:700 var(--oFont)/1.26 var(--serif);color:#f6e7c6;background:linear-gradient(180deg,#061324,#0c2840de);text-shadow:0 .1em .18em #04172b;box-shadow:0 .1em 1em #04121c72}
+#opHeader:after,.opBar:after,#skyOps .opWeek:before{content:"";position:absolute;inset:auto 0 0;height:1px;background:var(--oLine);pointer-events:none}
+#opHeader>div{display:flex;justify-content:center}
+#skyOps #opBack{text-align:left}
+#skyOps #opStatus{align-self:center;text-align:right;font-size:.76em;color:#aac6df;white-space:nowrap}
+#opHeader [data-op-tab]{width:33.33%;font-size:1.09em;letter-spacing:.1em;position:relative;color:#bdd1e3}
+#opHeader [aria-pressed=true]{color:#ffe2a2;background:linear-gradient(to top,#da962434,transparent 90%)}
+#opHeader [aria-pressed=true]:after{content:'';position:absolute;inset:auto 9% 0;height:3px;background:var(--oLine);box-shadow:0 -1px .7em #ffcd6855}
+#opPage{position:absolute;inset:15% var(--oSide) 4%;font:600 var(--oFont)/1.3 var(--serif)}
+#opPage section{position:absolute;inset:0 auto 0 0;width:44%;text-align:center;box-sizing:border-box}
+#opPage .opPlan,#opPage .opLog,#opPage .opCases{inset:0 0 0 auto;width:52%;display:grid;align-items:center;text-align:left}
+#opPage .opPlan{grid-template-rows:14% 18.2% 18.2% 18.2% 13% 18.4%}
+#opPage .opBar{display:flex;align-items:center;justify-content:space-between;position:relative;height:100%;color:#fff1cd;letter-spacing:.08em}
+.opBar strong{font-size:1.26em}
+#skyOps .opBar span{font:500 min(2.7cqw,5.8cqh)/1 system-ui;color:#51708a;letter-spacing:.28em}
+#skyOps .opBar span .lit{color:#ffda7e;text-shadow:0 0 .42em #ffbd45af}
+#skyOps .opOrder{display:grid;grid-template-columns:16% 58% 26%;align-items:center;height:87%;border:1px solid #9ab9c63a;background:linear-gradient(110deg,#24425b99,#09234180);text-align:left;clip-path:var(--oCut)}
+#skyOps :is(.opOrder,.opRail button,.opCollection button)[aria-pressed=true]{
+ background:linear-gradient(105deg,#99672772,#254269b4 51%,#63512d61);border:1px solid #f4cc79;box-shadow:inset .25em 0 #edbc64,inset 0 0 1em #ffdf8224;color:#ffeac2}
+#skyOps .opOrder i{font:500 1.39em Georgia;text-align:center;color:#ffdb92}
+#skyOps .opOrder span{display:grid;gap:.17em}
+#skyOps .opOrder span small{margin-left:1em;letter-spacing:.03em;color:#c4d9eb}
+#skyOps .opOrder em{font:500 var(--oSmall)/1.27 system-ui;color:#cbe5f3}
+#skyOps .opOrder>small{color:#ffdc90;text-align:right;padding-right:.84em}
+#skyOps .opOrder[data-done=true] :is(i,small:last-child){color:var(--oTeal)}
+#skyOps .opInfo{text-align:center;letter-spacing:.02em;color:#aec8de}
+#skyOps .opLaunch,#skyOps .opWear{display:grid;grid-template-columns:39% 57%;gap:4%;align-items:stretch;height:84%;font-size:1.12em}
+#skyOps .opLaunch button,#skyOps .opWear button,#skyOps #opPin{color:#ffdf9c;border:1px solid #cfab73;background:linear-gradient(125deg,#102a43,#224560);clip-path:var(--oCut);letter-spacing:.08em}
+#skyOps :is(.opLaunch,.opWear) button.opGold,#skyOps #opPin{font-weight:800;color:#331f0a;text-shadow:0 1px 1px #fff9e0;background:linear-gradient(120deg,#da9747,#ffe9ad 25%,#fff6da 48%,#fdda94 77%,#d4974b);box-shadow:inset 0 0 0 .14em #ffe2a768;border-color:#f7cc7b}
+#skyOps .opSky{display:grid;grid-template-rows:47% 8% 13% 10% 15% 7%;align-items:center;justify-items:center}
+.opOrb,.opGlobe{position:absolute;top:3%;height:41%;aspect-ratio:1;left:50%;transform:translateX(-50%);pointer-events:none}
+.opOrb{background:url(../art-v112/orbs200.webp) 0 0/500% 200% no-repeat;filter:drop-shadow(0 0 1.2em #2eaffc90)}
+.opGlobe{border:1px solid #ffdb9885;box-shadow:inset 0 0 1em #ffeda033;width:75%;height:23%;top:14%;border-radius:100%;transform:translateX(-50%) rotate(-19deg);mask-image:linear-gradient(175deg,black 7%,transparent 24% 49%,black 63%)}
+.opGlobe:after{content:'';position:absolute;left:78%;bottom:6%;width:.44em;aspect-ratio:1;border-radius:50%;background:#fffbe6;box-shadow:0 0 .5em .15em #ffcb64}
+#skyOps .opWorld{grid-row:2;color:#ffdb99;font-size:.95em;letter-spacing:.17em}
+#skyOps .opSky h2{font-size:1.72em;white-space:nowrap}
+#skyOps .opSky p{grid-row:4;padding:0 .4em;text-wrap:balance}
+#skyOps .opWeek{grid-row:5;display:flex;justify-content:space-between;width:94%;position:relative;margin-top:1%;padding:.59em .5em .18em}
+#skyOps .opWeek:before{top:0}
+#skyOps .opWeek span{display:grid;gap:.2em;font:600 var(--oSmall)/1.1 system-ui;color:#9bb9d1}
+#skyOps .opWeek .today{color:#fff4d4}
+#skyOps .opWeek .perfect b{color:#ffdd83;text-shadow:0 0 .4em #ffdc55}
+#skyOps .opWeek b{line-height:.88}
+#skyOps .opSky>small{grid-row:6;font-size:.74em;color:#b6d1e6}
+#skyOps .opModel{height:70%;text-align:left;display:grid;grid-template-rows:12% 20% 48% 20%;align-items:center}
+.opSub{letter-spacing:.16em;font-size:.78em;color:#ffdfa0}
+.opJet{display:block;background:url(../art-v112/rewards310.webp) no-repeat 0 0/400% 400%;aspect-ratio:5/3;filter:drop-shadow(0 .4em .25em #04142bb0)}
+#skyOps .opModel .opJet{justify-self:center;width:min(31cqw,60cqh);margin-top:-2.1cqh;transform:rotate(-5deg);pointer-events:none;z-index:-1}
+#skyOps .opModel .opJet canvas{width:100%;height:100%;display:block}
+#skyOps .opWear{font-size:.94em;width:96%;grid-template-columns:46% 50%}
+#skyOps .opWear #opEquip:disabled{background:linear-gradient(110deg,#193249,#2b5066);color:#ffe7b9;box-shadow:none;text-shadow:inherit}
+#skyOps .opLog{height:72%;grid-template-rows:14% 5% 39% 18% 12% 12%}
+#skyOps .opLevel,#skyOps .opRecord{display:flex;justify-content:space-between;align-items:center;gap:.5em;color:var(--oCream)}
+#skyOps .opLevel strong{font-size:1.27em;letter-spacing:.14em}
+#skyOps .opLevel small{color:#c2deeb;font-size:.77em}
+#skyOps .opLineBar{height:max(3px,.87cqh);border-radius:4px;background:#52749466;overflow:hidden}
+#skyOps .opLineBar i{display:block;background:linear-gradient(90deg,#b2742b,#ffc356,#fff5bf);height:100%;box-shadow:0 0 .42em #ffa948}
+#skyOps .opNumbers{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;height:93%;background:linear-gradient(105deg,#16476c46,#17558d29);font:500 var(--oSmall)/1.18 system-ui;gap:1px;text-align:center}
+#skyOps .opNumbers span{display:flex;align-items:center;justify-content:center;gap:.58em;background:#10335266}
+#skyOps .opNumbers b{font:700 1.5em Georgia;color:#fff1cb}
+#skyOps .opRecord{height:100%;border-bottom:1px solid #ffdb7d4f;font-size:.9em}
+#skyOps .opRecord span{font:600 .98em system-ui}
+.opLine{display:grid;grid-template-columns:36% 23% 29% 12%;align-items:center;font:500 var(--oSmall)/1.25 system-ui;white-space:nowrap}
+#skyOps .opLine small{text-align:right;color:#8bede0}
+#skyOps .opLog p{grid-row:span 2;line-height:1.52;text-align:center;color:#c1d7e9}
+#skyOps .opRail{position:absolute;inset:auto 0 0;height:24.2%;display:grid;grid-template-columns:4% repeat(7,1fr) 4%;gap:.35em;align-items:stretch}
+#skyOps .opRail button{font-size:1.8em;color:#ffe4ad}
+#skyOps .opRail button:disabled{opacity:.3}
+#skyOps .opRail button[data-op-jet]{background:linear-gradient(#27496940,#06182cbd);border:1px solid #c4e5ff38;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08em;font-size:1em}
+#skyOps .opRail i{height:64%;max-width:100%}
+#skyOps .opRail small{font-size:.73em}
+#skyOps .opRail [data-locked=true] i,#skyOps .opCollection [data-locked=true] i{filter:grayscale(.86) opacity(.55)}
+#skyOps .opPrize{display:grid;grid-template-rows:53% 14% 10% 4% 19%;align-items:center;justify-items:center}
+#skyOps .opEmblem{position:relative;display:grid;place-items:center;aspect-ratio:1;height:97%;align-self:center}
+#skyOps .opEmblem:before,#skyOps .opEmblem:after{content:'';position:absolute;inset:2%;border-radius:50%;border:1px solid #fcdd918a;box-shadow:0 0 2em #fcaa4153,inset 0 0 1em #fcaa4153}
+#skyOps .opEmblem:after{inset:6%;border:1px dashed #f2ac537d}
+.opSeal{display:block;aspect-ratio:1;background:url(../art-v112/insignia320.webp) no-repeat 0 0/300% 200%;filter:drop-shadow(0 .2em .22em #0414278c)}
+#skyOps .opEmblem i{width:95%;z-index:2;filter:drop-shadow(0 .4em .35em #000a)}
+#skyOps .opPrize h2{font-size:1.7em}
+#skyOps .opPrize .opLineBar{width:75%}
+#skyOps #opPin{width:75%;height:76%;font-size:1.06em}
+#skyOps .opCases{grid-template-rows:14% 74% 12%}
+#skyOps .opCollection{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:1.6cqh 1.3cqw;height:93%}
+#skyOps .opCollection button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5cqh;border:1px solid #b0c5d649;background:linear-gradient(150deg,#28415a8f,#031e38b5);clip-path:var(--oCut)}
+#skyOps .opCollection b{font-size:.91em}
+#skyOps .opCollection small{font-size:.72em;color:#c5dbe9}
+#skyOps .opCollection i{height:56%}
+#skyOps .opFoot{text-align:center;border-top:1px solid #dabe8147;padding-top:1.3cqh;color:#efd8af;font-size:.93em}
+@media(prefers-reduced-motion:no-preference){
+ #skyOps .opEmblem i{animation:opRise .35s ease-out}
+ #skyOps .opOrb{animation:opSunrise .42s ease-out}
+ #skyOps .opLineBar i{animation:opFill .45s ease-out;transform-origin:left}
+ #skyOps .opOrder:active{transform:scale(.99)}
+ #opDaily .opStar{animation:opBeam 3.6s ease-in-out infinite}
+ @keyframes opBeam{50%{text-shadow:0 0 .25em #fff,0 0 .45em #fa0;transform:scale(1.12)}}
+ @keyframes opRise{from{opacity:.1;transform:translateY(8%) scale(.81)}to{opacity:1;transform:none}}
+ @keyframes opSunrise{from{opacity:.2;transform:translate(-50%,8%) scale(.9)}to{opacity:1;transform:translate(-50%,0)}}
+ @keyframes opFill{from{transform:scaleX(.2)}to{transform:none}}
+}
+#skyOps .opSky h2{grid-row:3}
+#skyOps .opOrb{border-radius:50%}
+#skyOps #opRules{height:125%;color:var(--oCream)}
+#skyOps .opLadder{display:flex;justify-content:space-between;align-self:stretch;text-align:center;margin:.24em 0}
+#skyOps .opLadder span{display:grid;align-items:center;width:19%;font:500 .76em/1.2 system-ui;background:#122c49;color:#b4c8dc}
+#skyOps .opLadder .reached{color:#ffe2a2;background:linear-gradient(#70583c,#16324e)}
+#skyOps .opLadder b{font:700 1.21em/1.2 var(--serif)}
+#skyOps .opLadder+p{grid-row:4/7;font-size:.8em}
+#sky21 #s21linkPanel .link-header #s21onlineCount[hidden]{display:none!important}
+#sky21 #s21linkPanel .link-header #s21linkPing:not([hidden]){display:inline-block;font-size:.9em}
+#sky21 #s21linkPanel[data-pair="1"] .link-notice{background:linear-gradient(90deg,#03172cea,#05182bc9 95%,transparent)}
+#sky21 #s21linkPanel[data-pair="1"] #s21linkStatus{padding:.28em .85em;font-size:.98em;color:#ffefc4}
+#sky21 #s21overlay[data-home=flight]{--opInset:max(0px,calc(var(--ui-side) - 7cqw))}
+#sky21 #s21overlay[data-home=flight] #nextWing{width:calc(79% - var(--opInset));font-size:min(calc(1.89cqw - var(--opInset)*.052),3.93cqh)}
+#sky21 #s21overlay[data-home=flight] #fleetNav{width:min(calc(43cqw - var(--opInset)),96cqh);font-size:min(calc(1.92cqw - var(--opInset)*.041),4.25cqh)}
 </style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg"><meta name="apple-mobile-web-app-title" content="苍穹行动"></head><body><div id="skyGlass"><div id="visibleViewport"><main id="sky21"><div class="hud flightstrip"><span id="s21levelHud">01</span><span class="gauge" title="装甲"><svg role="img" aria-label="装甲" viewBox="0 0 24 24"><path d="M12 1L22 5V12Q20 20 12 23Q4 20 2 12V5Z" fill="#6affce" stroke="#fff" stroke-width=".55"/><path d="M12 5V19Q18 15 18 8Z" fill="#12395c" opacity=".8"/></svg><b id="s21hp">4/4</b></span><span class="gauge" title="基地"><svg role="img" aria-label="基地" viewBox="0 0 24 24"><path d="M2 4H6V7H10V4H14V7H18V4H22V11L20 13V21H4V13L2 11Z" fill="#8adfff" stroke="#fff" stroke-width=".55"/><path d="M9 22V17A3 3 0 0 1 15 17V22Z" fill="#12395c" opacity=".8"/></svg><b id="s21base">5/5</b></span><span class="gauge" title="敌机"><svg role="img" aria-label="敌机" viewBox="0 0 24 24"><path d="M1 6L9 10L12 2L15 10L23 6L20 16L15 14L12 22L9 14L4 16Z" fill="#ff977d" stroke="#fff" stroke-width=".55"/><path d="M12 9L14 13L12 16L10 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21left">15</b></span><span class="gauge" title="能量"><svg role="img" aria-label="能量" viewBox="0 0 24 24"><path d="M13 1H21L14 10H20L6 23L10 14H4Z" fill="#ffe17d" stroke="#fff" stroke-width=".55"/><path d="M13 4H16L9 11Z" fill="#12395c" opacity=".8"/></svg><b id="s21energy">0</b></span><span id="s21alt">低空</span><span id="s21wave">波次 1/3</span><span id="s21objectiveHud"></span><span class="gauge" title="分数"><svg role="img" aria-label="分数" viewBox="0 0 24 24"><path d="M12 1L15 8L23 9L17 15L19 22L12 18L5 22L7 15L1 9L9 8Z" fill="#ffd673" stroke="#fff" stroke-width=".55"/><path d="M12 5L14 11L20 10L12 13Z" fill="#12395c" opacity=".8"/></svg><b id="s21score">0</b></span><button class="tool" id="s21sound" aria-label="声音" title="声音"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H7L12 5V19L7 15H3Z M16 9Q19 12 16 15 M19 6Q25 12 19 18"/><path class="alt-icon" fill="none" stroke="#92a4b4" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H7L12 5V19L7 15H3Z M16 9L22 15 M16 15L22 9"/></svg></button><button class="tool" id="s21full" aria-label="全屏" title="全屏"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15"/><path class="alt-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9H9V3M15 3V9H21M21 15H15V21M9 21V15H3"/></svg></button><button class="tool" id="s21pause" aria-label="暂停" title="暂停"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#ffdd83" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" d="M8 5V19 M16 5V19"/><path class="alt-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 4L20 12L6 20Z"/></svg></button><button class="tool" id="s21reportHud" aria-label="查看战斗记录" title="打开试玩记录"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#d3edff" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.8" d="M5 19V11 M12 19V4 M19 19V8"/></svg></button><button class="tool" id="s21exit" title="退出本局并返回大厅" type="button" aria-label="退出本局并返回关卡大厅"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="main-icon" fill="none" stroke="#ff987b" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4H4V20H11 M10 12H22 M17 7L22 12L17 17"/></svg></button><span id="s21allyHud" hidden>僚机 3/3</span><div id="s21bossPanel" hidden><div class="bossHead"><span>王牌 BOSS</span><span id="s21bossStatus">第1阶段</span><b id="s21bossValue">12/12</b></div><div class="bossTrack" id="s21bossTrack" role="progressbar" aria-label="BOSS装甲" aria-valuemin="0" aria-valuemax="12" aria-valuenow="12"><div id="s21bossFill"></div></div></div></div><div id="battleStage"><div id="s21upgrade" hidden><b>波间自动强化</b><div id="s21upgradeChoices"></div><small>自动装备 · 仅本关有效</small></div><canvas id="s21horizon" width="1404" height="648" aria-hidden="true"></canvas><div hidden id="s21crown"><b id="s21crownName"></b><i></i><span id="s21crownMode"></span></div><canvas id="s21canvas" width="936" height="432" tabindex="0"></canvas><canvas id="s21air" width="842" height="389" aria-hidden="true" hidden></canvas><div class="joy" id="s21joy"><div class="knob" id="s21knob"></div></div><div class="zone" id="s21zone"></div><button class="action fire instrument" data-cap="开火" id="s21fire">开火</button><button class="action dash instrument" data-cap="冲刺" id="s21dash"><span id="s21labeldash">冲刺</span><canvas class="skillRim" id="s21ringdash" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action height instrument" data-cap="飞越" id="s21height" aria-label="飞越，免费技能"><span id="s21labelheight">飞越 · 免费</span><canvas class="skillRim" id="s21ringheight" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action repair instrument" data-cap="修复基地" id="s21repair" aria-label="修复基地，消耗3点能量，恢复1点耐久"><span id="s21labelrepair">修复基地</span><span class="repairCost" aria-hidden="true"><svg viewBox="0 0 14 20"><path fill="currentColor" d="M7 0h7L9 8h5L1 20l4-9H0z"/></svg>3</span><canvas class="skillRim" id="s21ringrepair" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action turret instrument" data-cap="炮塔 4" id="s21turret"><span id="s21labelturret">炮塔 · 4</span><canvas class="skillRim" id="s21ringturret" aria-hidden="true" hidden width="160" height="160"></canvas></button><button class="action healPlane instrument" data-cap="回血 4" id="s21heal" aria-label="战机回血，消耗4点能量"><span id="s21labelheal">回血 · 4</span><canvas class="skillRim" id="s21ringheal" aria-hidden="true" hidden width="160" height="160"></canvas></button><section id="padEditor" role="dialog" aria-modal="true" aria-label="按键布局" hidden>
  <div class="padBox">
  <div class="padLine"><div class="padTitle">按键布局</div><button type="button" id="dragAimOption">滑动瞄准</button></div><div class="padLine"><span id="padName">开火</span><button id="padDown" aria-label="缩小按键">−</button><span id="padSize"></span><button id="padUp" aria-label="放大按键">+</button></div>
@@ -1694,7 +1842,7 @@ html[data-sky-android] #s21androidFull[data-copy="1"]:before{
   <header><i class="r-emblem"></i><div><small id="s21rKind"></small><h2 id="s21rTitle"></h2></div></header>
   <div class="r-mission" id="s21rLevel"></div><div class="r-stats"><b id="s21rGrade"></b><div><strong id="s21rScore"></strong><small id="s21rPoints">本局得分</small></div><div><strong id="s21rKills"></strong><small id="s21rEnemy">击落敌机</small></div><div id="s21rComboCell"><strong id="s21rCombo"></strong><small id="s21rComboLabel">最高连击</small></div></div>
   <div id="s21rMedals"></div>
-  <div id="s21rNext"></div>
+  <div id="s21rNext"></div><div id="opGain" hidden></div>
  </section>
  <nav><button id="s21rReplay">战斗回放</button><button id="s21rRank">全服榜</button><button id="s21rMore">更多 ···</button></nav>
 </section>
@@ -1712,9 +1860,13 @@ html[data-sky-android] #s21androidFull[data-copy="1"]:before{
  <div id="flightHint"></div>
  <button id="nextWing" type="button"></button>
 </div>
-<aside id="mapBrief" hidden></aside>
+<button id="opDaily" type="button">每日精选</button><aside id="mapBrief" hidden></aside>
 <nav id="fleetNav" aria-label="个人舰队"><button id="fleetHangar"><i></i>机库<small></small></button><button id="fleetDock"><i></i>母舰<small></small></button><button id="fleetChart"><i></i>星图<small></small></button></nav><div id="s21notice" role="status"></div>
-<div class="lobby-scroll"><small id="s21version" style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役</small><h2 id="s21title">基地保卫战</h2><div id="skyRankLobby"><button type="button" id="skyRankName">设置昵称</button><button type="button" id="skyRankOpen" aria-label="全服排行榜">排行榜</button></div><div id="campaignSelect"></div><button id="s21pick" type="button">确认选关 ›</button><aside class="sea-honor" id="s21tideMap" hidden></aside><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复基地 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p></div><div id="s21modeSelect" role="group" aria-label="选择模式并开始战斗"><div class="mode-heading">选择模式 · 点击开始游戏</div><button id="s21soloMode" type="button" class="mode-card solo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 2 20 12 30 22 27 27 20 23 19 28 13 28 12 23 5 27 2 22 12 12Z" fill="currentColor"/><path d="M16 7 13.5 17H18.5Z" fill="#10283a"/></svg><span><strong>单人出击</strong><small>开始游戏</small></span><span class="mode-go">›</span></button><button id="s21allyMode" type="button" class="mode-card duo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 54 32" width="45" height="27" aria-hidden="true"><path d="M15 2 19 12 28 22 25 27 19 23 18 28 12 28 11 23 5 27 2 22 11 12Z" fill="#def8ff"/><path d="M39 2 43 12 52 22 49 27 43 23 42 28 36 28 35 23 29 27 26 22 35 12Z" fill="#a7ffcd"/></svg><span><strong>双机协作</strong><small>AI 僚机助阵</small></span><span class="mode-go">›</span><span class="mode-recommend">推荐新手</span></button><button id="s21linkMode" type="button" class="mode-card duo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="10" r="5"/><path d="M3 27v-3c0-8 18-8 18 0v3M21 5a5 5 0 0 1 0 10m2 4q6 0 6 8"/></svg><span><strong>真人联机</strong><small>邀请好友组队</small></span><span class="mode-go">›</span></button></div><div class="lobby-actions" id="s21settingsList"><button class="gold" id="s21start">开始战斗</button><button id="s21campaignMenu" type="button">返回关卡大厅</button><button id="s21rank">原版</button><button id="s21prefsPads" class="prefsOnly" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="15.5" cy="14" r="3.6"/><circle cx="7" cy="8" r="1.5"/><circle cx="7" cy="14" r="1.5"/></svg>按键布局</button><button id="s21music">音乐：开</button><button id="s21audioTest">恢复声音并试听</button><button type="button" class="prefsOnly" id="s21mediaOutput" role="switch" aria-checked="false" hidden>静音时也播放</button><button type="button" class="prefsOnly" id="s21prefsCloud" role="switch" aria-checked="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H6a5 5 0 0 1-.2-10A7 7 0 0 1 19 10a4 4 0 0 1-1 8h-1M12 22V11m-4 4 4-4 4 4"/></svg>云端同步</button><button id="s21uploadLatest" type="button" hidden>上传本局到云端</button><button id="s21carry">存档迁移</button><button id="s21report">战斗回放</button><button id="s21refreshBuild" type="button">刷新版本</button></div><p id="s21buildStatus" role="status" hidden style="font-size:11px;margin:0;color:#ffdc92"></p><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">匿名战斗记录默认云同步，可关闭</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section hidden id="s21port" role="dialog" aria-label="存档迁移"><h2>存档迁移</h2><p role="status" id="s21portMsg"></p><input type="file" accept=".json,application/json" hidden id="s21portFile"><div><button id="s21exportSave">导出存档</button><button id="s21importSave">导入存档</button><button id="s21portExit">返回设置</button></div></section><section hidden id="skyPort" role="dialog" aria-modal="true" aria-label="个人舰队">
+<div class="lobby-scroll"><small id="s21version" style="color:#f1bd64;letter-spacing:3px">SKY VANGUARD / 战役</small><h2 id="s21title">基地保卫战</h2><div id="skyRankLobby"><button type="button" id="skyRankName">设置昵称</button><button type="button" id="skyRankOpen" aria-label="全服排行榜">排行榜</button></div><div id="campaignSelect"></div><button id="s21pick" type="button">确认选关 ›</button><aside class="sea-honor" id="s21tideMap" hidden></aside><div id="s21campaignProgress"></div><p id="s21desc">左侧拖动控制速度 · 右手按住开火<br>机头附近辅助瞄准 · 橙线预警 · 对射拦截<br>飞越穿墙并躲低空弹 · 冲刺脱险<br>三波不同战术 · 6秒内连续击落获得额外分数<br>3能量修复基地 · 4能量回血或部署炮塔<br>优先消灭橙色锁定基地的敌机</p></div><div id="s21modeSelect" role="group" aria-label="选择模式并开始战斗"><div class="mode-heading">选择模式 · 点击开始游戏</div><button id="s21soloMode" type="button" class="mode-card solo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 32 32" width="27" height="27" aria-hidden="true"><path d="M16 2 20 12 30 22 27 27 20 23 19 28 13 28 12 23 5 27 2 22 12 12Z" fill="currentColor"/><path d="M16 7 13.5 17H18.5Z" fill="#10283a"/></svg><span><strong>单人出击</strong><small>开始游戏</small></span><span class="mode-go">›</span></button><button id="s21allyMode" type="button" class="mode-card duo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 54 32" width="45" height="27" aria-hidden="true"><path d="M15 2 19 12 28 22 25 27 19 23 18 28 12 28 11 23 5 27 2 22 11 12Z" fill="#def8ff"/><path d="M39 2 43 12 52 22 49 27 43 23 42 28 36 28 35 23 29 27 26 22 35 12Z" fill="#a7ffcd"/></svg><span><strong>双机协作</strong><small>AI 僚机助阵</small></span><span class="mode-go">›</span><span class="mode-recommend">推荐新手</span></button><button id="s21linkMode" type="button" class="mode-card duo"><i class="insignia" aria-hidden="true"></i><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="10" r="5"/><path d="M3 27v-3c0-8 18-8 18 0v3M21 5a5 5 0 0 1 0 10m2 4q6 0 6 8"/></svg><span><strong>真人联机</strong><small>邀请好友组队</small></span><span class="mode-go">›</span></button></div><div class="lobby-actions" id="s21settingsList"><button class="gold" id="s21start">开始战斗</button><button id="s21campaignMenu" type="button">返回关卡大厅</button><button id="s21rank">原版</button><button id="s21prefsPads" class="prefsOnly" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="18" rx="4"/><circle cx="15.5" cy="14" r="3.6"/><circle cx="7" cy="8" r="1.5"/><circle cx="7" cy="14" r="1.5"/></svg>按键布局</button><button id="s21music">音乐：开</button><button id="s21audioTest">恢复声音并试听</button><button type="button" class="prefsOnly" id="s21mediaOutput" role="switch" aria-checked="false" hidden>静音时也播放</button><button type="button" class="prefsOnly" id="s21prefsCloud" role="switch" aria-checked="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 18H6a5 5 0 0 1-.2-10A7 7 0 0 1 19 10a4 4 0 0 1-1 8h-1M12 22V11m-4 4 4-4 4 4"/></svg>云端同步</button><button id="s21uploadLatest" type="button" hidden>上传本局到云端</button><button id="s21carry">存档迁移</button><button id="s21report">战斗回放</button><button id="s21refreshBuild" type="button">刷新版本</button></div><p id="s21buildStatus" role="status" hidden style="font-size:11px;margin:0;color:#ffdc92"></p><p style="font-size:11px;margin:7px 0 0;color:#b8d9e9" id="s21cloudStatus">匿名战斗记录默认云同步，可关闭</p><button id="s21cloudOff" hidden style="font-size:10px;padding:3px 6px">关闭云同步</button></div></div><section hidden id="s21port" role="dialog" aria-label="存档迁移"><h2>存档迁移</h2><p role="status" id="s21portMsg"></p><input type="file" accept=".json,application/json" hidden id="s21portFile"><div><button id="s21exportSave">导出存档</button><button id="s21importSave">导入存档</button><button id="s21portExit">返回设置</button></div></section><section hidden id="skyOps" role="dialog" aria-label="飞行中心" aria-modal="true">
+ <header id="opHeader"><button id="opBack">‹ 返回大厅</button><div><button data-op-tab="0">每日精选</button><button data-op-tab="1">战机履历</button><button data-op-tab="2">收藏荣誉</button></div><small id="opStatus"></small></header>
+ <div id="opPage"></div>
+</section>
+<section hidden id="skyPort" role="dialog" aria-modal="true" aria-label="个人舰队">
  <header><button id="fpBack">‹ 返回大厅</button><nav aria-label="舰队导航">
   <button id="fpTab0">战机机库</button><button id="fpTab1">空中母舰</button><button id="fpTab2">星际地图</button>
  </nav><b id="fpStat"></b></header>
@@ -2316,7 +2468,7 @@ function say(s){
  note=s;noteT=2
 }function rect(x,y,r,w){if(x+r<=w.x||x-r>=w.x+T||y+r<=w.y||y-r>=w.y+T)return false;let a=clamp(x,w.x,w.x+T),b=clamp(y,w.y,w.y+T);return (x-a)**2+(y-b)**2<r*r}
 /* Local-only diagnostic recorder; no network requests, names or device identifiers. */
-const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.31.0';
+const TRACE_KEY='sky-vanguard.playtest.v1',TRACE_VERSION='0.32.0';
 $('version').textContent='SKY VANGUARD / 战役 V'+TRACE_VERSION;
 let recording=null,traceHistory=[],traceNext=0,traceSaveAt=0,traceInterval=.2,traceSerial=0,traceIndex=0,traceView=null,tracePlaying=false,traceLast=0,traceClock=0;
 try{const v=JSON.parse(localStorage.getItem(TRACE_KEY)||'[]');if(Array.isArray(v))traceHistory=v.filter(r=>r&&r.schema===1&&Array.isArray(r.frames)&&r.frames.length).slice(0,15)}catch{}
@@ -2521,7 +2673,7 @@ function traceDraw(){
  }
  if(f.vents)for(const [x,y,r] of f.vents){dot(x,y,r,'#ff693432');ctx.strokeStyle='#ff9365';ctx.stroke()}
  if(!worldArt.preview(ctx,11,f.b[0],f.b[1],55))dot(f.b[0],f.b[1],23,'#68d6d9');ctx.fillStyle='#eaffff';ctx.font='bold 15px system-ui';ctx.textAlign='center';ctx.fillText('基地 '+f.b[2]+'/5',f.b[0],f.b[1]-30);
- if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0','0.21.1','0.21.2','0.21.3','0.21.4','0.22.0','0.22.1','0.22.2','0.22.3','0.23.0','0.23.1','0.23.2','0.23.3','0.24.0','0.25.0','0.25.1','0.26.0','0.26.1','0.26.2','0.27.0','0.27.1','0.28.0','0.29.0','0.29.1','0.30.0','0.30.1','0.30.2','0.30.3','0.30.4','0.30.5','0.31.0'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of f.goals||MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
+ if(r.summary.level>=6&&!(['0.19.0','0.19.1','0.19.2','0.19.3','0.19.4','0.19.5','0.20.0','0.20.1','0.20.2','0.21.0','0.21.1','0.21.2','0.21.3','0.21.4','0.22.0','0.22.1','0.22.2','0.22.3','0.23.0','0.23.1','0.23.2','0.23.3','0.24.0','0.25.0','0.25.1','0.26.0','0.26.1','0.26.2','0.27.0','0.27.1','0.28.0','0.29.0','0.29.1','0.30.0','0.30.1','0.30.2','0.30.3','0.30.4','0.30.5','0.31.0','0.32.0'].includes(r.version)&&r.summary.mode!=='real_duo'&&r.summary.level>=11&&r.summary.level<=20)){const lv=r.summary.level,events=r.events.filter(e=>e.t<=f.t),completed=events.filter(e=>['beacon_capture','cargo_deliver','generator_destroy','waypoint','sky_ring'].includes(e.type));for(const [x,y] of f.goals||MISSION_POINTS[lv]||LEVELS[lv-1]?.tasks?.map(o=>[o.x,o.y])||[]){const done=completed.some(e=>e.p?.[0]===x&&e.p?.[1]===y);if(!done||lv!==7){ctx.strokeStyle=done?'#8dffd0':'#ffc97d';ctx.beginPath();ctx.arc(x,y,lv===6||lv===10?38:18,0,Math.PI*2);ctx.stroke();dot(x,y,7,done?'#8dffd0':'#ffc97d')}}if(lv===8||LEVELS[lv-1]?.mods?.includes("e")){ctx.setLineDash([6,6]);ctx.strokeStyle='#b6f5d1';ctx.beginPath();ctx.moveTo(468,72);ctx.lineTo(f.b[0],f.b[1]);ctx.stroke();ctx.setLineDash([]);dot(468,72,9,'#9df8c4');}}
  for(const [x,y,v] of f.l)dot(x,y,7+v,'#9effb3');
  for(const [x,y] of f.u)dot(x,y,11,'#a4e9ff');
  const aircraft=(x,y,a,col,id=0)=>{if(worldArt.preview(ctx,id,x,y,40,a+Math.PI/2))return;ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.beginPath();ctx.moveTo(19,0);ctx.lineTo(-13,-14);ctx.lineTo(-7,0);ctx.lineTo(-13,14);ctx.closePath();ctx.fillStyle=col;ctx.fill();ctx.restore()};
@@ -23905,7 +24057,7 @@ function debrief(kind,reason=''){
  $('campaignMenu').textContent='‹　返回大厅';
  if(!duo)$('start').textContent=paused?'继续战斗':!won?'↻  重试本关':final?'返回选关':'进入第 '+(level+1)+' 关';
  $('start').setAttribute('aria-label',$('start').textContent);
- fleetUI?.settle(won,paused);
+ fleetUI?.settle(won,paused);fleetUI?.ops.settle(won,paused);
 }
 $('rReplay').onclick=()=>{
  if(state==='win'&&!link){start(true);return}
@@ -23992,7 +24144,7 @@ $('gear').onclick=()=>showHangar('prefs');
 $('route').onclick=()=>showHangar('maps');
 $('homeBack').onclick=()=>showHangar('flight');
 function campaignMenu(){
- leaveOnlineLobby();if(link){closeLink();level=progress.selected;coopMode=false;}
+ fleetUI?.ops.leave();leaveOnlineLobby();if(link){closeLink();level=progress.selected;coopMode=false;}
  setLinkPanel(false);$('soloMode').disabled=false;$('allyMode').disabled=false;
  if(state==='play')pause();
  if(recording?.result==='playing'){try{traceFinish('abandoned','返回关卡选择')}catch(e){console.warn('Lobby recording:',e)}}
@@ -24282,11 +24434,11 @@ instrument('dash',catchHint?'吸弹':'冲刺',p.dash,3.5);
   $('repair').setAttribute('aria-label',stormFree()?'免费修复基地':'修复基地，消耗3点能量，恢复1点耐久')
  }
  instrument('heal',stormFree()?'免费回血':flightTactics.yieldNow()===1?'回血 +1':urgentHeal?'回血 +2':'回血 4');
- $('dash').style.opacity=p.dash>0?'.65':''}function start(retryStage=false){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.peerSnap=0;link.ackAt=null;link.waiting=false;link.guestStats=null;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;beginLinkClock(link);}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'&&retryStage!==true){if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();window.SkyAndroid?.enter();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true,.09);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';setPauseControl(false);clearTouch();c.focus({preventScroll:true});say(zenith.active||orbit.active||forge.active||neon.active?mission().name+' · '+missionHint():jade.run?jade.hint():level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));if(jade.run)jade.beginWave(0);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
+ $('dash').style.opacity=p.dash>0?'.65':''}function start(retryStage=false){if((state==='win'||state==='lost')&&(resultLocked()||$('overlay').dataset.wrap))return;if(link?.role==='guest')return;if(link?.role==='host'){if(!link.connected||!link.compatible||(!link.started&&!link.peerReady))return;leaveOnlineLobby();level=link.started?Math.min(LINK_MAX_LEVEL,level+(state==='win'?1:0)):(link.stage||hostStage());link.started=true;coopMode=true;if(state==='win'||state==='lost')state='ready';link.input={x:0,y:0,fire:false};link.actions=[];link.inputSeq=0;link.appliedInput=0;link.snapshotSeq=0;link.peerSnap=0;link.ackAt=null;link.waiting=false;link.guestStats=null;link.netIds=new WeakMap();link.netSerial=0;link.lastInput=performance.now();link.round++;link.lastSend=-Infinity;beginLinkClock(link);}if(!link&&window.SkyRank&&!window.SkyRank.ready()){window.SkyRank.editName(true);return}if(state==='win'&&retryStage!==true){if(fleetUI?.ops.loopBack())return;if(level<LEVELS.length){level++;progress.selected=level;saveProgress()}else{campaignMenu();showHangar('maps');return}}enterAudioStage();window.SkyAndroid?.enter();if(recording?.result==='playing')traceFinish('abandoned','重新开始');state='play';stopMusic(true,.09);musicAttempts=0;musicRetryAt=0;musicFailed=false;reset();fleetUI?.ops.begin();traceBegin();traceEvent('mission_start',{level,name:mission().name,mode:link?'real_duo':coopMode?'ai_duo':'solo',musicEnabled:musicOn,soundEnabled:sound,...(ally?{allyLane:ally.lane}: {})});modeUI();updateUploadUI();syncMusic(true);$('campaignMenu').hidden=false;document.getElementById('campaignSelect').hidden=true;$('overlay').style.display='none';setPauseControl(false);clearTouch();c.focus({preventScroll:true});say(zenith.active||orbit.active||forge.active||neon.active?mission().name+' · '+missionHint():jade.run?jade.hint():level<=10?mission().tip:arcStage()?'拦截两发或冲刺吸弹 · 连锁反击，击破王牌防御':learnMoves[level]|| (level>=14?mission().name+' · '+phenomena[mission().world]+' · '+missionHint():mission().tip));if(jade.run)jade.beginWave(0);traceEvent('wave_start',{wave:1,pattern:attackPlan[0]})}function finish(win,reason){
  if(state!=='play')return;
  if(link?.role==='host'){traceFinish(win?'win':'lost',reason||'真人协作通关');showLinkResult(win?'win':'lost',reason);return}
  const medalNote=awardMedals(win);$('upgrade').hidden=true;traceFinish(win?'win':'lost',reason||mission().name+'成功');clearTouch();state=win?'win':'lost';stopMusic(true,.09);keys={};joy=[0,0];fire=false;
- if(win){const results=coopMode?progress.coopCleared:progress.cleared;const old=results[level];results[level]={score:Math.max(score,old?.score||0),bestTime:Math.min(time,old?.bestTime||Infinity)};progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,level+1));progress.selected=Math.min(LEVELS.length,level+1);saveProgress()}else{progress.failed=progress.failed||{};progress.failed[level]=Math.max(Number(progress.failed[level])||0,Math.round(score));progress.selected=level;saveProgress()}
+ if(win){const results=coopMode?progress.coopCleared:progress.cleared;const old=results[level];results[level]={score:Math.max(score,old?.score||0),bestTime:Math.min(time,old?.bestTime||Infinity)};progress.unlocked=Math.max(progress.unlocked,Math.min(LEVELS.length,level+1));progress.selected=fleetUI?.ops.remember(true)??Math.min(LEVELS.length,level+1);saveProgress()}else{progress.failed=progress.failed||{};progress.failed[level]=Math.max(Number(progress.failed[level])||0,Math.round(score));progress.selected=fleetUI?.ops.remember(false)??level;saveProgress()}
  $('title').textContent=win?(level===LEVELS.length?'第 100 关 · 神域之巅胜利！':level%10===0?worlds[worldOf(level)]+' · 章节完成！':'第'+level+'关 · 通关！'):'第'+level+'关 · 任务失败';
  $('desc').textContent=(win?mission().name+'成功':reason)+' · 击落 '+kills+'/'+N+' · 得分 '+score+' · 最高连击 '+bestStreak+medalNote+(win&&level<LEVELS.length?' · 下一关：'+stageSpec(level+1).name:'');
  $('start').textContent=win?(level<LEVELS.length?'进入第'+(level+1)+'关':'返回关卡选择'):'重试本关';
@@ -27153,7 +27305,7 @@ function stopLinkClock(s){
  if(s.light){worldArt.detail(false);s.light=false}
 }
 function beginLinkClock(s){
- stopLinkClock(s);s.driverAt=s.renderAt=performance.now();s.slowDebt=s.steady=0;
+ stopLinkClock(s);s.safeUntil=0;s.syncAsked=s.syncSeen=s.rejoined=null;s.forceWalls=false;s.driverAt=s.renderAt=performance.now();s.slowDebt=s.steady=0;
  s.pulse=setInterval(()=>{
   if(link!==s||state!=='play'||!s.started){stopLinkClock(s);return}
   const now=performance.now();
@@ -27306,7 +27458,7 @@ function exitBattle(){
  state='ready';clearTouch();
  if(wasActive){
   try{if(recording?.result==='playing')traceFinish('abandoned','玩家退出战斗')}catch(e){console.warn('Exit recording:',e)}
-  progress.selected=level;saveProgress();
+  progress.selected=fleetUI?.ops.remember(false)??level;saveProgress();
  }
  campaignMenu();
  $('desc').textContent=(wasActive?'已退出本局 · ':'已返回大厅 · ')+'通关进度已保留。'+mission().tip;
@@ -27433,6 +27585,23 @@ function randomHex(){return Array.from(crypto.getRandomValues(new Uint8Array(16)
 function randomRoom(){return Array.from(crypto.getRandomValues(new Uint8Array(6)),v=>LINK_ALPHABET[v%LINK_ALPHABET.length]).join('')}
 const linkWait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function setLinkPanel(open){if(open)fleetUI?.close();$('linkPanel').hidden=!open;root.dataset.linkLobby=open?'1':'0';$('overlay').inert=!!open;if(open)linkUI();}
+// Briefing suggestions only. Either pilot can still do either job.
+const squadPlan=[
+ '抢金星/拦截漏网敌机','守西城/守东城','穿环引雷/压制追兵','借镜墙破盾/守住侧翼','诱敌撞墙/撞墙后集火','低空夺塔/清理干扰机','运回补给/掩护回程','贴车护送/清理前路','引爆核心/掩护撤离','夺左塔/夺右塔',
+ '穿门录航线/换边打青环','追徽记机/扫清侧翼','引开俯冲/压制追兵','击断支架/引敌入圈','盯外环/接力破盾','贴舰抢修/清理追兵','镜盾迎弹/清特殊机','穿圈脱锁/回身掩护','追击赤隼/压制机群','穿门录航线/掩护母舰',
+ '拾取晶羽/守冰带出口','占西雷达/占东雷达','穿环引冰爆/掩护接力','诱敌靠近/引爆冰炉','飞越封印/阻击合围','低空救援/拦截攻城','护送列车/追黄标炮机','先占雷达/打对岸冰炉','引导轰炸/守住退路','飞越冰核/突袭后反击',
+ '穿金带蓄能/集火熔炉','穿越双环/拦截追兵','贴车护送/破炉开道','运冷却罐/护住回程','抢冷却塔/防守侧翼','取晶充盾/保护弱塔','连破双炉/穿环消浪','蓝环牵引/清理前路','运冷却罐/击破引信','破炉夺中枢/飞越火环',
+ '带货冲刺/掩护商路','占领镜眼/拦截侧翼','取星冲门/掩护出口','穿环护城/引刺后撤','破封印/掩护引刺','占座蓄能/打碎障碍','拾星扬帆/扫清埋伏','引刺破巢/掩护反击','穿环亮掩体/截击日核','占领日台/击破双镜',
+ '穿环引流/拦截机群','营救潜航员/守住回程','占领声呐塔/掩护塔下','射金锚引刺/清理追兵','击破封印/射金锚诱撞','穿环共盾/保护弱城','击破雷壳/接力引爆','载宝冲刺/掩护宝箱','取珠引航/掩护缺口','破印夺台/打虹吸节点',
+ '飞过光门/清理落点','取电引车/拦截飞车','击破电闸/射断交叉点','取件交付/掩护通道','抢道夺旗/掩护闸口','取电穿环/掩护终点','电塔供电/守住对岸','带电飞跃/掩护落点','截车接力/断网掩护','穿环接电/打继电器',
+ '取芯反弹/压制敌群','击破锁芯/射击亮齿','接送齿轮/压制追兵','取芯断销/掩护退路','冲回磁核/失衡后集火','升降接驳/掩护平台','冲回熔芯/射转棱镜','布锚转移/掩护对岸','卸压接驳/掩护回射','逆转时枢/掩护扫针间隙',
+ '穿环双冲/压制侧翼','击破星锁/择机引爆','连接三星/引敌入阵','穿过棱镜/掩护落点','击落双翼/截击星刃','入影伏击/掩护撤离','牵引陨石/掩护入轨','飞落点星/合击清场','穿环牵引/压制追兵','躲避月蚀/蚀后集火',
+ '过门护城/掩护反击','接翼截隼/守护航路','双冲碎柱/射断筑墙','带火归航/接应回程','冲回金枪/集火枪盾','连冲三钟/亮拍射击','穿桥削锁/破锁截雷','留镜聚光/择机射日','破阵夺剑/集火守将','接剑断翼/合冠截星'
+];
+function squadBrief(n,guest){
+ const [lead,cover]=squadPlan[n-1].split('/');
+ return '建议分工　你'+(guest?cover:lead)+'，队友'+(guest?lead:cover)
+}
 function linkStatus(msg){$('linkStatus').textContent=msg}
 function linkPrimaryModel(session){
  if(!session)return {text:'创建房间',hint:'房主可在上方选关 · 双人进度独立保存',disabled:false,action:'create'};
@@ -27479,7 +27648,8 @@ function linkUI(){
  $('linkSetup').hidden=active;
  $('linkStart').textContent=model.text;$('linkStart').disabled=model.disabled;$('linkStart').dataset.action=model.action||'';$('linkActionHint').textContent=model.hint;
  $('linkRoomCode').textContent=active?link.code:'';
- $('linkPing').hidden=!(active&&link.connected);renderTeamSlots();
+ $('linkPing').hidden=!(active&&link.connected);$('onlineCount').hidden=!!(active&&link.connected);renderTeamSlots();
+ if(link?.compatible&&!link.started&&link.ready&&link.peerReady)linkStatus(squadBrief(link.stage||hostStage(),link.role==='guest'));
 }
 async function signalLink(session,action,sdp){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),['poll','peek'].includes(action)?3500:10000);
@@ -27618,6 +27788,7 @@ async function openBridge(s){
  const dispatch=(event,data='')=>write('broadcast',{type:'broadcast',event,payload:{from:s.role,data}});
  const ch=s.backup={
   readyState:'connecting',
+  rejoin(){if(!closed&&joined&&ch.readyState==='open')recover()},
   get bufferedAmount(){return socket?.bufferedAmount||0},
   send(data){if(!joined||!dispatch('frame',data))throw Error('channel unavailable')},
   close(){closed=true;ch.readyState='closed';clearSocket();clearInterval(renew)}
@@ -27635,6 +27806,7 @@ async function openBridge(s){
   clearInterval(probe);clearTimeout(deadline);tries=0;ch.readyState='open';
   if(s.viaBridge){
    s.lastSend=-Infinity;s.sentControl=null;
+   if(s.started&&state==='play')requestSync(s,performance.now());
    if(!s.started)sendLink(s,{type:'hello',version:TRACE_VERSION,name:lobbyName(),honor:window.SkyRank?.publicTier?.()||0,wing:fleetUI?.tag()??0,stage:s.stage,ready:s.ready});
    return
   }
@@ -27734,7 +27906,10 @@ function checkPeer(s,wait){
    if(['room expired','not authorized'].includes(e.message)||++s.syncFails>=4){failLink(s,e);return}
    linkStatus('网络波动 · 正在重试连接…')
   }
-  const cadence=s.remoteSet?1800:s.joining?480:lobby?.live?1250:760;
+  // The first SDP can precede its route. During the initial handshake only,
+  // collect late candidates quickly even if the push notification was lost.
+  const fresh=start-(s.joining||s.began)<6000;
+  const cadence=s.remoteSet?(fresh&&!s.candidates?.size?540:1800):s.joining?480:lobby?.live&&!fresh?1250:760;
   checkPeer(s,Math.max(70,cadence-(performance.now()-start)))
  },wait)
 }
@@ -27774,7 +27949,7 @@ async function openLink(role,inviteTarget=null,take=null,fromURL=false){
    s.created=true;if(releaseLate(s))return;
    s.published=sdp;s.createMs=Math.round(performance.now()-s.began);scheduleIce(s,5);
    if(!s.joining&&!s.seenMs&&!s.declined)linkStatus(inviteTarget?'邀请已发送 · 等待好友接受（45秒有效）':'房间已创建 · 分享链接或邀请在线玩家');
-   linkUI();void refreshOnlineLobby();checkPeer(s,lobby?.live?1250:100)
+   linkUI();void refreshOnlineLobby();checkPeer(s,lobby?.live?700:100)
   }else{
    stopWarm(room);
    const guestWarm=room?.guestWarm;
@@ -27788,7 +27963,7 @@ async function openLink(role,inviteTarget=null,take=null,fromURL=false){
    await pc.setLocalDescription(await pc.createAnswer());await firstIce(pc);if(link!==s)return;
    const sdp=pc.localDescription.sdp;
    await signalLink(s,'answer',sdp);if(link!==s||s.connected)return;
-   s.published=sdp;scheduleIce(s,5);planBridge(s);checkPeer(s,1100)
+   s.published=sdp;scheduleIce(s,5);planBridge(s);checkPeer(s,s.candidates?.size?1100:480)
   }
  }catch(e){if(!s.connected)failLink(s,e)}
 }
@@ -27839,6 +28014,23 @@ function recordNetwork(s){
  const a=statValues(s),g=s.guestStats||[];
  return {createMs:s.createMs,receiptMs:s.seenMs,hostReadyMs:a[0],guestReadyMs:g[0],inviteRoute:['code','inbox','push'][g[11]],takeMs:g[1],hostElapsedMs:a[12],guestElapsedMs:g[12],hostFrames:a[2],hostSlow:a[3],guestFrames:g[2],guestSlow:g[3],waits:a[4],guestWaits:g[4],inputGapMaxMs:a[5],frameGapMaxMs:g[5],snapshotSeqGaps:g[6],snapshots:g[7],rttMeanMs:a[8],rttMaxMs:a[9],guestRttMeanMs:g[8],hostBackpressure:a[10],bridge:!!s.viaBridge,fast:s.fast?.readyState==='open'}
 }
+// An open DataChannel or WebSocket does not guarantee delivery. Ask for
+// fresh state, never replay buffered controls or actions from an older round.
+function protectStream(s,t){
+ s.safeUntil=t+1500;s.lastSend=-Infinity;s.sentControl=null;
+ if(s.role==='host'){s.wallAck=0;s.forceWalls=true}
+}
+function requestSync(s,t){
+ if(!s.started||!s.compatible||s.channel?.readyState!=='open'||t-(s.syncAsked??-Infinity)<750)return;
+ protectStream(s,t);s.syncAsked=t;
+ sendLink(s,{type:'resync',round:s.round})
+}
+function streamFor(s,transient){
+ if(!transient||s.fast?.readyState!=='open'||s.fast===s.channel)return s.channel;
+ const t=performance.now();
+ if(s.fast.bufferedAmount>12000&&s.channel?.bufferedAmount<=12000)s.safeUntil=t+1500;
+ return t<s.safeUntil?s.channel:s.fast
+}
 function watchTraffic(s,t,rendered=true){
  const a=linkStats(s),host=s.role==='host',last=host?s.lastInput:s.lastSnapshot;
  if(rendered){a.begin??=t;a.frames++;if(a.last!=null&&t-a.last>34)a.slow++;a.last=t}
@@ -27847,17 +28039,30 @@ function watchTraffic(s,t,rendered=true){
  if(age>700&&!s.waiting){s.waiting=true;a.stops++;s.pendingPress=false;s.actions=[];s.tapTo=-1}
  if(age<350&&s.waiting){s.waiting=false;s.returned=t;s.sentControl=null}
  if(age>12000){endLink('网络连接超时 · 已返回大厅');return false}
+ if(age>280&&s.connected&&s.channel?.readyState==='open'){
+  if(s.viaBridge&&age>1850&&t-(s.rejoined??-Infinity)>4500){
+   s.rejoined=t;s.channel.rejoin?.()
+  }else if(s.viaBridge||s.fast!==s.channel)requestSync(s,t)
+ }
  return true
 }
 function sendLink(session,message){
  if(!session?.connected||session.channel?.readyState!=='open')return false;
  const transient=message.type==='input'||(message.type==='snapshot'&&message.state==='play'&&message.seq!==1);
- const channel=transient&&session.fast?.readyState==='open'?session.fast:session.channel;
+ const channel=streamFor(session,transient);
  if(channel.bufferedAmount>(transient?12000:180000))return false;
- try{channel.send(JSON.stringify(message.type==='snapshot'?compactFrame(session,message):message,message.type==='snapshot'?(k,v)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*100)/100:v:undefined));return true}catch{return false}
+ if(session.forceWalls&&message.type==='snapshot')session.wallAck=0;
+ try{channel.send(JSON.stringify(message.type==='snapshot'?compactFrame(session,message):message,message.type==='snapshot'?(k,v)=>typeof v==='number'&&Number.isFinite(v)?Math.round(v*100)/100:v:undefined));if(message.type==='snapshot')session.forceWalls=false;return true}catch{return false}
 }
 function handleLinkControl(session,m){
  if(!m||typeof m!=='object')return true;
+ if(m.type==='resync'){
+  const t=performance.now();
+  if(session.compatible&&session.started&&state==='play'&&m.round===session.round&&t-(session.syncSeen??-Infinity)>=600){
+   session.syncSeen=t;protectStream(session,t)
+  }
+  return true
+ }
  if(m.type==='bye'&&session.compatible){
   sendLink(session,{type:'byeAck'});endLink('队友已主动退出 · 已返回大厅');return true
  }
@@ -27868,6 +28073,7 @@ function handleLinkControl(session,m){
   if(session.role==='guest'&&Number.isInteger(m.stage)&&m.stage>=1&&m.stage<=100)session.stage=m.stage;const first=!session.compatible;session.compatible=true;
   if(first){
    session.readyMs=Math.round(performance.now()-(session.began??performance.now()));
+   session.pingAt=-Infinity;
    stopFeed(lobby);
    if(session.role==='host'&&session.created&&!session.viaBridge){session.cleaned=true;void signalLink(session,'close').catch(()=>{})}
   }
@@ -27885,7 +28091,11 @@ function handleLinkControl(session,m){
   }
   sendLink(session,{type:'pong',at:m.at})
  }
- else if(m.type==='pong'&&m.at===session.pingAt){session.ping=Math.max(0,performance.now()-m.at);const a=linkStats(session);a.pings++;a.total+=session.ping;a.peak=Math.max(a.peak,session.ping);$('linkPing').textContent=(session.viaBridge?'备用 · ':'')+Math.round(session.ping)+'ms'}
+ else if(m.type==='pong'&&m.at===session.pingAt){const prev=session.ping;session.ping=Math.max(0,performance.now()-m.at);
+  session.jitter=prev==null?0:Math.round((session.jitter||0)*.55+Math.abs(session.ping-prev)*.45);
+  const a=linkStats(session);a.pings++;a.total+=session.ping;a.peak=Math.max(a.peak,session.ping);const indicator=$('linkPing');
+  indicator.textContent=(session.jitter>=65?'波动':session.ping>=260?'延迟高':session.viaBridge?'备用':'直连')+' · '+Math.round(session.ping)+'ms';
+  indicator.style.color=session.ping>=260||session.jitter>=65?'#ffda8c':''}
  return true
 }
 function tickLinkControl(session,t){
@@ -27986,7 +28196,7 @@ function applyLinkSnapshot(session,m){
  const previous=!newRound&&old==='play'?captureLinkVisual(session,now):null,oldHp=p?.hp||0,oldAlt=p?.alt||0,oldBoost=p?.boost||0,oldHud=[p?.hp,p?.energy,p?.alt,kills,base?.hp,secondary?.hp].join(',');
  session.snapshotGap=newRound?40:Math.max(30,Math.min(85,.8*(session.snapshotGap||40)+.2*(now-session.lastSnapshot)));
  session.started=true;session.round=m.round;session.lastSnapshot=now;session.lastSnapshotSeq=m.seq;level=m.level;coopMode=true;
- if(newRound){leaveOnlineLobby();beginLinkClock(session);state='ready';reset();clearTouch();recording=null;session.visual=null;session.prediction=null;session.predAt=null;session.sentInputs=[];session.motionHistory=[];session.inputSeq=0;session.lastSend=-Infinity;session.localFireCD=0;session.sentControl=null;session.waiting=false;session.lastHud=0;}
+ if(newRound){leaveOnlineLobby();fleetUI?.ops.begin();beginLinkClock(session);state='ready';reset();clearTouch();recording=null;session.visual=null;session.prediction=null;session.predAt=null;session.sentInputs=[];session.motionHistory=[];session.inputSeq=0;session.lastSend=-Infinity;session.localFireCD=0;session.sentControl=null;session.waiting=false;session.lastHud=0;}
  if(level<=10&&Array.isArray(m.city)&&m.city.length===3&&m.city.every(Number.isFinite))[city.taken,city.tow,city.rail]=m.city;
  if(level===7){
   city.relay=null;
@@ -28088,7 +28298,7 @@ function linkTick(t,rendered=true){
   if(t-session.lastSend>=interval){
    // Skip serialization under backpressure. Retry the latest state on the next frame.
    const transient=state==='play'&&session.snapshotSeq>0;
-   const out=transient&&session.fast?.readyState==='open'?session.fast:session.channel;
+   const out=streamFor(session,transient);
    if(!out||out.bufferedAmount>(transient?12000:180000)){linkStats(session).dropped++;return}
    if(sendLink(session,linkSnapshot())){
     session.lastSend=Number.isFinite(session.lastSend)?Math.max(t-interval*.95,session.lastSend+interval):t
@@ -28191,7 +28401,7 @@ function linkBadgeLeft(pads,width){
 function drawLinkBadge(){
  if(!link?.started||state!=='play')return;
  const stale=link.waiting;
- const label=stale?'网络波动 · 正在恢复…':link.returned&&performance.now()-link.returned<1200?'连接已恢复':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':(link.viaBridge?'备用线路 · ':'真人协作 · ')+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
+ const label=stale?'网络波动 · 正在恢复…':link.returned&&performance.now()-link.returned<1200?'连接已恢复':p.hp<=0?'等待返场 '+Math.ceil(p.respawn||0)+'秒':performance.now()<link.safeUntil?'网络波动 · 正在同步':(link.viaBridge?'备用线路 · ':'真人协作 · ')+(link.ping===null?'连接中':Math.round(link.ping)+'ms');
  const pads=document.getElementById('battleStage').skyPads;
  if(link.badgePads!==pads||link.badgeLabel!==label){
   g.save();g.font='bold 12px system-ui';link.badgeWidth=Math.ceil(g.measureText(label).width)+16;g.restore();
@@ -28322,18 +28532,20 @@ async function refreshInviteInbox(){
  }finally{
   session.inboxBusy=false;
   if(lobby===session&&session.registered&&!link&&!document.hidden&&state==='ready'&&!$('linkPanel').hidden){
-   const wait=session.inboxDelay||Math.max(60,(session.live?1400:INBOX_INTERVAL)-(performance.now()-start));
+   const wait=session.inboxDelay||Math.max(60,(session.live?(start<session.quickUntil?850:1400):INBOX_INTERVAL)-(performance.now()-start));
    inboxTimer=setTimeout(refreshInviteInbox,wait)
   }
  }
 }
 function enterOnlineLobby(){stageMenu();
  setLinkPanel(true);if(!window.crypto?.getRandomValues){linkStatus('当前浏览器不支持组队大厅');return}
- if(!lobby){$('onlinePlayers').replaceChildren();$('onlineCount').textContent='连接中…';$('linkPing').textContent='检测网络…';lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),feed:randomHex(),registered:false};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL)}
+ if(!lobby){$('onlinePlayers').replaceChildren();$('onlineCount').textContent='连接中…';$('linkPing').textContent='检测网络…';lobbySignature='';inboxSignature='';seenInvites=new Set();$('onlineInvites').hidden=true;lobby={id:randomHex(),token:randomHex(),feed:randomHex(),registered:false,quickUntil:performance.now()+15000};lobbyTimer=setInterval(refreshOnlineLobby,LOBBY_INTERVAL)}
  openFeed(lobby);warmLobby(lobby);void refreshOnlineLobby();void refreshInviteInbox();
 }
 document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden&&state==='play'&&link?.started)requestSync(link,performance.now());
  if(!lobby)return;
+ if(!document.hidden)lobby.quickUntil=performance.now()+15000;
  if(document.hidden){stopWarm(lobby);stopGuestWarm(lobby);stopFeed(lobby);return}
  openFeed(lobby);warmLobby(lobby);void refreshOnlineLobby();void refreshInviteInbox()
 });
@@ -28779,7 +28991,7 @@ function mountFleet(){
   const freshPlanes=unlocked(),castle=tier(),next=frontier();
   const nums=[earned().length+' / '+wings.length,'阶段 '+(castle+1),worldIndices.filter(i=>count(i)===10).length+' / 10'];
   [...nav.children].forEach((b,k)=>{b.querySelector('small').textContent=nums[k];b.setAttribute('aria-label',labels[k]+' '+nums[k]);b.classList.toggle('fpNew',[freshPlanes.length,castle>(pref.ship||0),done(next*10)&&next>(pref.trip||0)][k]>0)});
-  updateFlight()
+  updateFlight();ops.update()
  }
  function report(won){
   awarded=-1;if(!won)return;
@@ -28839,7 +29051,7 @@ function mountFleet(){
     '<button class="fpCell" data-wing="'+i+'" aria-label="'+wings[i][1]+(owned(i)?' 已收藏':' 未解锁')+'" aria-pressed="'+on(i===chosen)+'" data-locked="'+on(!owned(i))+'">'+icon(i)+
     (i===activeWing()?'<em class="inFlight">出战</em>':'')+'<small>'+(owned(i)?wings[i][1]:'第 '+wings[i][0]+' 关')+'</small>'+(i===featured()?'<b>★</b>':'')+fresh(i)+'</button>').join('')+
     '<button id="fpNext" aria-label="下一组战机">›</button></div>';
-  warn();mark(chosen);fitPreview(chosen,equipped);
+  warn();mark(chosen);fitPreview(chosen,equipped);ops.entry(chosen);
   if(ok){
    get('fpUse').title='仅换外观，战力与判定不变';
    if(warning&&activeWing()===chosen)body.querySelector('.fpDesc').textContent='已换上，本次有效。请检查存储空间。'
@@ -29696,6 +29908,296 @@ function mountFleet(){
   }
  }
 
+ // The operations desk observes campaign outcomes. It owns no combat state.
+ const ops=(()=>{
+  const key='sky-vanguard.operations.v1',hub=get('skyOps'),page=get('opPage'),door=get('opDaily'),ribbon=get('opGain');
+  const header=get('opHeader'),backOps=get('opBack'),subtitle=get('opStatus');
+  const day=()=>Math.floor((Date.now()+28800000)/86400000);
+  const date=d=>{const t=new Date(d*86400000);return two(t.getUTCMonth()+1)+' / '+two(t.getUTCDate())};
+  const int=(x,max=99999999)=>Number.isSafeInteger(x)&&x>=0&&x<=max?x:0;
+  const obj=x=>x&&typeof x==='object'&&!Array.isArray(x)?x:{};
+  const limited=(a,max)=>Array.isArray(a)?a.map(x=>int(x,max)).filter(Boolean):[];
+  const num=n=>n.toLocaleString('en-US');
+  const ranks=['新锐','熟手','精英','王牌','传奇'],points=[0,30,100,260,600],breadth=[0,1,3,6,10];
+  const titles=['破晓之翼','七曜领航','星海典藏','翡翠编队','赤焰王牌','天空之冠'];
+  const legends=['首次拿满每日三星','累计 7 天拿满三星','集齐全部 14 架战机','收藏 5 架战机','培养 3 架王牌级战机','培养 1 架传奇级战机'];
+  const themes=['初航','追风','逐光','破阵','远征','逆流','凯旋'];
+  const seal=i=>'<i class="opSeal" style="background-position:'+i%3*50+'% '+(i>2?100:0)+'%"></i>';
+  const orb=n=>'<i class="opOrb" style="background-position:'+worldOf(n)%5*25+'% '+(n>50?100:0)+'%"></i>';
+  const read=()=>{try{return obj(JSON.parse(localStorage.getItem(key)))}catch{return {}}};
+  const list=a=>Array.isArray(a)?a:[];
+  function flight(x){
+   const t=obj(x),n=int(t.n,100);
+   return n?{n,mode:int(t.mode,2),score:int(t.score),day:int(t.day,99999),won:t.won===true,xp:int(t.xp,160),star:int(t.star,3)}:null
+  }
+  function record(x){
+   const v=obj(x);
+   return {runs:int(v.runs),wins:int(v.wins),boss:int(v.boss),links:int(v.links),perfect:int(v.perfect),xp:int(v.xp),
+    stages:[...new Set(limited(v.stages,100))],best:flight(v.best),last:list(v.last).map(flight).filter(Boolean).slice(0,4)}
+  }
+  function clean(raw){
+   const days={};
+   for(const [k,v] of Object.entries(obj(raw.days))){
+    if(!/^\d{5}$/.test(k)||!v||!Array.isArray(v.stages)||v.stages.length!==3||limited(v.stages,100).length!==3)continue;
+    days[k]={stages:v.stages,mask:int(v.mask,7),peak:[0,1,2].map(j=>int(v.peak?.[j]))}
+   }
+   return {days,stars:int(raw.stars),sweeps:int(raw.sweeps),flights:all.map(i=>record(raw.flights?.[i])),pin:Number.isInteger(raw.pin)&&raw.pin>=0&&raw.pin<6?raw.pin:-1}
+  }
+  let showRules=false,before=[],db=clean(read()),localOnly=false,missionDay=-1,flightID=-1,tour=null,tab=0,task=0,jet=0,medal=0,returnBay=-1,openDay=-1;
+  const grade=r=>ranks.reduce((n,_,i)=>r.xp>=points[i]&&r.stages.length>=breadth[i]?i:n,0);
+  const units=()=>earned().map(i=>grade(db.flights[i]));
+  function cabinet(){
+   const u=units();
+   return [db.sweeps,db.sweeps,u.length,u.length,u.filter(k=>k>=3).length,u.filter(k=>k>=4).length]
+  }
+  const targets=[1,7,14,5,3,1],unlockedMedals=()=>cabinet().map((x,i)=>x>=targets[i]);
+  const equipped=()=>unlockedMedals()[db.pin]?db.pin:-1;
+  function saveOps(){
+   const keys=Object.keys(db.days).sort((a,b)=>+b-+a);
+   const keep=new Set([String(day())]);if(flightID>=0)keep.add(String(missionDay));
+   for(const k of keys){if(keep.size<35)keep.add(k);else if(!keep.has(k))delete db.days[k]}
+   try{localStorage.setItem(key,JSON.stringify(db));localOnly=false}catch{localOnly=true}
+  }
+  const legal=n=>n===progress.unlocked||clearedAt(n);
+  function plan(d){
+   let v=db.days[d];
+   if(v&&v.stages.every(legal))return v;
+   const levels=pilotLevels.map((_,i)=>i+1).filter(legal);
+   if(!levels.length)levels.push(1);
+   // A different home sector daily. Prefer a boss for the third run and three distinct destinations.
+   const pick=(a,seed)=>a[Math.abs(seed)%a.length];
+   const historic=levels.filter(n=>n!==progress.unlocked),bosses=levels.filter(n=>!(n%5));
+   const c=pick(bosses.length?bosses:levels.slice(-4),d+3);
+   const regular=(historic.length>=3?historic:levels).filter(n=>n!==c&&n%5);
+   const a=pick(regular.length?regular:levels,d);
+   const other=levels.filter(n=>n!==a&&n!==c),distant=other.filter(n=>worldOf(n)!==worldOf(a)&&worldOf(n)!==worldOf(c));
+   const b=pick(distant.length?distant:other.length?other:levels,d*17+Math.floor(d/7));
+   v=db.days[d]={stages:[a,b,c],mask:0,peak:[0,0,0]};saveOps();return v
+  }
+  const count=v=>(v.mask&1)+((v.mask>>1)&1)+(v.mask>>2);
+  const next=v=>[0,1,2].find(j=>!(v.mask&(1<<j)))??0;
+  const cleared=(v,j)=>!!(v.mask&(1<<j));
+  function rule(d,j){
+   const pool=[
+    ['开路先锋','完成本关',1,()=>1,'次'],
+    ['城防卫士','通关时基地耐久 ≥ 4',4,()=>baseMin(),'点'],
+    ['风暴连击','达成 6 连击并通关',6,()=>bestStreak,'连击'],
+    ['钢铁之翼','通关时装甲 ≥ 3',3,()=>p.hp,'点'],
+    ['完美守护','满耐久基地通关',5,()=>baseMin(),'点'],
+    ['雷霆破阵','达成 10 连击并通关',10,()=>bestStreak,'连击'],
+    ['无缺归航','满装甲通关',4,()=>p.hp,'点']
+   ];
+   return pool[j===0?0:j===1?1+d%3:4+(d+1+Math.floor(d/3)%2)%3]
+  }
+  function update(){
+   const d=day(),v=plan(d),pin=equipped();
+   door.dataset.done=on(v.mask===7);door.innerHTML=(pin<0?'<i class="opStar">✦</i>':seal(pin))+'<span>每日精选<small>'+[0,1,2].map(i=>cleared(v,i)?'★':'☆').join('')+'</small></span>';
+   door.setAttribute('aria-label','每日精选，已点亮 '+count(v)+' 星，共 3 星');
+   door.title='每日精选 · 战机履历 · 收藏荣誉'+(pin<0?'':' · '+titles[pin]);
+   if(!hub.hidden&&openDay!==d){task=next(v);openDay=d;render()}
+  }
+  function refresh(){
+   if(document.hidden||state!=='ready'||link)return;
+   if(!localOnly)db=clean(read());
+   update();if(!hub.hidden)render()
+  }
+  document.addEventListener('visibilitychange',refresh);
+  window.addEventListener('pageshow',refresh);
+  window.addEventListener('storage',e=>{if(e.key===key)refresh()});
+  function rollover(){setTimeout(()=>{if(state==='ready'&&!document.hidden)update();rollover()},(day()+1)*86400000-28800000-Date.now()+100)}
+  rollover();
+  // Keep the flight's day and actual aircraft, including across midnight and reward switches.
+  function begin(){
+   if(!localOnly)db=clean(read());
+   before=unlockedMedals();flightID=activeWing();missionDay=day();if(!link)plan(missionDay)
+  }
+  function settleOps(win,paused){
+   ribbon.hidden=true;
+   if(paused||flightID<0)return;
+   const i=flightID,d=missionDay;flightID=-1;
+   if(!localOnly)db=clean(read());
+   const was=before,r=db.flights[i],old=grade(r),v=link?null:plan(d);
+   let star=0,detail='',xp=0;
+   if(v&&win){
+    v.stages.forEach((n,j)=>{
+     if(n!==level)return;
+     const [name,,limit,value,unit]=rule(d,j),got=int(Math.max(0,value()));
+     v.peak[j]=Math.max(v.peak[j],got);
+     if(!cleared(v,j)&&got>=limit){v.mask|=1<<j;star++}
+     if(tour&&j===tour.j&&!cleared(v,j))detail=name+' '+got+'/'+limit
+    });
+    if(star){db.stars+=star;if(v.mask===7)db.sweeps++}
+   }
+   r.runs++;
+   if(win){
+    const fresh=!r.stages.includes(level),full=baseMin()>=5,boss=level%5===0;
+    xp=20+(fresh?10:0)+(boss?5:0)+(full?5:0)+star*10;
+    r.wins++;r.xp+=xp;if(fresh)r.stages.push(level);
+    if(link)r.links++;if(full)r.perfect++;if(boss)r.boss++
+   }
+   const event={n:level,mode:link?2:coopMode?1:0,score:int(Math.round(score)),day:d,won:win,xp,star};
+   if(win&&(!r.best||event.score>r.best.score))r.best=event;
+   r.last=[event,...r.last].slice(0,4);
+   const tier=grade(r),gains=unlockedMedals().map((yes,j)=>yes&&!was[j]?titles[j]:'').filter(Boolean);
+   saveOps();
+   if(!win)return;
+   if(tour&&!link){
+    $('start').textContent='返回精选';$('start').setAttribute('aria-label','返回精选');
+    if(!detail&&!star)detail=cleared(v,tour.j)?'本项已完成':'按起飞日结算';
+   }
+   const title=gains.length?'解锁 '+gains[0]+(gains.length>1?' 等 '+gains.length+' 枚':''):tier>old?'晋升 '+ranks[tier]:link?'双机胜利 '+r.links+' 次':'';
+   const reward=star?(v.mask===7?'精选三星达成':'精选 +'+star+' ★'):detail;
+   ribbon.hidden=false;ribbon.classList.toggle('opEarned',!!(reward||title));
+   ribbon.textContent=localOnly?'存储空间不足 · 履历仅本次有效':[reward||wings[i][1],title,'熟练度 +'+xp].filter(Boolean).join(' · ');
+   ribbon.title='战机履历 · '+wings[i][1]+'　'+ranks[tier]+'　'+r.xp+' 点';
+  }
+  function remember(won){
+   // A revisit counts for records and unlocks without moving an existing campaign cursor backwards.
+   if(!tour)return won?Math.min(100,level+1):level;
+   if(won&&level===tour.front&&tour.cursor===level)tour.cursor=Math.min(100,level+1);
+   return tour.cursor
+  }
+  function leave(){
+   flightID=-1;
+   if(tour){level=tour.cursor;coopMode=tour.ai;tour=null}
+   if(!hub.hidden)closeOps(false)
+  }
+  function loopBack(){
+   if(!tour||link||state!=='win')return false;
+   const prior=tour.j;
+   campaignMenu();open(0);const v=plan(day());if(!cleared(v,prior)){task=prior;render()}
+   return true
+  }
+  function launch(ai){
+   if(hub.hidden||state!=='ready'||link||window.SkyRank?.isBusy())return;
+   if(openDay!==day()){update();return}
+   const n=plan(day()).stages[task];if(!legal(n)){refresh();return}
+   if(window.SkyRank&&!window.SkyRank.ready()){closeOps(false);window.SkyRank.editName(true);return}
+   tour={j:task,cursor:level,front:progress.unlocked,ai:coopMode};
+   closeOps(false);level=n;startMode(ai);
+   if(state==='ready')leave()
+  }
+  function open(section,i=activeWing(),from=-1){
+   if(state!=='ready'||link||!$('linkPanel').hidden||window.SkyRank?.isBusy())return;
+   if(!panel.hidden)close();
+   returnBay=from;showRules=false;tab=section;jet=i;openDay=day();task=next(plan(openDay));
+   medal=equipped()>=0?equipped():Math.max(0,unlockedMedals().findIndex(Boolean));
+   hub.hidden=false;$('overlay').inert=true;backOps.textContent=from>=0?'‹ 返回机库':'‹ 返回大厅';
+   render();backOps.focus({preventScroll:true})
+  }
+  function closeOps(restore=true){
+   if(hub.hidden)return;
+   hub.hidden=true;page.replaceChildren();$('overlay').inert=!$('linkPanel').hidden;sync();
+   if(!restore)return;
+   if(returnBay>=0)show(0,returnBay);else door.focus({preventScroll:true})
+  }
+  const stars=v=>[0,1,2].map(i=>'<b class="'+(cleared(v,i)?'lit':'')+'">★</b>').join('');
+  function daily(){
+   const d=openDay,v=plan(d),n=v.stages[task],name=pilotLevels[n-1].name;
+   const summary=v.mask===7?'今日已圆满':themes[d%7]+' · '+worlds[worldOf(n)];
+   const week=Array.from({length:7},(_,j)=>{
+    const f=d-6+j,x=db.days[f];
+    return '<span class="'+(f===d?'today ':'')+(x?.mask===7?'perfect':'')+'">'+(f===d?'今':date(f).slice(-2))+'<b>'+(x?.mask===7?'✦':x?.mask?'◆':'·')+'</b></span>'
+   }).join('');
+   const tip=drills[n]?.[0]||pilotLevels[n-1].tip.split(/[。；·]/)[0].trim().slice(0,20);
+   const rows=v.stages.map((l,j)=>{
+    const [tag,goal,limit,,unit]=rule(d,j),yes=cleared(v,j);
+    const hint=yes?'已达成':v.peak[j]?'最佳 '+v.peak[j]+'/'+limit:'+10 熟练度';
+    return '<button class="opOrder" data-op-order="'+j+'" aria-pressed="'+on(j===task)+'" data-done="'+on(yes)+'"><i>'+(yes?'★':two(j+1))+'</i><span><b>'+tag+'<small>第 '+l+' 关</small></b><em>'+goal+'</em></span><small>'+hint+'</small></button>'
+   }).join('');
+   return '<section class="opSky">'+orb(n)+'<div class="opGlobe"></div><div class="opWorld">'+summary+'</div><h2>'+two(n)+'　'+name+'</h2><p>'+tip+'</p><div class="opWeek">'+week+'</div><small>近七日　·　累计三星 '+db.sweeps+' 天</small></section>'+
+    '<section class="opPlan"><div class="opBar"><strong>'+date(d)+'　每日精选</strong><span>'+stars(v)+'</span></div>'+rows+
+    '<small class="opInfo">单人、AI 闯关自动计入　·　每项每天奖励一次</small>'+
+    '<div class="opLaunch"><button id="opAI">AI 协作</button><button id="opSolo" class="opGold">'+(cleared(v,task)?'再次出击':'单人出击')+'　›</button></div></section>'
+  }
+  const newJet=i=>'<i class="opJet" style="background-position:'+i%4*100/3+'% '+Math.floor(i/4)*100/3+'%"></i>';
+  function logView(){
+   const i=jet,r=db.flights[i],j=grade(r),start=i<7?0:7;
+   const full=j===4,locked=!owned(i),focus=full?1:Math.min(1,r.xp/points[j+1]);
+   const missing=full?0:Math.max(0,breadth[j+1]-r.stages.length);
+   const needs=full?'传奇已达成':r.xp>=points[j+1]?'再征服 '+missing+' 个不同关卡':'距'+ranks[j+1]+' '+(points[j+1]-r.xp)+' 点'+(missing?' · 还差 '+missing+' 关':'');
+   const data=[[r.runs,'出击'],[r.wins,'胜利'],[r.stages.length,'征服关卡'],[r.boss,'首领胜场'],[r.perfect,'满防胜场'],[r.links,'真人协胜']];
+   const lines=r.last.slice(0,2).map(e=>'<div class="opLine"><span>'+date(e.day)+'　'+['单人','AI','联机'][e.mode]+'</span><b>'+two(e.n)+' '+(e.won?'胜利':'失利')+'</b><em>'+num(e.score)+' 分</em><small>'+(e.won?'+'+e.xp:'—')+'</small></div>').join('');
+   const route=wings[i][0],best=r.best;
+   const ladder='<div class="opLadder">'+ranks.map((name,k)=>'<span class="'+(j>=k?'reached':'')+'"><b>'+name+'</b>'+points[k]+' 点<small>'+breadth[k]+' 关</small></span>').join('')+'</div>'+
+    '<p>每架战机独立累计点数和不同关卡胜利数<br>每次胜利 +20，本机首次攻克该关 +10<br>首领、满防各 +5，精选每星 +10。仅作荣誉展示</p>';
+   return '<section class="opModel"><div class="opSub">NO. '+two(i+1)+'　/　'+wings[i][2]+'</div><h2>'+wings[i][1]+'</h2>'+newJet(i)+
+    '<div class="opWear"><button id="opHangar">前往机库</button><button id="opEquip" class="opGold" '+(locked||i===activeWing()?'disabled':'')+'>'+(locked?'第 '+route+' 关解锁':i===activeWing()?'出战中':'设为出战')+'</button></div></section>'+
+    '<section class="opLog"><button class="opLevel" id="opRules" aria-expanded="'+on(showRules)+'"><strong>'+ranks[j]+(showRules?' ‹':' ›')+'</strong><small>'+needs+'</small><b>'+num(r.xp)+' 点</b></button><div class="opLineBar"><i style="width:'+focus*100+'%"></i></div>'+
+    (showRules?ladder:'<div class="opNumbers">'+data.map(([x,k])=>'<span><b>'+x+'</b>'+k+'</span>').join('')+'</div>'+
+    '<div class="opRecord"><b>最高战绩</b><span>'+(best?two(best.n)+' '+pilotLevels[best.n-1].name+'　'+num(best.score)+' 分':'尚无胜场')+'</span></div>'+
+    (lines||'<p>首胜新关 +30，复战胜利 +20<br>首领、满防各 +5，精选每星 +10</p>'))+'</section>'+
+    '<div class="opRail"><button id="opPrev" aria-label="前七架" '+(!start?'disabled':'')+'>‹</button>'+
+    all.slice(start,start+7).map(k=>'<button aria-pressed="'+on(k===jet)+'" data-op-jet="'+k+'" data-locked="'+on(!owned(k))+'" aria-label="'+wings[k][1]+'">'+newJet(k)+'<small>'+(owned(k)?(k===activeWing()?'✦ ':'')+ranks[grade(db.flights[k])]:'第 '+wings[k][0]+' 关')+'</small></button>').join('')+
+    '<button id="opNext" aria-label="后七架" '+(start?'disabled':'')+'>›</button></div>'
+  }
+  function honors(){
+   const flags=unlockedMedals(),values=cabinet(),n=medal,m=targets[n],x=Math.min(m,values[n]),pin=equipped();
+   return '<section class="opPrize"><div class="opEmblem">'+seal(n)+'</div><h2>'+titles[n]+'</h2><p>'+legends[n]+'　'+x+' / '+m+'</p><div class="opLineBar"><i style="width:'+100*x/m+'%"></i></div><button id="opPin" class="opGold">'+(flags[n]?pin===n?'取消佩戴':'佩戴至大厅':n<2?'前往每日精选 ›':n===2||n===3?'前往机库 ›':'查看战机履历 ›')+'</button></section>'+
+    '<section class="opCases"><div class="opBar"><strong>收藏荣誉</strong><small>已获得　'+flags.filter(Boolean).length+' / 6</small></div>'+
+    '<div class="opCollection">'+flags.map((ok,j)=>'<button data-op-medal="'+j+'" aria-pressed="'+on(j===medal)+'" data-locked="'+on(!ok)+'">'+seal(j)+'<b>'+titles[j]+'</b><small>'+(pin===j?'已佩戴':ok?'已获得':values[j]+' / '+targets[j])+'</small></button>').join('')+'</div>'+
+    '<div class="opFoot">收藏 '+earned().length+' / 14　·　涂装 '+earned().reduce((a,k)=>a+1+access(k),0)+' / 42　·　精选 '+db.stars+' 星</div></section>'
+  }
+  function render(){
+   hub.dataset.section=tab;
+   for(const el of header.querySelectorAll('[data-op-tab]'))el.setAttribute('aria-pressed',on(+el.dataset.opTab===tab));
+   subtitle.textContent=localOnly||warning?'仅本次有效':['北京时间零点更新','本机 · 新版起记录','本机荣誉'][tab];
+   const key=document.activeElement?.dataset?.opJet!=null?'data-op-jet':document.activeElement?.dataset?.opMedal!=null?'data-op-medal':document.activeElement?.dataset?.opOrder!=null?'data-op-order':'';
+   page.innerHTML=[daily,logView,honors][tab]();
+   if(tab===1){
+    const pic=page.querySelector('.opModel .opJet');
+    // Keep the small silhouette until the full hangar plate is ready.
+    const i=jet,k=coat(i),art=picture('flying'+Math.floor(i/4));
+    const paint=()=>{
+     if(!pic.isConnected||!art.naturalWidth)return;
+     const layer=metal(i,k,true);if(!layer)return;
+     const c=endSurface(layer.width,layer.height);c.getContext('2d').drawImage(layer,0,0);
+     pic.style.backgroundImage='none';pic.replaceChildren(c)
+    };
+    if(art.complete)paint();else art.addEventListener('load',paint,{once:true});
+   }
+   if(key)page.querySelector('['+key+'][aria-pressed=true]')?.focus({preventScroll:true})
+  }
+  function switchBay(i){closeOps(false);show(0,i)}
+  function pin(){
+   if(!unlockedMedals()[medal]){
+    if(medal===2||medal===3){switchBay(targetWing()??activeWing());return}
+    tab=medal<2?0:1
+   }else{db.pin=equipped()===medal?-1:medal;saveOps();update()}
+   render()
+  }
+  door.onclick=()=>open(0);
+  hub.addEventListener('click',e=>{
+   const b=e.target.closest('button');if(!b||b.disabled)return;
+   if(b.id==='opBack'){closeOps();return}
+   if(b.id==='opSolo'||b.id==='opAI'){launch(b.id==='opAI');return}
+   if(b.id==='opHangar'){switchBay(jet);return}
+   if(b.id==='opPin'){pin();return}
+   showRules=b.id==='opRules'&&!showRules;
+   if(b.dataset.opTab!=null)tab=+b.dataset.opTab;
+   if(b.dataset.opOrder!=null)task=+b.dataset.opOrder;
+   if(b.dataset.opJet!=null)jet=+b.dataset.opJet;
+   if(b.dataset.opMedal!=null)medal=+b.dataset.opMedal;
+   if(b.id==='opPrev')jet=6;
+   if(b.id==='opNext')jet=7;
+   if(b.id==='opEquip'){equip(jet);updateFlight()}
+   render()
+  });
+  hub.addEventListener('keydown',e=>{
+   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(!e.repeat)closeOps()}
+   if(e.key==='Tab'){
+    const arr=[...hub.querySelectorAll('button:not(:disabled)')];
+    e.preventDefault();arr[(arr.indexOf(document.activeElement)+(e.shiftKey?-1:1)+arr.length)%arr.length].focus({preventScroll:true})
+   }
+  });
+  function entry(i){
+   const btn=document.createElement('button');btn.id='fpCareer';
+   btn.textContent=owned(i)?ranks[grade(db.flights[i])]+' · 履历 ›':'战机履历 ›';
+   btn.onclick=()=>open(1,i,i);body.querySelector('.fpFile').append(btn)
+  }
+  return {get open(){return !hub.hidden},begin,leave,remember,loopBack,settle:settleOps,update,entry}
+ })();
+
  warmJets();
  labels.forEach((_,i)=>{nav.children[i].onclick=()=>show(i);get('fpTab'+i).onclick=()=>show(i)});
  back.onclick=leave;
@@ -29708,7 +30210,7 @@ function mountFleet(){
    const k=opts.indexOf(document.activeElement);e.preventDefault();opts[(k+opts.length+(e.shiftKey?-1:1))%opts.length].focus({preventScroll:true})
   }
  });
- return {sync,close,report,skin,paintJet,look,tag,missionCard,settle,clip,wingLabel,get open(){return !panel.hidden}}
+ return {sync,close,report,skin,paintJet,look,tag,missionCard,settle,clip,wingLabel,ops,get open(){return !panel.hidden||ops.open}}
 }
 
 if(document.getElementById('skyPort')?.nodeType===1)fleetUI=mountFleet();
