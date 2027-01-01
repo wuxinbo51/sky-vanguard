@@ -43,6 +43,29 @@ async function request(action,m,params={}){
  const ctrl=typeof AbortController==="function"?new AbortController():null,timer=setTimeout(()=>ctrl?.abort(),12000);
  try{const r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({game:"sky-vanguard",mode:m,action,token,...params}),...(ctrl?{signal:ctrl.signal}:{})});const data=await r.json();if(!r.ok)throw Error(data.error||"网络错误");return data}finally{clearTimeout(timer)}
 }
+// Keep cosmetic writes independent of pending scores. Send the last selection, in order.
+let wingPosting=false,wingTimer=0,wingTries=0,wingAgain=false;
+function setWing(){
+ wingTries=0;
+ if(wingPosting){wingAgain=true;return}
+ clearTimeout(wingTimer);wingTimer=setTimeout(pushWing,130)
+}
+async function pushWing(){
+ if(!cfg?.wing||!token||get('token')!==token||!name||wingPosting)return;
+ const id=cfg.wing(),was=get('wingSynced');
+ if(!Number.isInteger(id)||id<0||id>41||was===String(id)||(!id&&was===null))return;
+ wingPosting=true;wingAgain=false;put('wingSynced','pending');
+ try{
+  const res=await request('wing','overall',{wing:id});
+  if(res?.ok&&get('token')===token){
+   put('wingSynced',String(id));
+   if(dialog?.open&&cfg.wing()===id){
+    for(const icon of dialog.querySelectorAll('.sr-me .hc-jet'))cfg.wingLabel?.(icon,id)
+   }
+  }
+ }catch{if(++wingTries<=3)wingTimer=setTimeout(pushWing,5000*wingTries)}
+ finally{wingPosting=false;if(wingAgain||cfg.wing()!==id)setWing()}
+}
 function updateName(){if(el("skyRankName"))el("skyRankName").textContent=name||"设置昵称"}
 function saveName(raw){const n=clean(raw);if(!valid(n))return false;name=n;put("name",n);renameDirty=n;put("rename",n);updateName();return true}
 async function syncName(){
@@ -205,6 +228,8 @@ html dialog#skyCareer[open]{display:grid;grid-template-columns:33% 63%;gap:4%}
 #sky21 #s21debrief .hc-earned{background:linear-gradient(105deg,#472a19db,#805622ce,transparent);border-left:2px solid #ffdd97}
 #sky21 #s21debrief #skyRankDelta.hc-climb{border-color:#84ffdc;background:linear-gradient(108deg,#082839fa,#0f575bbd 72%,transparent);overflow:hidden;position:relative}
 #sky-rank-dialog.sr301 .hc-pilot{display:flex;gap:.42em;align-items:center;min-width:0}
+#sky-rank-dialog.sr301 .hc-jet{margin-left:auto;margin-right:.4em;flex:0 0 2.25em;height:2.25em;transform:rotate(34deg);pointer-events:auto}
+#sky-rank-dialog.sr301 .hc-jet canvas{width:100%;height:100%;object-fit:contain}
 #sky-rank-dialog.sr301 .hc-pilot>div{min-width:0;line-height:1}
 #sky-rank-dialog.sr301 .sr-row .hc-pilot span{display:block;line-height:1.26;font-size:.93em}
 #sky-rank-dialog.sr301 .hc-pilot small{display:block;white-space:nowrap;font:500 max(9px,.68em)/1.1 system-ui;letter-spacing:.08em;color:var(--tint)}
@@ -266,6 +291,8 @@ html dialog#skyPilot305[open]{display:grid;grid-template-columns:39% 58%;gap:3%}
 #skyPilot305 .ac-hero{position:relative;display:grid;grid-template-rows:56% 12% 11% 16%;align-content:center;justify-items:center;align-items:center;min-width:0;grid-template-columns:100%;text-align:center;text-shadow:0 2px 4px #010c19}
 #skyPilot305 .ac-flight{position:absolute;top:-3%;left:-10%;width:46%;opacity:.74;filter:drop-shadow(0 6px 4px #02111f99);z-index:-1}
 .ac-flight .ac-wing{width:100%}
+#skyPilot305 .ac-flight[data-wing-art]{width:32%;top:-2%;left:-4%;opacity:1;transform:rotate(38deg);z-index:1}
+#skyPilot305 .ac-flight canvas{width:100%;display:block;height:auto}
 #skyPilot305 .ac-badge{position:relative;display:grid;place-items:center;isolation:isolate;aspect-ratio:1;height:95%;border-radius:50%;background:radial-gradient(closest-side,#052339e8,#0a2439c7 76%,transparent);border:1px solid #f7d2929c;box-shadow:0 0 1.8em #fff3b529,inset 0 0 1.7em #ffea9230}
 #skyPilot305 .ac-badge:before{content:'';position:absolute;inset:-4%;z-index:-1;border-radius:50%;background:repeating-conic-gradient(#ffeaa5 0 .45deg,transparent .55deg 6deg);mask-image:radial-gradient(closest-side,transparent 88%,#000 92%);opacity:.75}
 #skyPilot305 .ac-badge .hc-crest{width:98%;filter:drop-shadow(0 .6em .42em #000c) drop-shadow(0 0 .6em #ffeac243)}
@@ -310,6 +337,10 @@ html dialog#skyPilot305[open]{display:grid;grid-template-columns:39% 58%;gap:3%}
 #sky21 #s21debrief #svFlyby[data-kind=gold]{--flash:#ffda85;background:linear-gradient(112deg,#122939,#63401c 58%,#322414de)}
 #sky21 #s21debrief #svFlyby[data-kind=podium]{--flash:#bceaff;background:linear-gradient(107deg,#071a37,#344776 68%,#0f213ef2)}
 #sky21 #s21debrief:has(#svFlyby) #s21tidePrize{visibility:hidden}
+/* Leave the reward and film buttons stationary when a server result arrives late. */
+#sky21 #s21debrief #flightReport:not([hidden])~#svFlyby{height:22%;top:20%;font-size:min(1.74cqw,3.76cqh)}
+#sky21 #s21debrief #flightReport[data-lower=true]:not([hidden])~#svFlyby{top:2%}
+#sky21 #s21debrief #svFlyby .sv-ours:has(canvas){background-image:none!important}
 .sv-runway{position:relative;width:44%;height:100%;transform:skew(-12deg);background:repeating-linear-gradient(90deg,transparent 0 19%,#c0f0ff17 19% 20%),linear-gradient(90deg,#03173377,#19476fa8,#10233c55);border-right:1px solid #fff4}
 .sv-ours,.sv-rival{position:absolute;z-index:2;left:34%;width:35%;top:14%;transform:skew(12deg);filter:drop-shadow(0 0 .24em #9feeff)}
 .sv-rival{width:23%;left:8%;top:54%;z-index:1;filter:drop-shadow(0 0 .07em #cef)}
@@ -621,6 +652,9 @@ function showPilot(r,info=''){
  const part=n=>d.querySelector('.ac-'+n);
  const c=r.card,n=tier(r.wins||0,r.stars||0),first=c?.rank===1;
  d.dataset.leading=String(first);d.style.setProperty('--shade',metal[n]);
+ const aircraft=part('flight');
+ if(cfg?.wingLabel&&Number.isInteger(r.wing))cfg.wingLabel(aircraft,r.wing);
+ else{delete aircraft.dataset.wingArt;aircraft.removeAttribute('title');aircraft.replaceChildren(wing(5))}
  part('name').textContent=r.nickname;
  part('title').textContent=titles[n];part('badge').replaceChildren(crest(n));
  const collection=part('ribbon');collection.replaceChildren();
@@ -673,10 +707,10 @@ function showPilot(r,info=''){
 function publicPilot(r){cardSeq++;showPilot(r)}
 async function myCard(){
  const id=++cardSeq,a=summary(true);
- const self={nickname:name,wins:a.wins,stars:a.stars};
+ const self={nickname:name,wins:a.wins,stars:a.stars,wing:cfg.wing?.()};
  showPilot(self,'核对中');
  try{
-  const result=await request('list','overall',{scope:'all',cards:true,honors:true,offset:0});
+  const result=await request('list','overall',{scope:'all',cards:true,wings:true,honors:true,offset:0});
   if(id!==cardSeq||!pilotCard.open)return;
   showPilot(result.me||self,result.me&&!result.me.card?'名次待确认':'');
  }catch{if(id===cardSeq&&pilotCard.open)showPilot(self,'暂未连接')}
@@ -710,7 +744,7 @@ function flyby(x,d){
   const overlay=el('s21overlay');
   if(x!==current||!overlay||!['win','lost'].includes(overlay.dataset.result)||document.hidden||performance.now()-waiting>6000)return;
   if(overlay.hasAttribute('data-wrap')){climbWait=setTimeout(launch,55);return}
-  if(dialog?.open||pilotCard?.open||career?.open||overlay.hasAttribute('data-tools'))return;
+  if(dialog?.open||pilotCard?.open||career?.open||el('momentScreen')?.hidden===false||overlay.hasAttribute('data-tools'))return;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene=node('div');scene.id='svFlyby';scene.dataset.kind=kind;scene.setAttribute('aria-hidden','true');
   const runway=node('div',null,'sv-runway');
@@ -720,7 +754,7 @@ function flyby(x,d){
    }
    for(let i=0;i<9;i++){const mark=node('i',null,'sv-wisp');mark.style.setProperty('--i',i);runway.append(mark)}
   }
-  const plane=wing(3);plane.classList.add('sv-ours');runway.append(plane);
+  const plane=wing(3);if(cfg.wing)cfg.wingLabel?.(plane,cfg.wing());plane.classList.add('sv-ours');runway.append(plane);
   const words=node('div',null,'sv-words');
   const label={gold:'登顶全服',podium:'冲入前三',climb:'超越 '+gain+' 人',debut:'首次上榜'}[kind];
   const rival=gain&&d.nearby?.find(p=>p.rank===to+1&&!p.is_me);
@@ -859,7 +893,7 @@ async function flush(){
      notice='分数超出校验范围 · 已保留';if(one)report(x,notice);
     }else retry=true;
    }
-   persist();put('confirmed',JSON.stringify(confirmed));updateStatus();
+   persist();put('confirmed',JSON.stringify(confirmed));updateStatus();setWing();
   }
  }catch{offline=retry=true;notice='上传未确认 · 等待重试'}
  finally{
@@ -930,7 +964,11 @@ function row(r,progress){
  nick.title=r.nickname;
  const n=tier(r.wins??0,r.stars??0),pilot=node('div',null,'hc-pilot');
  const words=node('div');words.append(nick,node('small',(r.is_me?'我 · ':'')+titles[n]));
- pilot.append(crest(n),words);pilot.style.setProperty('--tint',metal[n]);
+ pilot.append(crest(n),words);
+ if(cfg?.wingLabel&&Number.isInteger(r.wing)){
+  const jet=node('i',null,'hc-jet');cfg.wingLabel(jet,r.wing);pilot.append(jet)
+ }
+ pilot.style.setProperty('--tint',metal[n]);
  line.append(node('b',id2(r.rank)),pilot);
  if(progress)line.append(node('em',r.cleared+' 关'));
  line.append(node('strong',num(r.score)));
@@ -955,7 +993,7 @@ async function load(){
  personal.textContent='正在确认名次…';q('target').textContent='';
  q('status').textContent='正在读取全服榜单…';updateStatus();
  try{
-  const data=await request('list',m,{scope,offset,honors:true,cards:true});
+  const data=await request('list',m,{scope,offset,honors:true,cards:true,wings:true});
   if(id!==seq||!dialog?.open)return;
   if(!Array.isArray(data.rows)||!Array.isArray(data.nearby)||!Number.isInteger(data.total))throw Error('invalid board');
   const me=data.me;
@@ -1000,14 +1038,14 @@ function open(m=null,result=null){
 }
 function grade(armor,base){const rate=(armor/4+base/5)/2;return rate>=.9?"S":rate>=.75?"A":rate>=.55?"B":"C"}
 function init(options){
- cfg=options;updateName();setupHonor();
+ cfg=options;updateName();setupHonor();setWing();
  el('skyRankName').onclick=()=>editName(!name);
  el('skyRankOpen').onclick=()=>open();
  if(!name)editName(true);else void flush();
 }
-const resume=()=>{if(name&&(Object.keys(queue).length||renameDirty)){attempts=0;void flush()}else if(cloudState!=='已确认')void reconcile()};
+const resume=()=>{setWing();if(name&&(Object.keys(queue).length||renameDirty)){attempts=0;void flush()}else if(cloudState!=='已确认')void reconcile()};
 window.addEventListener("online",resume);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)resume()});
 const recordWin=x=>recordResult({...x,won:true});
-window.SkyRank={init,publicTier,showRoom,refreshHonor,recordWin,recordResult,clearResult,finishStage:()=>open(),finishCampaign:x=>open('overall',x),settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(identity?.open||dialog?.open||career?.open||pilotCard?.open),grade};
+window.SkyRank={init,setWing,publicTier,showRoom,refreshHonor,recordWin,recordResult,clearResult,finishStage:()=>open(),finishCampaign:x=>open('overall',x),settle:recordWin,open,editName,ready:()=>!!name,isBusy:()=>!!(identity?.open||dialog?.open||career?.open||pilotCard?.open),grade};
 })();

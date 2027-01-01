@@ -27,6 +27,10 @@ Deno.serve(async req=>{
   const b=JSON.parse(raw);if(!b||typeof b.mode!=="string"||b.game!=="sky-vanguard"||!allowed.has(b.game+":"+b.mode))return response({error:"Unknown leaderboard"},400);
   const token=typeof b.token==="string"&&/^[0-9a-f]{64}$/.test(b.token)?b.token:null;
   const base={p_game:b.game,p_mode:b.mode,p_hash:token?await hash(token):null};
+  if(b.action==="wing"){
+   if(!token||b.mode!=="overall"||!Number.isInteger(b.wing)||b.wing<0||b.wing>41)return response({error:"Invalid appearance"},400);
+   return response(await rpc("sky_set_wing",{p_hash:base.p_hash,p_wing:b.wing}));
+  }
   if(b.action==="career"){
    if(!token||b.mode!=="overall")return response({error:"Invalid player"},400);
    return response(await rpc("sky_career_v3",{p_hash:base.p_hash}));
@@ -37,7 +41,7 @@ Deno.serve(async req=>{
     const single=levelKey.test(b.mode);
     const scope=single?b.mode.split("-")[0]:b.scope??"all";
     if(!["all","solo","duo"].includes(scope))return response({error:"Invalid scope"},400);
-    return response(await rpc(b.cards===true?"sky_rank_board_v4":b.honors===true?"sky_rank_board_v3":"sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
+    return response(await rpc(b.cards===true?(b.wings===true?"sky_rank_board_v5":"sky_rank_board_v4"):b.honors===true?"sky_rank_board_v3":"sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
       p_stage:single?Number(b.mode.split("-")[1]):0,p_offset:offset,p_limit:50}));
    }
    if(b.mode==="progress")return response(await rpc("sky_rank_progress",{p_hash:base.p_hash,p_offset:offset,p_limit:50}));

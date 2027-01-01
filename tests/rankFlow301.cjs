@@ -19,12 +19,12 @@ begin
 end;
 $stub$;
 `);
-for(const file of ['supabase/migrations/20261231221500_sky_rank_v2.sql','tests/rank301.sql','supabase/migrations/20261231225000_sky_honors_v3.sql','tests/honors303.sql','supabase/migrations/20261231235900_sky_flight_cards_v4.sql','tests/flightCards305.sql']){await db.exec(fs.readFileSync(file,'utf8'));console.log(file,'OK')}
+for(const file of ['supabase/migrations/20261231221500_sky_rank_v2.sql','tests/rank301.sql','supabase/migrations/20261231225000_sky_honors_v3.sql','tests/honors303.sql','supabase/migrations/20261231235900_sky_flight_cards_v4.sql','tests/flightCards305.sql','supabase/migrations/20270101000500_sky_livery_310.sql']){await db.exec(fs.readFileSync(file,'utf8'));console.log(file,'OK')}
 const edge=require('./rankEdge301.cjs'),assert=require('node:assert/strict'),{chromium}=require('playwright'),path=require('node:path');
 const handler=edge(async(url,opts)=>{
  const func=url.split('/').at(-1),args=JSON.parse(opts.body);
  if(func==='game_rank_guest_rename')return Response.json(0);
- assert(['sky_rank_board_v4','sky_rank_board_v2','sky_rank_sync_v2','sky_rank_board_v3','sky_rank_sync_v3','sky_career_v3'].includes(func));
+ assert(['sky_rank_board_v4','sky_rank_board_v2','sky_rank_sync_v2','sky_rank_board_v3','sky_rank_sync_v3','sky_career_v3','sky_rank_board_v5','sky_set_wing'].includes(func));
  const {rows}=await db.query('select public.'+func+'('+Object.keys(args).map((x,i)=>x+'=> $'+(i+1)).join(',')+') as result',Object.values(args).map(v=>v!==null&&typeof v==='object'?JSON.stringify(v):v));
  return Response.json(rows[0].result);
 });
@@ -37,6 +37,18 @@ for(const again of [false,true])for(let i=0;i<100;i+=24){
  const res=await handler(new Request('https://example.invalid',{method:'POST',body:JSON.stringify({action:'sync',game:'sky-vanguard',mode:'overall',token:'f'.repeat(64),nickname:'离线测试',items:batch})}));
  const body=await res.json();assert.equal(body.accepted.length,Object.keys(batch).length);assert.equal(body.improved.length,again?0:Object.keys(batch).length)
 }
+const call=async body=>(await handler(new Request('https://example.invalid',{method:'POST',body:JSON.stringify({game:'sky-vanguard',mode:'overall',token:'f'.repeat(64),...body})}))).json();
+const oldBoard=await call({action:'list',cards:true,honors:true});
+assert.equal((await call({action:'wing',wing:41})).ok,true);
+const dressed=await call({action:'list',cards:true,honors:true,wings:true});
+assert.equal(dressed.me.wing,41);
+assert.equal(dressed.nearby.find(x=>x.is_me).wing,41);
+const plain=d=>JSON.parse(JSON.stringify(d,(k,v)=>['held','wing'].includes(k)?undefined:v));assert.deepEqual(plain(dressed),plain(oldBoard));
+assert(!JSON.stringify(dressed).includes('player_hash'));
+assert.equal((await call({action:'wing',wing:0})).ok,true);
+assert.equal((await call({action:'list',cards:true,honors:true,wings:true})).me.wing,0);
+assert.equal((await call({action:'wing',wing:22,token:'c'.repeat(64)})).ok,false);
+console.log('Aircraft across v4/v5: no score or rank differences, no unranked writes');
 await db.exec('rollback');
 const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,args:['--disable-dev-shm-usage']});
 try{
@@ -97,9 +109,9 @@ try{
  assert.equal(await hc('stage').inputValue(),'2');
  assert.match(await hc('sync').innerText(),/找回 1 项/);
  if(n===5)await hc('sync').tap();else {await hc('exit').tap();await p.locator('#skyRankOpen').tap()}
- await wait();await snap('board');
+ await wait();await snap('board');assert(await p.locator('.sr-row .hc-jet[data-wing-art]').count());
  const ac=key=>p.locator('#skyPilot305 .ac-'+key);
- await p.locator('.sr-row').first().tap();await snap('card');
+ await p.locator('.sr-row').first().tap();await snap('card');assert.equal(await p.locator('.ac-flight[data-wing-art]').count(),1);
  assert.equal(await ac('head').locator('small').first().innerText(),'全服冠军');
  assert.match(await ac('note').innerText(),/守榜/);
  await ac('close').tap();assert(await p.locator('#sky-rank-dialog').isVisible());
@@ -131,6 +143,12 @@ await p.waitForTimeout(330)}
  if(n===5)await db.exec("delete from game_rank_guest.scores where mode<>'solo-01'");
  await db.exec("update game_rank_guest.scores set last_submit=now()-interval '10 seconds'");
  await p.evaluate(()=>gameEnd(1,21620));await drain();await snap('win');
+ if(n===2)assert(await p.evaluate(()=>{
+  const bar=document.getElementById('flightReport'),flight=document.getElementById('svFlyby');
+  if(!flight||bar.hidden)return false;
+  const a=bar.getBoundingClientRect(),b=flight.getBoundingClientRect();
+  return a.bottom<=b.y||b.bottom<=a.y||a.right<=b.x||b.right<=a.x
+ }),'rank animation covers equip / replay');
  assert.equal(await p.evaluate(()=>SkyRank.publicTier()),1);
  if(n===2){
    assert.match(await p.locator('#skyRankDelta.hc-climb').innerText(),/→/);

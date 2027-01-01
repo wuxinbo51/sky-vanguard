@@ -20,6 +20,9 @@ if(require.main===module)(async()=>{
   }
   for(const score of [-1,1.1,max+1])assert.equal((await request({mode,score})).status,400);
  }
+ for(const wing of [-1,42,0.3,'5',null,{}])assert.equal((await request({action:'wing',mode:'overall',wing})).status,400);
+ assert.equal((await request({action:'wing',mode:'overall',wing:1,token:null})).status,400);
+ assert.equal((await request({action:'wing',mode:'overall',wing:41})).status,200);assert.equal(rpc,'sky_set_wing');assert.equal(params.p_wing,41);
  const cn='https://empirical-flyingfish-d3a406854a7-1537033465.tcloudbaseapp.com';
  assert.equal((await request({},cn)).headers.get('access-control-allow-origin'),cn);
  assert.equal((await request({},'https://example.net')).status,403);
