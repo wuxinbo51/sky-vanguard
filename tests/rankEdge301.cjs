@@ -38,5 +38,7 @@ if(require.main===module)(async()=>{
  assert.equal((await request({action:'career',mode:'overall',token:null})).status,400);
  assert.equal((await request({action:'career',mode:'overall'})).status,200);assert.equal(rpc,'sky_career_v3');assert.deepEqual(Object.keys(params),['p_hash']);
  assert.equal((await request({action:'list',mode:'solo-01',honors:true})).status,200);assert.equal(rpc,'sky_rank_board_v3');
- console.log('PASS v1/v2/v3, ceilings, scope, guest, CORS, batch and mode validation');
+ assert.equal((await request({action:'list',mode:'overall',cards:true})).status,200);assert.equal(rpc,'sky_rank_board_v4');
+ assert.equal((await request({action:'list',mode:'duo-100',cards:true})).status,200);assert.equal(params.p_stage,100);assert.equal(params.p_scope,'duo');
+ console.log('PASS v1/v2/v3/v4, ceilings, scope, guest, CORS, batch and mode validation');
 })().catch(e=>{console.error(e);process.exitCode=1});

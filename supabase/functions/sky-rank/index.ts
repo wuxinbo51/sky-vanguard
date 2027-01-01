@@ -37,7 +37,7 @@ Deno.serve(async req=>{
     const single=levelKey.test(b.mode);
     const scope=single?b.mode.split("-")[0]:b.scope??"all";
     if(!["all","solo","duo"].includes(scope))return response({error:"Invalid scope"},400);
-    return response(await rpc(b.honors===true?"sky_rank_board_v3":"sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
+    return response(await rpc(b.cards===true?"sky_rank_board_v4":b.honors===true?"sky_rank_board_v3":"sky_rank_board_v2",{p_hash:base.p_hash,p_scope:scope,p_chapter:b.mode.startsWith("chapter-")?Number(b.mode.slice(8)):0,
       p_stage:single?Number(b.mode.split("-")[1]):0,p_offset:offset,p_limit:50}));
    }
    if(b.mode==="progress")return response(await rpc("sky_rank_progress",{p_hash:base.p_hash,p_offset:offset,p_limit:50}));
